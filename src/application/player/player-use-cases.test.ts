@@ -249,6 +249,14 @@ describe('Player Use Cases', () => {
           nickname: 'Target',
           avatarUrl: null,
           phone: '+48 999 888 777',
+          nakkaPlayerId: 'Dominik Gaweł',
+          nakkaStats: {
+            nakkaId: 'Dominik Gaweł',
+            name: 'Dominik Gaweł',
+            threeDartAvg: 48.77,
+            oneEighties: 3,
+            importedAt: '2026-11-11T10:00:00Z',
+          },
           createdAt: null,
           clubAffiliation: {
             clubId: 'c-1',
@@ -267,6 +275,8 @@ describe('Player Use Cases', () => {
         expect(res.value.data.profile.phone).toBeNull();
         expect(res.value.data.profile.nickname).toBe('Target');
         expect(res.value.data.profile.clubAffiliation?.clubName).toBe('Target Club');
+        expect(res.value.data.profile.nakkaPlayerId).toBe('Dominik Gaweł');
+        expect(res.value.data.profile.nakkaStats?.threeDartAvg).toBe(48.77);
       }
     });
   });

@@ -606,6 +606,31 @@ export async function importNakkaPlayerStatsAction(
     importedAt: new Date().toISOString(),
   };
 
+  let updatedNickname: string | undefined;
+  const profileUpdate: Database['public']['Tables']['profiles']['Update'] = {
+    nakka_player_id: resolvedId,
+    nakka_stats:
+      snapshot as unknown as Database['public']['Tables']['profiles']['Update']['nakka_stats'],
+    updated_at: new Date().toISOString(),
+  };
+
+  if (options?.importNickname && stats.name) {
+    const trimmedNick = stats.name.trim().slice(0, 50);
+    if (trimmedNick) {
+      profileUpdate.nickname = trimmedNick;
+      updatedNickname = trimmedNick;
+    }
+  }
+
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .update(profileUpdate)
+    .eq('id', user.id);
+
+  if (profileError) {
+    return { error: profileError.message };
+  }
+
   const { error: authError } = await supabase.auth.updateUser({
     data: {
       ...user.user_metadata,
@@ -616,18 +641,6 @@ export async function importNakkaPlayerStatsAction(
 
   if (authError) {
     return { error: authError.message };
-  }
-
-  let updatedNickname: string | undefined;
-  if (options?.importNickname && stats.name) {
-    const trimmedNick = stats.name.trim().slice(0, 50);
-    if (trimmedNick) {
-      await supabase
-        .from('profiles')
-        .update({ nickname: trimmedNick })
-        .eq('id', user.id);
-      updatedNickname = trimmedNick;
-    }
   }
 
   return { success: true, stats: snapshot, updatedNickname };
@@ -641,6 +654,19 @@ export async function unlinkNakkaPlayerStatsAction() {
 
   if (!user) {
     return { error: 'Nieautoryzowany dostęp.' };
+  }
+
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .update({
+      nakka_player_id: null,
+      nakka_stats: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', user.id);
+
+  if (profileError) {
+    return { error: profileError.message };
   }
 
   const { error } = await supabase.auth.updateUser({

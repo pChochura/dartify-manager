@@ -20,6 +20,17 @@ import type { Database } from '@/types/database';
 import type { Db } from './match-mappers';
 import { loadClubRefs } from './read-models/tournament-views';
 
+function parseNakkaStatsSnapshot(raw: unknown): NakkaProfileSnapshot | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.nakkaId !== 'string' || typeof obj.threeDartAvg !== 'number') {
+    return null;
+  }
+  return raw as NakkaProfileSnapshot;
+}
+
 interface ParticipationSeasonJoined {
   id: string;
   name: string;
@@ -134,15 +145,46 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         };
       }
 
-      // Check auth user metadata for current session user to resolve nakka integration
-      const { data: authData } = await db.auth.getUser();
-      const isCurrentAuthUser = authData?.user && authData.user.id === data.id;
-      const nakkaPlayerId = isCurrentAuthUser
-        ? ((authData.user.user_metadata?.nakka_player_id as string | null) ?? null)
-        : null;
-      const nakkaStats = isCurrentAuthUser
-        ? ((authData.user.user_metadata?.nakka_stats as NakkaProfileSnapshot | null) ?? null)
-        : null;
+      // Read public Nakka profile integration directly from public.profiles so
+      // both unauthenticated visitors and signed-in viewers see linked Nakka data.
+      let nakkaPlayerId =
+        typeof data.nakka_player_id === 'string' && data.nakka_player_id.trim().length > 0
+          ? data.nakka_player_id.trim()
+          : null;
+      let nakkaStats = parseNakkaStatsSnapshot(data.nakka_stats);
+
+      // Legacy self-healing fallback: if the owner has Nakka metadata in auth.user_metadata
+      // from before the profiles columns existed, mirror it to public.profiles automatically.
+      if (!nakkaPlayerId || !nakkaStats) {
+        const { data: authData } = await db.auth.getUser();
+        const isCurrentAuthUser = authData?.user && authData.user.id === data.id;
+        if (isCurrentAuthUser) {
+          const metaId =
+            typeof authData.user.user_metadata?.nakka_player_id === 'string' &&
+            authData.user.user_metadata.nakka_player_id.trim().length > 0
+              ? authData.user.user_metadata.nakka_player_id.trim()
+              : null;
+          const metaStats = parseNakkaStatsSnapshot(authData.user.user_metadata?.nakka_stats);
+
+          if (metaId || metaStats) {
+            const nextId = nakkaPlayerId ?? metaId;
+            const nextStats = nakkaStats ?? metaStats;
+            if (nextId !== nakkaPlayerId || nextStats !== nakkaStats) {
+              nakkaPlayerId = nextId;
+              nakkaStats = nextStats;
+              await db
+                .from('profiles')
+                .update({
+                  nakka_player_id: nextId,
+                  nakka_stats:
+                    nextStats as unknown as Database['public']['Tables']['profiles']['Update']['nakka_stats'],
+                  updated_at: new Date().toISOString(),
+                })
+                .eq('id', data.id);
+            }
+          }
+        }
+      }
 
       return {
         id: data.id,
@@ -641,6 +683,8 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         venueImageUrl: data.venue_image_url,
         venueDescription: data.venue_description,
         website: data.website,
+        nakkaPlayerId: data.nakka_player_id ?? null,
+        nakkaStats: parseNakkaStatsSnapshot(data.nakka_stats),
         createdAt: data.created_at,
       });
     },

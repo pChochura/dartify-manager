@@ -2,6 +2,8 @@
 // Zero imports from React, Next.js, or Supabase.
 
 import type {
+  NakkaProfileSnapshot,
+  PlayerCareerStats,
   PlayerMatchLegSummary,
   PlayerMatchRecord,
   ScoreBandsTuple,
@@ -1561,5 +1563,54 @@ export function buildTrendSeries(
     overallAvg,
     minVal: paddedMin,
     maxVal: paddedMax,
+  };
+}
+
+/**
+ * Combines Dartify tournament career stats with synced Nakka match history (or persisted Nakka snapshot
+ * while online history is loading/unavailable) so Hero Card metrics stay accurate across profiles.
+ */
+export function combineHeroCareerStats(
+  dartifyStats: PlayerCareerStats,
+  dartifyMatches: PlayerMatchRecord[],
+  nakkaMatches: ExtendedMatchRecord[],
+  nakkaStats?: NakkaProfileSnapshot | null
+): PlayerCareerStats {
+  if (nakkaMatches.length === 0) {
+    if (dartifyMatches.length === 0 && nakkaStats) {
+      return {
+        ...dartifyStats,
+        overallThreeDartAvg:
+          nakkaStats.threeDartAvg > 0
+            ? Number(nakkaStats.threeDartAvg.toFixed(2))
+            : dartifyStats.overallThreeDartAvg,
+        total180s: nakkaStats.oneEighties ?? dartifyStats.total180s,
+        total140Plus: nakkaStats.oneForties ?? dartifyStats.total140Plus,
+        total100Plus: nakkaStats.oneHundreds ?? dartifyStats.total100Plus,
+        highestCheckout: nakkaStats.highestFinish ?? dartifyStats.highestCheckout,
+        totalLegsWon: nakkaStats.totalLegsWon ?? dartifyStats.totalLegsWon,
+      };
+    }
+    return dartifyStats;
+  }
+
+  const dartifyExtended = dartifyMatches.map((m) => convertDartifyMatchToExtended(m));
+  const combined = aggregateExtendedStats([...dartifyExtended, ...nakkaMatches], 'all');
+
+  return {
+    ...dartifyStats,
+    totalMatches: combined.matchesCount,
+    matchesWon: combined.wins,
+    matchesLost: combined.losses,
+    matchWinRate: combined.matchWinRate,
+    totalLegsWon: combined.legsWon,
+    totalLegsLost: combined.legsLost,
+    legWinRate: combined.legWinRate,
+    overallThreeDartAvg: combined.threeDartAvg,
+    total180s: combined.oneEightiesCount,
+    total140Plus: combined.oneFortiesCount,
+    total100Plus: combined.oneHundredsCount,
+    highestCheckout: combined.highestFinish,
+    doublePercentage: combined.checkoutRate,
   };
 }

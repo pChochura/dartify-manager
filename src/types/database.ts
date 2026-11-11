@@ -733,6 +733,8 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          nakka_player_id: string | null
+          nakka_stats: Json | null
           nickname: string | null
           organizer_approved_at: string | null
           organizer_rejection_reason: string | null
@@ -754,6 +756,8 @@ export type Database = {
           email: string
           full_name?: string | null
           id: string
+          nakka_player_id?: string | null
+          nakka_stats?: Json | null
           nickname?: string | null
           organizer_approved_at?: string | null
           organizer_rejection_reason?: string | null
@@ -775,6 +779,8 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          nakka_player_id?: string | null
+          nakka_stats?: Json | null
           nickname?: string | null
           organizer_approved_at?: string | null
           organizer_rejection_reason?: string | null

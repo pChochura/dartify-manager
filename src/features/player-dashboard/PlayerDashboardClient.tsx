@@ -19,7 +19,13 @@ import { PlayerProfileTab } from './PlayerProfileTab';
 import { ClaimGuestBanner } from './ClaimGuestBanner';
 import { recordActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
 import { loadCompletedAdHocMatchesForProfile } from '@/lib/browser/adhoc-match-storage';
-import { calculatePlayerCareerStats, type PlayerMatchRecord } from '@/domain/player/stats';
+import {
+  calculatePlayerCareerStats,
+  type NakkaProfileSnapshot,
+  type PlayerMatchRecord,
+} from '@/domain/player/stats';
+import { combineHeroCareerStats } from '@/domain/player/extended-stats';
+import { useNakkaPlayerHistory } from '@/hooks/useNakkaPlayerHistory';
 import type { PlayerDashboardData } from '@/application/player/ports';
 import { useTranslations } from 'next-intl';
 import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
@@ -51,6 +57,15 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   const { profile, tournaments } = initialData;
 
   const [adHocMatches, setAdHocMatches] = useState<PlayerMatchRecord[]>([]);
+  const [nakkaPlayerId, setNakkaPlayerId] = useState<string | null>(profile.nakkaPlayerId ?? null);
+  const [nakkaStats, setNakkaStats] = useState<NakkaProfileSnapshot | null>(profile.nakkaStats ?? null);
+
+  useEffect(() => {
+    setNakkaPlayerId(profile.nakkaPlayerId ?? null);
+    setNakkaStats(profile.nakkaStats ?? null);
+  }, [profile.nakkaPlayerId, profile.nakkaStats]);
+
+  const { nakkaMatches, nakkaSyncState, refreshNakkaHistory } = useNakkaPlayerHistory(nakkaPlayerId);
 
   useEffect(() => {
     const local = loadCompletedAdHocMatchesForProfile(
@@ -70,10 +85,15 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
     );
   }, [initialData.matches, adHocMatches]);
 
-  const careerStats = useMemo(() => {
+  const dartifyCareerStats = useMemo(() => {
     if (adHocMatches.length === 0) return initialData.careerStats;
     return calculatePlayerCareerStats(initialData.tournaments, matches);
   }, [initialData.careerStats, initialData.tournaments, matches, adHocMatches.length]);
+
+  const careerStats = useMemo(
+    () => combineHeroCareerStats(dartifyCareerStats, matches, nakkaMatches, nakkaStats),
+    [dartifyCareerStats, matches, nakkaMatches, nakkaStats]
+  );
 
   // Sync active tournaments with local session cache for persistent bar & quick resume
   useEffect(() => {
@@ -303,13 +323,22 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
                 stats={careerStats}
                 tournaments={tournaments}
                 matches={matches}
-                nakkaPlayerId={profile.nakkaPlayerId}
-                nakkaStats={profile.nakkaStats}
+                nakkaPlayerId={nakkaPlayerId}
+                nakkaStats={nakkaStats}
+                nakkaMatches={nakkaMatches}
+                nakkaSyncState={nakkaSyncState}
+                onRefreshNakka={refreshNakkaHistory}
                 isOwner={isOwner}
               />
             )}
             {isOwner && activeTab === 'settings' && (
-              <PlayerProfileTab profile={profile} />
+              <PlayerProfileTab
+                profile={{ ...profile, nakkaPlayerId, nakkaStats }}
+                onNakkaConnectionChange={(nextId, nextStats) => {
+                  setNakkaPlayerId(nextId);
+                  setNakkaStats(nextStats);
+                }}
+              />
             )}
           </div>
         </div>

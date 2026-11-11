@@ -3,6 +3,7 @@ import {
   aggregateExtendedStats,
   buildTrendSeries,
   calculateStatDeltas,
+  combineHeroCareerStats,
   computeDartifyMatchTelemetry,
   convertDartifyMatchToExtended,
   convertNakkaListToExtended,
@@ -12,7 +13,7 @@ import {
   type ExtendedStatsFilter,
   type NakkaRawOnlineMatch,
 } from './extended-stats';
-import type { PlayerMatchRecord, ThrowSummary } from './stats';
+import type { NakkaProfileSnapshot, PlayerCareerStats, PlayerMatchRecord, ThrowSummary } from './stats';
 
 const DEFAULT_FILTER: ExtendedStatsFilter = {
   origin: 'all',
@@ -384,5 +385,121 @@ describe('buildTrendSeries', () => {
     const byDay = buildTrendSeries(matches, 'day', 'avg');
     expect(byDay.points).toHaveLength(2);
     expect(byDay.points[0].matchesInBucket).toBe(1);
+  });
+});
+
+describe('combineHeroCareerStats', () => {
+  const emptyStats: PlayerCareerStats = {
+    totalTournaments: 0,
+    tournamentsWon: 0,
+    podiumsCount: 0,
+    totalMatches: 0,
+    matchesWon: 0,
+    matchesLost: 0,
+    matchWinRate: 0,
+    totalLegsWon: 0,
+    totalLegsLost: 0,
+    legWinRate: 0,
+    overallThreeDartAvg: 0,
+    total180s: 0,
+    total140Plus: 0,
+    total100Plus: 0,
+    highestCheckout: 0,
+    doublePercentage: 0,
+  };
+
+  it('uses persisted Nakka snapshot metrics on initial render when Dartify and synced Nakka matches are empty', () => {
+    const snapshot: NakkaProfileSnapshot = {
+      nakkaId: 'Dominik Gaweł',
+      name: 'Dominik Gaweł',
+      threeDartAvg: 48.77,
+      firstNineAvg: 54.1,
+      highestFinish: 120,
+      oneEighties: 3,
+      oneForties: 14,
+      oneHundreds: 42,
+      totalLegsWon: 35,
+      totalMatchesWon: 12,
+      importedAt: '2026-11-11T10:00:00Z',
+    };
+
+    const combined = combineHeroCareerStats(emptyStats, [], [], snapshot);
+    expect(combined.overallThreeDartAvg).toBe(48.77);
+    expect(combined.total180s).toBe(3);
+    expect(combined.highestCheckout).toBe(120);
+    expect(combined.totalLegsWon).toBe(35);
+    expect(combined.matchWinRate).toBe(0);
+  });
+
+  it('weights Dartify matches and synced Nakka matches accurately while preserving tournamentsWon', () => {
+    const dartifyStats: PlayerCareerStats = {
+      ...emptyStats,
+      totalTournaments: 2,
+      tournamentsWon: 1,
+      podiumsCount: 1,
+      totalMatches: 1,
+      matchesWon: 1,
+      matchesLost: 0,
+      matchWinRate: 100,
+      totalLegsWon: 2,
+      totalLegsLost: 0,
+      legWinRate: 100,
+      overallThreeDartAvg: 75,
+    };
+
+    const dartifyMatches: PlayerMatchRecord[] = [
+      {
+        id: 'd-1',
+        tournamentId: 't-1',
+        tournamentName: 'Open',
+        tournamentStatus: 'completed',
+        createdAt: '2026-11-10T12:00:00Z',
+        isWinner: true,
+        playerScore: 2,
+        opponentScore: 0,
+        opponentName: 'Local',
+        throwsCount: 10,
+        threeDartAvg: 75,
+        totalScore: 750,
+        totalDarts: 30,
+        highestCheckout: 80,
+        count100Plus: 2,
+        count140Plus: 1,
+        count180: 0,
+      },
+    ];
+
+    const nakkaMatches = convertNakkaListToExtended(
+      [
+        {
+          m: 'n-1',
+          t: 1762776000,
+          g: 0,
+          sr: 0,
+          r: 0,
+          wl: 1,
+          ol: 2,
+          me: { n: 'Dominik Gaweł' },
+          op: { n: 'Online Opp' },
+          ss: 501,
+          s: 1500,
+          d: 90, // 50.00 avg
+          h: [0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+          legs: [[1, 1, 21, 110, [], 501]],
+        },
+      ],
+      'Dominik Gaweł'
+    );
+
+    const combined = combineHeroCareerStats(dartifyStats, dartifyMatches, nakkaMatches);
+    // Weighted avg: (750 + 1500) / (30 + 90) * 3 = 2250 / 120 * 3 = 56.25
+    expect(combined.overallThreeDartAvg).toBe(56.25);
+    expect(combined.totalMatches).toBe(2);
+    expect(combined.matchesWon).toBe(1);
+    expect(combined.matchesLost).toBe(1);
+    expect(combined.matchWinRate).toBe(50);
+    expect(combined.total180s).toBe(1);
+    expect(combined.highestCheckout).toBe(110);
+    expect(combined.tournamentsWon).toBe(1);
   });
 });

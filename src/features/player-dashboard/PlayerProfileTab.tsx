@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ImageUploadField } from '@/components/ui/image-upload-field';
 import { InlineNotice } from '@/components/InlineNotice';
-import type { PlayerProfile } from '@/domain/player/stats';
+import type { NakkaProfileSnapshot, PlayerProfile } from '@/domain/player/stats';
 import { updatePlayerProfileAction } from '@/app/player/actions';
 import { ClubAffiliationSection } from './ClubAffiliationSection';
 import { OrganizerAccessSection } from './OrganizerAccessSection';
@@ -22,9 +22,13 @@ import { NakkaProfileSection } from './NakkaProfileSection';
 
 interface Props {
   profile: PlayerProfile;
+  onNakkaConnectionChange?: (
+    nakkaPlayerId: string | null,
+    nakkaStats: NakkaProfileSnapshot | null
+  ) => void;
 }
 
-export function PlayerProfileTab({ profile }: Props) {
+export function PlayerProfileTab({ profile, onNakkaConnectionChange }: Props) {
   const t = useTranslations('PlayerDashboard');
   const [isSaving, setIsSaving] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -223,6 +227,7 @@ export function PlayerProfileTab({ profile }: Props) {
           currentNickname={nickname}
           fullName={fullName || profile.fullName}
           onNicknameUpdated={(newNick) => setNickname(newNick)}
+          onNakkaConnectionChange={onNakkaConnectionChange}
         />
 
         {/* Bottom Save Action Button */}

@@ -21,7 +21,10 @@ import {
   type TrendPoint,
   type TrendResolution,
 } from '@/domain/player/extended-stats';
-import { fetchNakkaPlayerHistoryAction } from '@/app/actions/nakka';
+import {
+  useNakkaPlayerHistory,
+  type NakkaHistorySyncState,
+} from '@/hooks/useNakkaPlayerHistory';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -57,6 +60,7 @@ import {
   Globe,
   Layers,
   RotateCcw,
+  Spinner,
   TrendingUp,
 } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -67,23 +71,22 @@ interface PlayerStatsTabProps {
   matches?: PlayerMatchRecord[];
   nakkaPlayerId?: string | null;
   nakkaStats?: NakkaProfileSnapshot | null;
+  nakkaMatches?: ExtendedMatchRecord[];
+  nakkaSyncState?: NakkaHistorySyncState;
+  onRefreshNakka?: () => Promise<void> | void;
   isOwner?: boolean;
 }
 
 type DeepSectionTab = 'scoring' | 'finishing' | 'opponents' | 'records' | 'matches';
-
-const NAKKA_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes session cache
-
-interface CachedNakkaPayload {
-  fetchedAt: number;
-  matches: ExtendedMatchRecord[];
-}
 
 export function PlayerStatsTab({
   stats,
   matches = [],
   nakkaPlayerId,
   nakkaStats,
+  nakkaMatches: externalNakkaMatches,
+  nakkaSyncState: externalNakkaSyncState,
+  onRefreshNakka,
 }: PlayerStatsTabProps) {
   const t = useTranslations('PlayerDashboard.stats');
   const locale = useLocale();
@@ -103,70 +106,12 @@ export function PlayerStatsTab({
   const [deepTab, setDeepTab] = React.useState<DeepSectionTab>('scoring');
   const [inspectedMatchId, setInspectedMatchId] = React.useState<string | null>(null);
 
-  const [nakkaMatches, setNakkaMatches] = React.useState<ExtendedMatchRecord[]>([]);
-  const [nakkaSyncState, setNakkaSyncState] = React.useState<
-    'idle' | 'loading' | 'ready' | 'error'
-  >('idle');
-
-  const syncNakkaHistory = React.useCallback(
-    async (forceRefresh = false) => {
-      if (!nakkaPlayerId) {
-        setNakkaMatches([]);
-        setNakkaSyncState('idle');
-        return;
-      }
-
-      const cacheKey = `dartify_nakka_history_v1_${nakkaPlayerId}`;
-      if (!forceRefresh && typeof window !== 'undefined') {
-        try {
-          const cachedRaw = window.sessionStorage.getItem(cacheKey);
-          if (cachedRaw) {
-            const parsed = JSON.parse(cachedRaw) as CachedNakkaPayload;
-            if (
-              parsed &&
-              Array.isArray(parsed.matches) &&
-              Date.now() - parsed.fetchedAt < NAKKA_CACHE_TTL_MS
-            ) {
-              setNakkaMatches(parsed.matches);
-              setNakkaSyncState('ready');
-              return;
-            }
-          }
-        } catch {
-          // Ignore malformed sessionStorage payload
-        }
-      }
-
-      setNakkaSyncState('loading');
-      try {
-        const res = await fetchNakkaPlayerHistoryAction(nakkaPlayerId);
-        if (res.success && Array.isArray(res.matches)) {
-          setNakkaMatches(res.matches);
-          setNakkaSyncState('ready');
-          if (typeof window !== 'undefined') {
-            try {
-              const payload: CachedNakkaPayload = {
-                fetchedAt: Date.now(),
-                matches: res.matches,
-              };
-              window.sessionStorage.setItem(cacheKey, JSON.stringify(payload));
-            } catch {
-              // Ignore quota limits
-            }
-          }
-        } else {
-          setNakkaSyncState('error');
-        }
-      } catch {
-        setNakkaSyncState('error');
-      }
-    },
-    [nakkaPlayerId]
-  );
-
-  React.useEffect(() => {
-    void syncNakkaHistory(false);
-  }, [syncNakkaHistory]);
+  const isControlled = externalNakkaMatches !== undefined;
+  const fallbackSync = useNakkaPlayerHistory(isControlled ? null : nakkaPlayerId);
+  const nakkaMatches = isControlled ? externalNakkaMatches : fallbackSync.nakkaMatches;
+  const nakkaSyncState =
+    externalNakkaSyncState ?? (isControlled ? 'ready' : fallbackSync.nakkaSyncState);
+  const handleRefreshNakka = onRefreshNakka ?? fallbackSync.refreshNakkaHistory;
 
   const dartifyExtended = React.useMemo(
     () => matches.map((m) => convertDartifyMatchToExtended(m)),
@@ -296,8 +241,13 @@ export function PlayerStatsTab({
     );
   };
 
-  // Pure empty state when zero matches exist in both local Dartify and Nakka
-  if (allMatches.length === 0 && nakkaSyncState !== 'loading') {
+  const hasSnapshotFallback =
+    allMatches.length === 0 &&
+    Boolean(nakkaStats && (nakkaStats.threeDartAvg > 0 || (nakkaStats.totalMatchesWon ?? 0) > 0)) &&
+    filter.origin !== 'dartify';
+
+  // Pure empty state when zero matches exist in both local Dartify and Nakka and no snapshot fallback applies
+  if (allMatches.length === 0 && nakkaSyncState !== 'loading' && !hasSnapshotFallback) {
     return (
       <div className="space-y-6">
         {nakkaSyncState === 'error' && (
@@ -344,7 +294,7 @@ export function PlayerStatsTab({
                   variant="ghost"
                   size="sm"
                   disabled={nakkaSyncState === 'loading'}
-                  onClick={() => void syncNakkaHistory(true)}
+                  onClick={() => void handleRefreshNakka()}
                   className="h-8 gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
                 >
                   <RotateCcw
@@ -361,20 +311,83 @@ export function PlayerStatsTab({
         </CardHeader>
 
         <CardContent className="p-4 sm:p-6 pt-4 sm:pt-5 space-y-5">
-          {/* Labeled Responsive Filter Bar */}
-          <ExtendedFilterBar
-            filter={filter}
-            onChange={setFilter}
-            counts={{
-              all: allMatches.length,
-              dartify: dartifyExtended.length,
-              nakka: nakkaMatches.length,
-            }}
-            opponents={baselineStats.opponents}
-            labels={filterBarLabels}
-          />
+          {allMatches.length > 0 && (
+            <ExtendedFilterBar
+              filter={filter}
+              onChange={setFilter}
+              counts={{
+                all: allMatches.length,
+                dartify: dartifyExtended.length,
+                nakka: nakkaMatches.length,
+              }}
+              opponents={baselineStats.opponents}
+              labels={filterBarLabels}
+            />
+          )}
 
-          {filteredMatches.length === 0 ? (
+          {allMatches.length === 0 ? (
+            <div className="space-y-4">
+              {hasSnapshotFallback && nakkaStats && (
+                <StatsMetricGrid layout="kpi6">
+                  <StatsMetricCell className="py-3.5">
+                    <span className="text-2xl sm:text-3xl font-mono font-bold text-primary tabular-nums">
+                      {nakkaStats.threeDartAvg > 0 ? nakkaStats.threeDartAvg.toFixed(2) : '—'}
+                    </span>
+                    <span className="text-xs text-muted-foreground mt-1">{t('kpiAvg3')}</span>
+                  </StatsMetricCell>
+
+                  <StatsMetricCell className="py-3.5">
+                    <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                      {nakkaStats.firstNineAvg && nakkaStats.firstNineAvg > 0
+                        ? nakkaStats.firstNineAvg.toFixed(2)
+                        : '—'}
+                    </span>
+                    <span className="text-xs text-muted-foreground mt-1">{t('kpiFirst9')}</span>
+                  </StatsMetricCell>
+
+                  <StatsMetricCell className="py-3.5">
+                    <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                      —
+                    </span>
+                    <span className="text-xs text-muted-foreground mt-1">{t('kpiMatchWin')}</span>
+                  </StatsMetricCell>
+
+                  <StatsMetricCell className="py-3.5">
+                    <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                      —
+                    </span>
+                    <span className="text-xs text-muted-foreground mt-1">{t('kpiCheckoutPct')}</span>
+                  </StatsMetricCell>
+
+                  <StatsMetricCell className="py-3.5">
+                    <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                      —
+                    </span>
+                    <span className="text-xs text-muted-foreground mt-1">{t('kpiAvgDartsLeg')}</span>
+                  </StatsMetricCell>
+
+                  <StatsMetricCell className="py-3.5">
+                    <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                      {nakkaStats.oneEighties}
+                    </span>
+                    <span className="text-xs text-muted-foreground mt-1">{t('kpiMaximums')}</span>
+                    {nakkaStats.highestFinish && nakkaStats.highestFinish > 0 && (
+                      <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                        {t('highestCheckout')}: {nakkaStats.highestFinish}
+                      </span>
+                    )}
+                  </StatsMetricCell>
+                </StatsMetricGrid>
+              )}
+
+              {nakkaSyncState === 'loading' && (
+                <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground">
+                  <Spinner className="size-4 animate-spin text-primary shrink-0" />
+                  <span>{t('nakkaSyncing')}</span>
+                </div>
+              )}
+            </div>
+          ) : filteredMatches.length === 0 ? (
             <div className="py-10 text-center space-y-3">
               <p className="text-sm text-muted-foreground">{t('noFilteredStats')}</p>
               <Button

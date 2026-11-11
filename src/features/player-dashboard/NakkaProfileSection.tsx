@@ -34,6 +34,10 @@ interface NakkaProfileSectionProps {
   currentNickname?: string | null;
   fullName?: string | null;
   onNicknameUpdated?: (nickname: string) => void;
+  onNakkaConnectionChange?: (
+    nakkaPlayerId: string | null,
+    nakkaStats: NakkaProfileSnapshot | null
+  ) => void;
 }
 
 export function NakkaProfileSection({
@@ -42,6 +46,7 @@ export function NakkaProfileSection({
   currentNickname = '',
   fullName = '',
   onNicknameUpdated,
+  onNakkaConnectionChange,
 }: NakkaProfileSectionProps) {
   const t = useTranslations('PlayerDashboard.settings');
 
@@ -108,6 +113,7 @@ export function NakkaProfileSection({
         setStats(res.stats);
         setLinkedId(res.stats.nakkaId);
         setPreviewStats(null);
+        onNakkaConnectionChange?.(res.stats.nakkaId, res.stats);
         if (res.updatedNickname && onNicknameUpdated) {
           onNicknameUpdated(res.updatedNickname);
         }
@@ -140,6 +146,7 @@ export function NakkaProfileSection({
         setStats(null);
         setPreviewStats(null);
         setNakkaInput('');
+        onNakkaConnectionChange?.(null, null);
         setSuccessMessage(t('nakkaUnlinkSuccess'));
         setTimeout(() => setSuccessMessage(null), 3500);
       }
