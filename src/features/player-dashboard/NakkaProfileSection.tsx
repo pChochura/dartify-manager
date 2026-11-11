@@ -11,6 +11,7 @@ import {
   Loader2,
   User,
   ExternalLink,
+  Sparkles,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,7 @@ import { InlineNotice } from '@/components/InlineNotice';
 import { StatusBadge } from '@/components/StatusBadge';
 import type { NakkaProfileSnapshot } from '@/domain/player/stats';
 import type { NakkaPlayerStats } from '@/domain/integrations/nakka/types';
+import { getNakkaProfileUrl } from '@/domain/integrations/nakka/mapper';
 import {
   fetchNakkaPlayerStatsAction,
   importNakkaPlayerStatsAction,
@@ -30,6 +32,7 @@ interface NakkaProfileSectionProps {
   initialNakkaPlayerId?: string | null;
   initialNakkaStats?: NakkaProfileSnapshot | null;
   currentNickname?: string | null;
+  fullName?: string | null;
   onNicknameUpdated?: (nickname: string) => void;
 }
 
@@ -37,11 +40,15 @@ export function NakkaProfileSection({
   initialNakkaPlayerId = null,
   initialNakkaStats = null,
   currentNickname = '',
+  fullName = '',
   onNicknameUpdated,
 }: NakkaProfileSectionProps) {
   const t = useTranslations('PlayerDashboard.settings');
 
-  const [nakkaInput, setNakkaInput] = useState(initialNakkaPlayerId ?? '');
+  const suggestedName = (fullName?.trim() || currentNickname?.trim()) ?? '';
+  const [nakkaInput, setNakkaInput] = useState(
+    initialNakkaPlayerId ?? (!initialNakkaPlayerId ? suggestedName : '')
+  );
   const [linkedId, setLinkedId] = useState<string | null>(initialNakkaPlayerId ?? null);
   const [stats, setStats] = useState<NakkaProfileSnapshot | null>(initialNakkaStats ?? null);
   const [previewStats, setPreviewStats] = useState<NakkaPlayerStats | null>(null);
@@ -54,9 +61,14 @@ export function NakkaProfileSection({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const handleFetch = async () => {
-    const trimmed = nakkaInput.trim();
+  const handleFetch = async (queryOverride?: string) => {
+    const rawQuery = typeof queryOverride === 'string' ? queryOverride : nakkaInput;
+    const trimmed = rawQuery.trim();
     if (!trimmed) return;
+
+    if (typeof queryOverride === 'string') {
+      setNakkaInput(queryOverride);
+    }
 
     setLoadingFetch(true);
     setErrorMessage(null);
@@ -172,6 +184,50 @@ export function NakkaProfileSection({
           </InlineNotice>
         )}
 
+        {/* Suggestion banner to link profile with user's name and surname automatically */}
+        {!linkedId && suggestedName && !previewStats && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-primary/30 bg-primary/5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="size-9 rounded-lg bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                <Sparkles className="size-4 text-primary shrink-0" />
+              </div>
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-foreground">
+                    {t('suggestedProfileTitle')}
+                  </span>
+                  <span className="inline-flex items-center text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-md border border-primary/20">
+                    {t('autoDetectedBadge')}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground truncate">
+                  {t('suggestedProfileDesc', { name: suggestedName })}
+                </p>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => handleFetch(suggestedName)}
+              disabled={loadingFetch}
+              className="h-9 px-4 rounded-xl font-bold shrink-0 gap-1.5 cursor-pointer shadow-xs"
+            >
+              {loadingFetch ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  <span>{t('fetchingNakka')}</span>
+                </>
+              ) : (
+                <>
+                  <Globe className="size-3.5" />
+                  <span>{t('linkSuggestedBtn', { name: suggestedName })}</span>
+                </>
+              )}
+            </Button>
+          </div>
+        )}
+
         {/* Input Bar */}
         <div className="flex flex-col gap-2">
           <Label htmlFor="nakka-player-input" className="text-xs font-semibold text-foreground">
@@ -197,7 +253,7 @@ export function NakkaProfileSection({
             <Button
               type="button"
               variant="secondary"
-              onClick={handleFetch}
+              onClick={() => handleFetch()}
               disabled={loadingFetch || !nakkaInput.trim()}
               className="h-11 px-5 rounded-xl font-bold shrink-0 gap-2 cursor-pointer"
             >
@@ -222,6 +278,12 @@ export function NakkaProfileSection({
         {/* Stats Snapshot / Preview Card */}
         {displayStats && (
           <div className="rounded-xl border border-border/60 bg-muted/15 p-4 sm:p-5 flex flex-col gap-4">
+            {previewStats && previewStats.totalMatchesWon === 0 && previewStats.threeDartAvg === 0 && (
+              <InlineNotice tone="information">
+                {t('noNakkaMatchesNotice')}
+              </InlineNotice>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-3">
               <div className="flex items-center gap-2 min-w-0">
                 <User className="size-4 text-primary shrink-0" />
@@ -229,10 +291,10 @@ export function NakkaProfileSection({
                   {displayStats.name}
                 </span>
                 <a
-                  href={`https://n01darts.com/n01/online/stats/?name=${encodeURIComponent(displayStats.name)}`}
+                  href={getNakkaProfileUrl(displayStats.name || displayStats.nakkaId)}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors ml-1"
+                  className="text-muted-foreground hover:text-primary transition-colors ml-1 inline-flex items-center"
                   title="Open on Nakka"
                 >
                   <ExternalLink className="size-3" />

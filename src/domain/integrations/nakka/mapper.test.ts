@@ -9,6 +9,7 @@ import {
   getNakkaTournamentStatusTone,
   parseNakkaLeagueIdFromUrl,
   parseNakkaPlayerIdFromUrl,
+  getNakkaProfileUrl,
   mapNakkaLeagueToImport,
   mapNakkaMatchDetailToTurns,
 } from './mapper';
@@ -338,6 +339,18 @@ describe('Nakka Integration Mapper', () => {
         parseNakkaPlayerIdFromUrl('https://n01darts.com/n01/online/stats/?name=Luke%20Littler')
       ).toBe('Luke Littler');
       expect(
+        parseNakkaPlayerIdFromUrl('https://n01darts.com/n01/online/stats/?name=Piotr+Chochura')
+      ).toBe('Piotr Chochura');
+      expect(
+        parseNakkaPlayerIdFromUrl('stats/?name=Piotr Chochura')
+      ).toBe('Piotr Chochura');
+      expect(
+        parseNakkaPlayerIdFromUrl('stats/?name=Piotr+Chochura')
+      ).toBe('Piotr Chochura');
+      expect(
+        parseNakkaPlayerIdFromUrl('?name=Piotr+Chochura')
+      ).toBe('Piotr Chochura');
+      expect(
         parseNakkaPlayerIdFromUrl('https://n01darts.com/n01/online/stats/?gid=105714947630211950584')
       ).toBe('105714947630211950584');
     });
@@ -352,15 +365,46 @@ describe('Nakka Integration Mapper', () => {
       expect(parseNakkaPlayerIdFromUrl('player.php?pid=998877')).toBe('998877');
     });
 
-    it('handles direct player ID', () => {
+    it('handles direct player ID and full name with spaces', () => {
       expect(parseNakkaPlayerIdFromUrl('12345')).toBe('12345');
       expect(parseNakkaPlayerIdFromUrl('p_luke')).toBe('p_luke');
+      expect(parseNakkaPlayerIdFromUrl('Piotr Chochura')).toBe('Piotr Chochura');
+      expect(parseNakkaPlayerIdFromUrl('Luke Littler')).toBe('Luke Littler');
     });
 
     it('returns null for empty or invalid input', () => {
       expect(parseNakkaPlayerIdFromUrl('')).toBeNull();
       expect(parseNakkaPlayerIdFromUrl('   ')).toBeNull();
       expect(parseNakkaPlayerIdFromUrl('!@#$%^')).toBeNull();
+    });
+  });
+
+  describe('getNakkaProfileUrl', () => {
+    it('generates name query url for names with spaces or letters', () => {
+      expect(getNakkaProfileUrl('Piotr Chochura')).toBe(
+        'https://n01darts.com/n01/online/stats/?name=Piotr%20Chochura'
+      );
+      expect(getNakkaProfileUrl('Luke Littler')).toBe(
+        'https://n01darts.com/n01/online/stats/?name=Luke%20Littler'
+      );
+    });
+
+    it('generates gid query url for Google IDs', () => {
+      expect(getNakkaProfileUrl('105714947630211950584')).toBe(
+        'https://n01darts.com/n01/online/stats/?gid=105714947630211950584'
+      );
+      expect(getNakkaProfileUrl('gid:105714947630211950584')).toBe(
+        'https://n01darts.com/n01/online/stats/?gid=105714947630211950584'
+      );
+    });
+
+    it('generates tid / fid query urls when prefixed', () => {
+      expect(getNakkaProfileUrl('tid:123456')).toBe(
+        'https://n01darts.com/n01/online/stats/?tid=123456'
+      );
+      expect(getNakkaProfileUrl('fid:987654')).toBe(
+        'https://n01darts.com/n01/online/stats/?fid=987654'
+      );
     });
   });
 

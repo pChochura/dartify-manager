@@ -221,6 +221,7 @@ export function PlayerProfileTab({ profile }: Props) {
           initialNakkaPlayerId={profile.nakkaPlayerId}
           initialNakkaStats={profile.nakkaStats}
           currentNickname={nickname}
+          fullName={fullName || profile.fullName}
           onNicknameUpdated={(newNick) => setNickname(newNick)}
         />
 

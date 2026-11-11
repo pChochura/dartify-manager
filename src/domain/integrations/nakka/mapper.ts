@@ -692,24 +692,75 @@ export function getNakkaTournamentStatusTone(
  * - "p_12345" -> "p_12345"
  * - "12345" -> "12345"
  */
+/**
+ * Extracts a valid Nakka player ID or search query from a full URL, query string, or direct name/ID.
+ * Examples:
+ * - "https://n01darts.com/n01/online/stats/?name=Luke%20Littler" -> "Luke Littler"
+ * - "https://n01darts.com/n01/online/stats/?name=Luke+Littler" -> "Luke Littler"
+ * - "stats/?name=Piotr Chochura" -> "Piotr Chochura"
+ * - "Piotr Chochura" -> "Piotr Chochura"
+ * - "https://nakka.com/n01/stats/player/?id=12345" -> "12345"
+ * - "gid:105714947630211950584" -> "gid:105714947630211950584"
+ */
 export function parseNakkaPlayerIdFromUrl(input: string): string | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
 
-  try {
-    if (
-      trimmed.includes('http://') ||
-      trimmed.includes('https://') ||
-      trimmed.includes('stats') ||
-      trimmed.includes('player') ||
-      trimmed.includes('online')
-    ) {
-      const url = new URL(
-        trimmed.startsWith('http') ? trimmed : `https://n01darts.com/n01/online/stats/${trimmed}`
-      );
+  // 1. If it contains query parameters (e.g. ?name=..., &name=..., stats/?name=...)
+  const queryIndex = trimmed.indexOf('?');
+  if (queryIndex !== -1) {
+    const queryString = trimmed.slice(queryIndex + 1);
+    try {
+      const searchParams = new URLSearchParams(queryString);
+      const nameParam = searchParams.get('name');
+      if (nameParam && nameParam.trim().length > 0) {
+        return nameParam.trim();
+      }
+      const idParam =
+        searchParams.get('id') ||
+        searchParams.get('gid') ||
+        searchParams.get('tid') ||
+        searchParams.get('fid') ||
+        searchParams.get('pid') ||
+        searchParams.get('player_id');
+      if (idParam && idParam.trim().length > 0) {
+        return idParam.trim();
+      }
+    } catch {
+      // fallback to regex below
+    }
+
+    // Regex fallback for name (preserving spaces and decoded pluses)
+    const nameMatch = trimmed.match(/[?&]name=([^&#]+)/);
+    if (nameMatch && nameMatch[1]) {
+      try {
+        const decoded = decodeURIComponent(nameMatch[1].replace(/\+/g, ' ')).trim();
+        if (decoded) return decoded;
+      } catch {
+        return nameMatch[1].replace(/\+/g, ' ').trim();
+      }
+    }
+
+    const idMatch = trimmed.match(/[?&](?:id|pid|player_id|gid|tid|fid)=([^&#\s]+)/);
+    if (idMatch && idMatch[1]) {
+      try {
+        return decodeURIComponent(idMatch[1].trim());
+      } catch {
+        return idMatch[1].trim();
+      }
+    }
+  }
+
+  // 2. Full HTTP(S) URL without '?'
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    try {
+      const url = new URL(trimmed);
+      const nameParam = url.searchParams.get('name');
+      if (nameParam && nameParam.trim().length > 0) {
+        return nameParam.trim();
+      }
       const idParam =
         url.searchParams.get('id') ||
-        url.searchParams.get('name') ||
         url.searchParams.get('gid') ||
         url.searchParams.get('tid') ||
         url.searchParams.get('fid') ||
@@ -718,27 +769,37 @@ export function parseNakkaPlayerIdFromUrl(input: string): string | null {
       if (idParam && idParam.trim().length > 0) {
         return idParam.trim();
       }
-    }
-  } catch {
-    // Continue to regex fallback
-  }
-
-  // Regex fallback: look for id=... or name=... or gid=...
-  const match = trimmed.match(/[?&](?:id|pid|player_id|name|gid|tid|fid)=([^&#\s]+)/);
-  if (match && match[1]) {
-    try {
-      return decodeURIComponent(match[1].trim());
     } catch {
-      return match[1].trim();
+      // continue
     }
   }
 
-  // Direct alphanumeric/underscored ID or name without special URL delimiters
+  // 3. Direct identifier or user full name (e.g. "Piotr Chochura", "p_luke", "gid:12345", "12345")
   if (!/[/?&#=<>\\{}]/.test(trimmed) && trimmed.length >= 2 && trimmed.length <= 64) {
     return trimmed;
   }
 
   return null;
+}
+
+/**
+ * Returns the public Nakka (n01) personal stats URL for a given ID or name query.
+ */
+export function getNakkaProfileUrl(nakkaIdOrName: string): string {
+  const clean = nakkaIdOrName.trim();
+  if (clean.startsWith('gid:')) {
+    return `https://n01darts.com/n01/online/stats/?gid=${encodeURIComponent(clean.replace(/^gid:/, ''))}`;
+  }
+  if (clean.startsWith('tid:')) {
+    return `https://n01darts.com/n01/online/stats/?tid=${encodeURIComponent(clean.replace(/^tid:/, ''))}`;
+  }
+  if (clean.startsWith('fid:')) {
+    return `https://n01darts.com/n01/online/stats/?fid=${encodeURIComponent(clean.replace(/^fid:/, ''))}`;
+  }
+  if (/^\d{10,}$/.test(clean)) {
+    return `https://n01darts.com/n01/online/stats/?gid=${encodeURIComponent(clean)}`;
+  }
+  return `https://n01darts.com/n01/online/stats/?name=${encodeURIComponent(clean)}`;
 }
 
 /**
