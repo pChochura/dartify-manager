@@ -267,6 +267,16 @@ Cards and list rows representing entities across views (`/join`, `/dashboard`, `
 - Surface: `rounded-xl border p-3.5 text-sm`, bare icon (`AlertCircle`, `CheckCircle2`, `Info`).
 - No heavy saturated background boxes.
 
+### Safe-Area & Cutout Handling
+
+- Surfaces touching physical screen edges (e.g. `AppFooter`, bottom navigation bars) must own their safe-area insets (`pb-[calc(2rem+env(safe-area-inset-bottom,0px))]`) and extend their surface background to the edge of the viewport so that system cutouts and home indicators match the component surface rather than exposing the underlying page background.
+- Root frames (`AppFrame`) must remain transparent and avoid applying double padding underneath bottom-anchored chrome.
+
+### TV Scoreboard Presentation Rules
+
+- **Zero Horizontal Scrolling**: Scoreboards and stage views (`GroupsView`, `SplitView`) must always fit within the 10-foot TV display without horizontal scrollbars (`table-fixed w-full overflow-hidden`).
+- **Zero Unclickable Controls**: TV screens operate autonomously without mouse or touch interactions. View modes and statistics rotate automatically via monotonic presentation cycles (`podium` -> `winner` -> `stats` -> `table` -> `bracket`). Never rely on interactive button tabs for TV-only views.
+
 ### Tactile Physics & Optimistic Motion
 
 - **Micro-Scale Feedback**: Interactive primitives must incorporate subtle tactile physics on press:

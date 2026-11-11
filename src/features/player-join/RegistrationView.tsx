@@ -714,8 +714,8 @@ export function RegistrationView({
                         teamPlayer2Name={p.team_player2_name}
                         teamPlayer1Id={p.team_player1_user_id}
                         teamPlayer2Id={p.team_player2_user_id}
-                        className="block py-2 font-medium text-foreground truncate"
-                        linkClassName="block py-2 font-medium text-foreground hover:text-primary hover:underline truncate"
+                        className="py-2 font-medium text-foreground truncate max-w-full"
+                        linkClassName="py-2 font-medium text-foreground hover:text-primary hover:underline truncate"
                       />
                     </td>
                   </tr>

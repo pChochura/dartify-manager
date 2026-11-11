@@ -2146,6 +2146,7 @@
     "completedViews": {
       "podium": "Podium (Top 4)",
       "winner": "Zwycięzca i statystyki",
+      "stats": "Statystyki finału",
       "table": "Tabela wszystkich graczy",
       "bracket": "Drabinka finałowa"
     },
@@ -2202,6 +2203,7 @@
     "statCheckout": "Najwyższe zejście",
     "statBestLeg": "Najlepszy leg",
     "statBestLegDarts": "{count} lotek",
+    "statNoThrows": "Brak szczegółowych danych o rzutach w finale",
     "format": "Format",
     "formatDoubleOut": "{mode} Double Out",
     "legs": "legi",

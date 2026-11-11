@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlayerNameLink } from '@/components/PlayerNameLink';
+import { cn } from '@/lib/utils';
 import { getMatchThrowsAction, getMatchDetailsAction, fetchOnDemandMatchThrowsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
@@ -711,7 +712,7 @@ export function MatchThrowsModal({
                         teamPlayer1Id={p1.team_player1_user_id}
                         teamPlayer2Id={p1.team_player2_user_id}
                         className="font-bold text-xs sm:text-base text-foreground min-w-0"
-                        linkClassName="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
+                        linkClassName="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0"
                       />
                     ) : (
                       <span className="font-semibold text-xs sm:text-sm text-muted-foreground italic truncate">
@@ -730,18 +731,12 @@ export function MatchThrowsModal({
                   ) : null}
                 </div>
 
-                <div className="flex items-baseline justify-between gap-1.5 pt-1 border-t border-border/20 min-w-0">
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-mono text-xl sm:text-3xl font-black tracking-tight text-foreground truncate">
-                      {isInProgress ? currentMatch.player1_score : p1Stats.highestCheckout > 0 && isCompleted ? 0 : currentMatch.player1_score}
-                    </span>
-                    <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-semibold truncate">
-                      {t('ptsRemaining')}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-end shrink-0">
-                    <span className="font-mono text-base sm:text-xl font-bold text-primary">
+                <div className="flex items-center justify-center pt-2 sm:pt-3 border-t border-border/20 min-w-0">
+                  <div className="flex flex-col items-center">
+                    <span className={cn(
+                      "font-mono text-3xl sm:text-5xl font-black tracking-tight",
+                      p1IsWinner ? "text-amber-500 dark:text-amber-400" : "text-foreground"
+                    )}>
                       {currentMatch.player1_legs_won}
                     </span>
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-semibold">
@@ -789,7 +784,7 @@ export function MatchThrowsModal({
                         teamPlayer1Id={p2.team_player1_user_id}
                         teamPlayer2Id={p2.team_player2_user_id}
                         className="font-bold text-xs sm:text-base text-foreground min-w-0"
-                        linkClassName="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
+                        linkClassName="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0"
                       />
                     ) : (
                       <span className="font-semibold text-xs sm:text-sm text-muted-foreground italic truncate">
@@ -808,18 +803,12 @@ export function MatchThrowsModal({
                   ) : null}
                 </div>
 
-                <div className="flex items-baseline justify-between gap-1.5 pt-1 border-t border-border/20 min-w-0">
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-mono text-xl sm:text-3xl font-black tracking-tight text-foreground truncate">
-                      {isInProgress ? currentMatch.player2_score : p2Stats.highestCheckout > 0 && isCompleted ? 0 : currentMatch.player2_score}
-                    </span>
-                    <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-semibold truncate">
-                      {t('ptsRemaining')}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-end shrink-0">
-                    <span className="font-mono text-base sm:text-xl font-bold text-primary">
+                <div className="flex items-center justify-center pt-2 sm:pt-3 border-t border-border/20 min-w-0">
+                  <div className="flex flex-col items-center">
+                    <span className={cn(
+                      "font-mono text-3xl sm:text-5xl font-black tracking-tight",
+                      p2IsWinner ? "text-amber-500 dark:text-amber-400" : "text-foreground"
+                    )}>
                       {currentMatch.player2_legs_won}
                     </span>
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-semibold">

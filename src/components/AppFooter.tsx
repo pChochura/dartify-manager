@@ -10,7 +10,7 @@ export function AppFooter({ className }: { className?: string }) {
   const tCommon = useTranslations('Common');
 
   return (
-    <footer className={cn('border-t border-border/40 py-8 mt-auto bg-card/10 shrink-0', className)}>
+    <footer className={cn('border-t border-border/40 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] mt-auto bg-card/60 backdrop-blur-md shrink-0 w-full', className)}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-2.5">
           <DartifyLogo size={18} />

@@ -76,7 +76,37 @@ describe('PlayerNameLink component', () => {
     expect(html).toContain('/');
     // Exactly 1 <a> tag (for Piotr Nowak), Jan Kowalski is <span>
     expect(html.match(/<a /g)?.length).toBe(1);
-    expect(html).toContain('<span class="truncate select-text cursor-default">Jan Kowalski</span>');
+    expect(html).toContain('<span class="truncate select-text cursor-default min-w-0">Jan Kowalski</span>');
+  });
+
+  it('renders registered players as plain text when disableLink is true', () => {
+    const html = renderToString(
+      React.createElement(PlayerNameLink, {
+        name: 'Piotr Nowak',
+        fallbackId: VALID_UUID_1,
+        disableLink: true,
+      })
+    );
+
+    expect(html).not.toContain('<a ');
+    expect(html).toContain('Piotr Nowak');
+  });
+
+  it('strips block, padding and layout classes from individual name nodes in doubles pairs to avoid full-width stacking', () => {
+    const html = renderToString(
+      React.createElement(PlayerNameLink, {
+        name: 'Player One / Player Two',
+        className: 'block py-2 font-medium text-foreground truncate',
+        linkClassName: 'block py-2 font-medium text-foreground hover:text-primary hover:underline truncate',
+      })
+    );
+
+    // Outer wrapper has inline-flex, not block
+    expect(html).toContain('inline-flex items-center');
+    expect(html).not.toMatch(/<span[^>]*class="[^"]*\bblock\b[^"]*"[^>]*>/);
+    // Sub-names should NOT have block or py-2
+    expect(html).not.toMatch(/<span[^>]*class="[^"]*\bpy-2\b[^"]*"[^>]*>Player (One|Two)<\/span>/);
+    expect(html).not.toMatch(/<span[^>]*class="[^"]*\bblock\b[^"]*"[^>]*>Player (One|Two)<\/span>/);
   });
 
   it('renders all as unclickable text if slash-separated pair has no registered IDs', () => {

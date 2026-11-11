@@ -86,7 +86,6 @@ export function ManageMatchModal({
   const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
   const currentReferee = state.selectedRefereeId ? playerMap.get(state.selectedRefereeId) : null;
   const isCompleted = isMatchSettled(match);
-  const scoreOptions = Array.from({ length: state.currentLegsToWin + 1 }, (_, i) => i);
   const currentAssignedBoard = boards.find((b) => b.id === state.selectedBoardId);
 
   return (
@@ -168,21 +167,25 @@ export function ManageMatchModal({
               {/* Setting 2: Score or Walkover Winner */}
               {state.settlement.mode === 'score' ? (
                 <div className="py-3 sm:py-4 flex flex-col gap-3">
-                  {/* Quick VS Score Overview */}
-                  <div className="flex items-center justify-center gap-3 py-1.5 px-3 rounded-xl bg-muted/15 border border-border/30 text-xs font-semibold">
-                    <span className={cn(
-                      "font-mono text-base font-bold transition-colors",
-                      state.settlement.p1Legs === state.currentLegsToWin ? "text-primary" : "text-foreground"
-                    )}>
-                      {state.settlement.p1Legs}
-                    </span>
-                    <span className="text-muted-foreground font-mono font-bold text-sm">:</span>
-                    <span className={cn(
-                      "font-mono text-base font-bold transition-colors",
-                      state.settlement.p2Legs === state.currentLegsToWin ? "text-primary" : "text-foreground"
-                    )}>
-                      {state.settlement.p2Legs}
-                    </span>
+                  {/* Quick VS Score Overview with editable counters */}
+                  <div className="flex items-center justify-center gap-2 sm:gap-3 py-2 px-3 rounded-xl bg-muted/15 border border-border/30">
+                    <Counter
+                      size="sm"
+                      min={0}
+                      max={state.currentLegsToWin}
+                      value={state.settlement.p1Legs}
+                      onChange={(val) => state.setLegs('p1', val)}
+                      ariaLabel={`${p1?.nickname || tModal('player1')} score`}
+                    />
+                    <span className="text-muted-foreground font-mono font-bold text-base select-none">:</span>
+                    <Counter
+                      size="sm"
+                      min={0}
+                      max={state.currentLegsToWin}
+                      value={state.settlement.p2Legs}
+                      onChange={(val) => state.setLegs('p2', val)}
+                      ariaLabel={`${p2?.nickname || tModal('player2')} score`}
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
@@ -219,24 +222,15 @@ export function ManageMatchModal({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-0.5">
-                        {scoreOptions.map((num) => (
-                          <Button
-                            key={num}
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => state.setLegs('p1', num)}
-                            className={cn(
-                              'h-10 min-w-10 sm:h-9 sm:min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
-                              state.settlement.p1Legs === num
-                                ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25 border-primary hover:bg-primary hover:text-primary-foreground'
-                                : 'border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
-                            )}
-                          >
-                            {num}
-                          </Button>
-                        ))}
+                      <div className="pt-1">
+                        <Counter
+                          min={0}
+                          max={state.currentLegsToWin}
+                          value={state.settlement.p1Legs}
+                          onChange={(val) => state.setLegs('p1', val)}
+                          ariaLabel={p1?.nickname || tModal('player1')}
+                          className="w-full justify-between"
+                        />
                       </div>
                     </div>
 
@@ -273,24 +267,15 @@ export function ManageMatchModal({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-0.5">
-                        {scoreOptions.map((num) => (
-                          <Button
-                            key={num}
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => state.setLegs('p2', num)}
-                            className={cn(
-                              'h-10 min-w-10 sm:h-9 sm:min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
-                              state.settlement.p2Legs === num
-                                ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25 border-primary hover:bg-primary hover:text-primary-foreground'
-                                : 'border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
-                            )}
-                          >
-                            {num}
-                          </Button>
-                        ))}
+                      <div className="pt-1">
+                        <Counter
+                          min={0}
+                          max={state.currentLegsToWin}
+                          value={state.settlement.p2Legs}
+                          onChange={(val) => state.setLegs('p2', val)}
+                          ariaLabel={p2?.nickname || tModal('player2')}
+                          className="w-full justify-between"
+                        />
                       </div>
                     </div>
                   </div>

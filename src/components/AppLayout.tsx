@@ -5,12 +5,14 @@ import { PageHeader, type PageHeaderProps } from "./PageHeader";
 export function AppFrame({
   children,
   className,
+  safeBottom = false,
 }: {
   children: ReactNode;
   className?: string;
+  safeBottom?: boolean;
 }) {
   return (
-    <div className={cn("flex min-h-[100dvh] flex-1 flex-col bg-transparent text-foreground antialiased relative z-10 w-full max-w-full min-w-0 overflow-x-clip pb-safe pl-safe pr-safe", className)}>
+    <div className={cn("flex min-h-[100dvh] flex-1 flex-col bg-transparent text-foreground antialiased relative z-10 w-full max-w-full min-w-0 overflow-x-clip pl-safe pr-safe", safeBottom && "pb-safe", className)}>
       {children}
     </div>
   );

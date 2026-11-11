@@ -377,8 +377,8 @@ export function TVHeader({
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {(hasBracket
-                    ? (['podium', 'winner', 'table', 'bracket'] as const)
-                    : (['podium', 'winner', 'table'] as const)
+                    ? (['podium', 'winner', 'stats', 'table', 'bracket'] as const)
+                    : (['podium', 'winner', 'stats', 'table'] as const)
                   ).map((mode) => (
                     <Button
                       key={mode}

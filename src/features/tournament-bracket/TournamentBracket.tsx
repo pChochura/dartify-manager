@@ -164,15 +164,18 @@ export function TournamentBracket({
   const renderPodium = () => (
     champion ? (
       <div
-        data-champion-podium="true"
         className="relative z-10 flex flex-col w-[220px] justify-center items-center shrink-0"
       >
-        <div className="p-6 rounded-3xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent flex flex-col items-center text-center gap-3 shadow-lg shadow-amber-500/5">
-          <div className="flex flex-col gap-1">
+        <div
+          data-champion-podium="true"
+          data-podium-card="true"
+          className="w-full max-w-[220px] p-6 rounded-3xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent flex flex-col items-center text-center gap-3 shadow-lg shadow-amber-500/5 min-w-0"
+        >
+          <div className="flex flex-col gap-1 w-full min-w-0">
             <span className="text-xs uppercase font-extrabold tracking-wider text-amber-800 dark:text-amber-400">
               {tBracket('champion')}
             </span>
-            <span className="text-lg font-black tracking-tight">
+            <span className="text-lg font-black tracking-tight w-full min-w-0 truncate">
               <PlayerNameLink
                 name={champion.nickname}
                 fallbackId={champion.user_id}
@@ -180,7 +183,7 @@ export function TournamentBracket({
                 teamPlayer2Name={champion.team_player2_name}
                 teamPlayer1Id={champion.team_player1_user_id}
                 teamPlayer2Id={champion.team_player2_user_id}
-                className="hover:underline hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
+                className="hover:underline hover:text-amber-700 dark:hover:text-amber-400 transition-colors w-full min-w-0"
               />
             </span>
           </div>
@@ -188,10 +191,13 @@ export function TournamentBracket({
       </div>
     ) : (
       <div
-        data-champion-podium="true"
         className="relative z-10 flex flex-col w-[200px] justify-center items-center shrink-0"
       >
-        <div className="p-5 rounded-3xl border border-dashed border-border/50 bg-card/5 flex flex-col items-center text-center gap-2 opacity-60">
+        <div
+          data-champion-podium="true"
+          data-podium-card="true"
+          className="w-full max-w-[200px] p-5 rounded-3xl border border-dashed border-border/50 bg-card/5 flex flex-col items-center text-center gap-2 opacity-60 min-w-0"
+        >
           <Trophy className="size-8 text-muted-foreground/50" />
           <div className="flex flex-col gap-0.5">
             <span className="text-[11px] uppercase font-bold tracking-wider text-muted-foreground">

@@ -2146,6 +2146,7 @@
     "completedViews": {
       "podium": "Podium (Top 4)",
       "winner": "Winner & Stats",
+      "stats": "Final Match Stats",
       "table": "All Players & Stats",
       "bracket": "Final Bracket"
     },
@@ -2202,6 +2203,7 @@
     "statCheckout": "Highest Checkout",
     "statBestLeg": "Best Leg",
     "statBestLegDarts": "{count} darts",
+    "statNoThrows": "No throw details recorded for final match",
     "format": "Format",
     "formatDoubleOut": "{mode} Double Out",
     "legs": "legs",

@@ -147,7 +147,11 @@ export function calculateBracketConnectorLines(
         const finalEl = container.querySelector<HTMLElement>(`[data-bracket-match="${finalMatch.id}"]`);
         if (finalEl) {
           const finalRect = finalEl.getBoundingClientRect();
-          const champRect = championEl.getBoundingClientRect();
+          const targetCard = typeof championEl.querySelector === 'function'
+            ? championEl.querySelector<HTMLElement>('[data-podium-card="true"]') || (championEl.firstElementChild as HTMLElement | null)
+            : null;
+          const effectiveChampEl = targetCard && targetCard.getBoundingClientRect().width > 0 ? targetCard : championEl;
+          const champRect = effectiveChampEl.getBoundingClientRect();
 
           const x0 = Math.round((finalRect.right - containerRect.left) / scaleX);
           const y0 = Math.round((finalRect.top + finalRect.height / 2 - containerRect.top) / scaleY);

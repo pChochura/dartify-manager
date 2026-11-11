@@ -11,6 +11,7 @@ import { parseTournamentPhases, createDefaultTournamentPhases, type TournamentPh
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getGroupStandings, resolveWildcardPlayerIds } from '@/domain/tournament/phase-engine';
 import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import type { TvViewModel } from './model';
 
 /**
@@ -131,16 +132,16 @@ export function SplitView({ model }: { model: TvViewModel }) {
                         </h3>
                       </div>
 
-                      <div className="overflow-x-auto stylized-scrollbar">
-                        <table className="w-full text-left border-collapse">
+                      <div className="w-full overflow-hidden">
+                        <table className="w-full table-fixed text-left border-collapse">
                           <thead>
                             <tr className="border-b border-border/50 text-[11px] sm:text-xs uppercase font-bold text-muted-foreground bg-muted/20">
-                              <th className="py-2 px-2 text-center w-7">#</th>
-                              <th className="py-2 px-2.5">{tGroup('player')}</th>
-                              <th className="py-2 px-1.5 text-center w-8" title={tGroup('played')}>{tGroup('playedShort')}</th>
-                              <th className="py-2 px-1.5 text-center w-8" title={tGroup('won')}>{tGroup('wonShort')}</th>
-                              <th className="py-2 px-2 text-center w-12" title={tGroup('legs')}>{tGroup('legsShort')}</th>
-                              <th className="py-2 px-2 text-center w-10" title={tGroup('legDiff')}>{tGroup('legDiffShort')}</th>
+                              <th className="py-2 px-1.5 text-center w-7 sm:w-8">#</th>
+                              <th className="py-2 px-2 w-auto">{tGroup('player')}</th>
+                              <th className="py-2 px-1 text-center w-7 sm:w-8" title={tGroup('played')}>{tGroup('playedShort')}</th>
+                              <th className="py-2 px-1 text-center w-7 sm:w-8" title={tGroup('won')}>{tGroup('wonShort')}</th>
+                              <th className="py-2 px-1.5 text-center w-11 sm:w-13" title={tGroup('legs')}>{tGroup('legsShort')}</th>
+                              <th className="py-2 px-1 text-center w-9 sm:w-11" title={tGroup('legDiff')}>{tGroup('legDiffShort')}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border/40">
@@ -160,7 +161,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                                       : ''
                                   }
                                 >
-                                  <td className="py-2 px-2 text-center font-mono">
+                                  <td className="py-2 px-1.5 text-center font-mono">
                                     <span
                                       className={`inline-flex items-center justify-center size-6 sm:size-7 rounded-full text-xs sm:text-sm font-black ${
                                         isQualifying
@@ -171,19 +172,27 @@ export function SplitView({ model }: { model: TvViewModel }) {
                                       {rank}
                                     </span>
                                   </td>
-                                  <td className="py-2 px-2.5 font-bold text-sm sm:text-base text-foreground truncate max-w-[130px] 2xl:max-w-none">
-                                    {st.player.nickname}
+                                  <td className="py-2 px-2 truncate">
+                                    <PlayerNameLink
+                                      name={st.player.nickname}
+                                      teamPlayer1Name={st.player.team_player1_name}
+                                      teamPlayer2Name={st.player.team_player2_name}
+                                      teamPlayer1Id={st.player.team_player1_user_id}
+                                      teamPlayer2Id={st.player.team_player2_user_id}
+                                      disableLink
+                                      className="font-bold text-xs sm:text-sm text-foreground truncate block min-w-0"
+                                    />
                                   </td>
-                                  <td className="py-2 px-1.5 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground">
+                                  <td className="py-2 px-1 text-center font-mono text-xs sm:text-sm font-bold text-muted-foreground">
                                     {st.played}
                                   </td>
-                                  <td className="py-2 px-1.5 text-center font-mono text-sm sm:text-base font-black text-foreground">
+                                  <td className="py-2 px-1 text-center font-mono text-xs sm:text-sm font-black text-foreground">
                                     {st.wins}
                                   </td>
-                                  <td className="py-2 px-2 text-center font-mono text-xs sm:text-sm font-bold text-muted-foreground">
+                                  <td className="py-2 px-1.5 text-center font-mono text-xs sm:text-sm font-bold text-muted-foreground truncate">
                                     {st.legsFor}:{st.legsAgainst}
                                   </td>
-                                  <td className="py-2 px-2 text-center font-mono text-sm sm:text-base font-black">
+                                  <td className="py-2 px-1 text-center font-mono text-xs sm:text-sm font-black">
                                     <span
                                       className={
                                         legDiff > 0

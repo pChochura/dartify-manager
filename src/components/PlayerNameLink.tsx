@@ -13,6 +13,7 @@ export interface PlayerNameLinkProps {
   teamPlayer2Id?: string | null;
   teamPlayer1Name?: string | null;
   teamPlayer2Name?: string | null;
+  disableLink?: boolean;
   onClick?: (e: React.MouseEvent) => void;
 }
 
@@ -23,6 +24,14 @@ function isValidPlayerId(id?: string | null): id is string {
   return UUID_REGEX.test(id.trim());
 }
 
+function cleanWrapperClass(cls?: string): string | undefined {
+  if (!cls) return undefined;
+  return cls
+    .split(/\s+/)
+    .filter((c) => c && c !== 'block' && c !== 'inline-block' && c !== 'inline')
+    .join(' ');
+}
+
 function cleanSubNameClass(cls?: string): string | undefined {
   if (!cls) return undefined;
   return cls
@@ -30,9 +39,13 @@ function cleanSubNameClass(cls?: string): string | undefined {
     .filter(
       (c) =>
         c &&
+        !/^(inline-)?(block|flex|grid)$/.test(c) &&
+        !/^block$/.test(c) &&
         !/^flex(-[0-9]+)?$/.test(c) &&
         !/^inline-flex$/.test(c) &&
-        !/^w-full$/.test(c) &&
+        !/^w-/.test(c) &&
+        !/^h-/.test(c) &&
+        !/^[mp][xytblr]?-/.test(c) &&
         !/^justify-/.test(c) &&
         !/^items-/.test(c) &&
         !/^gap-/.test(c)
@@ -45,27 +58,28 @@ function renderNameNode(
   targetId: string | null | undefined,
   linkClass?: string,
   containerClass?: string,
-  onClick?: (e: React.MouseEvent) => void
+  onClick?: (e: React.MouseEvent) => void,
+  disableLink?: boolean
 ) {
   const trimmed = displayName.trim();
   if (!trimmed) return null;
 
-  // Only render a clickable link if a valid registered player ID (UUID) is provided
-  if (isValidPlayerId(targetId)) {
+  // Only render a clickable link if a valid registered player ID (UUID) is provided and links are not disabled
+  if (!disableLink && isValidPlayerId(targetId)) {
     return (
       <Link
         href={`/player/${targetId.trim()}`}
         onClick={onClick}
-        className={cn('hover:text-primary hover:underline transition-colors truncate', linkClass || containerClass)}
+        className={cn('hover:text-primary hover:underline transition-colors truncate min-w-0', linkClass || containerClass)}
       >
         {trimmed}
       </Link>
     );
   }
 
-  // No player registered -> unclickable plain text
+  // No player registered or links disabled -> unclickable plain text
   return (
-    <span className={cn('truncate select-text cursor-default', containerClass || linkClass?.replace(/hover:\S+/g, ''))}>
+    <span className={cn('truncate select-text cursor-default min-w-0', containerClass || linkClass?.replace(/hover:\S+/g, ''))}>
       {trimmed}
     </span>
   );
@@ -85,6 +99,7 @@ export function PlayerNameLink({
   teamPlayer2Id,
   teamPlayer1Name,
   teamPlayer2Name,
+  disableLink = false,
   onClick,
 }: PlayerNameLinkProps) {
   // 1. Explicit doubles player names provided
@@ -92,10 +107,10 @@ export function PlayerNameLink({
     const subContainerClass = cleanSubNameClass(className);
     const subLinkClass = cleanSubNameClass(linkClassName);
     return (
-      <span className={cn('inline-flex items-center gap-1 min-w-0 max-w-full truncate', className)}>
-        {renderNameNode(teamPlayer1Name, teamPlayer1Id, subLinkClass, subContainerClass, onClick)}
+      <span className={cn('inline-flex items-center gap-1 min-w-0 max-w-full truncate', cleanWrapperClass(className))}>
+        {renderNameNode(teamPlayer1Name, teamPlayer1Id, subLinkClass, subContainerClass, onClick, disableLink)}
         <span className="text-muted-foreground shrink-0 select-none">/</span>
-        {renderNameNode(teamPlayer2Name, teamPlayer2Id, subLinkClass, subContainerClass, onClick)}
+        {renderNameNode(teamPlayer2Name, teamPlayer2Id, subLinkClass, subContainerClass, onClick, disableLink)}
       </span>
     );
   }
@@ -106,13 +121,13 @@ export function PlayerNameLink({
     const subContainerClass = cleanSubNameClass(className);
     const subLinkClass = cleanSubNameClass(linkClassName);
     return (
-      <span className={cn('inline-flex items-center gap-1 min-w-0 max-w-full truncate', className)}>
+      <span className={cn('inline-flex items-center gap-1 min-w-0 max-w-full truncate', cleanWrapperClass(className))}>
         {parts.map((part, idx) => {
           const targetId = idx === 0 ? teamPlayer1Id : idx === 1 ? teamPlayer2Id : undefined;
           return (
             <React.Fragment key={idx}>
               {idx > 0 && <span className="text-muted-foreground shrink-0 select-none">/</span>}
-              {renderNameNode(part, targetId, subLinkClass, subContainerClass, onClick)}
+              {renderNameNode(part, targetId, subLinkClass, subContainerClass, onClick, disableLink)}
             </React.Fragment>
           );
         })}
@@ -123,7 +138,7 @@ export function PlayerNameLink({
   // 3. Single player name
   return (
     <span className={cn('inline-block truncate max-w-full', className)}>
-      {renderNameNode(name || '', fallbackId || teamPlayer1Id, linkClassName, className, onClick)}
+      {renderNameNode(name || '', fallbackId || teamPlayer1Id, linkClassName, className, onClick, disableLink)}
     </span>
   );
 }

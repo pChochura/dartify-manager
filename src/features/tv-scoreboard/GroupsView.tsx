@@ -8,6 +8,7 @@ import { AutoFitContainer } from './AutoFitContainer';
 import { parseTournamentPhases, createDefaultTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getGroupStandings, resolveWildcardPlayerIds } from '@/domain/tournament/phase-engine';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import type { TvViewModel } from './model';
 
 interface GroupsViewProps {
@@ -97,18 +98,18 @@ export function GroupsView({ model }: GroupsViewProps) {
                 </h3>
               </div>
 
-              {/* Standings Table with high-contrast, large typography */}
-              <div className="overflow-x-auto stylized-scrollbar">
-                <table className="w-full text-left border-collapse">
+              {/* Standings Table with high-contrast, large typography - strictly non-scrollable */}
+              <div className="w-full overflow-hidden">
+                <table className="w-full table-fixed text-left border-collapse">
                   <thead>
                     <tr className="border-b border-border/50 text-xs sm:text-sm uppercase font-bold text-muted-foreground bg-muted/20">
-                      <th className="py-2.5 px-3 text-center w-9">#</th>
-                      <th className="py-2.5 px-3">{t('player')}</th>
-                      <th className="py-2.5 px-2 text-center w-10" title={t('played')}>{t('playedShort')}</th>
-                      <th className="py-2.5 px-2 text-center w-10" title={t('won')}>{t('wonShort')}</th>
-                      <th className="py-2.5 px-3 text-center w-16" title={t('legs')}>{t('legsShort')}</th>
-                      <th className="py-2.5 px-2.5 text-center w-12" title={t('legDiff')}>{t('legDiffShort')}</th>
-                      <th className="py-2.5 px-3 text-center w-20">{t('status')}</th>
+                      <th className="py-2.5 px-2 text-center w-9 sm:w-11">#</th>
+                      <th className="py-2.5 px-2.5 w-auto">{t('player')}</th>
+                      <th className="py-2.5 px-1.5 text-center w-9 sm:w-11" title={t('played')}>{t('playedShort')}</th>
+                      <th className="py-2.5 px-1.5 text-center w-9 sm:w-11" title={t('won')}>{t('wonShort')}</th>
+                      <th className="py-2.5 px-2 text-center w-14 sm:w-16" title={t('legs')}>{t('legsShort')}</th>
+                      <th className="py-2.5 px-1.5 text-center w-10 sm:w-12" title={t('legDiff')}>{t('legDiffShort')}</th>
+                      <th className="py-2.5 px-2 text-center w-16 sm:w-20">{t('status')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -130,7 +131,7 @@ export function GroupsView({ model }: GroupsViewProps) {
                               : ''
                           } ${isLastQualifier ? 'border-b-2 border-b-emerald-500/50' : ''}`}
                         >
-                          <td className="py-3 px-3 text-center font-mono">
+                          <td className="py-3 px-2 text-center font-mono">
                             <span
                               className={`inline-flex items-center justify-center size-7 sm:size-8 rounded-full text-sm sm:text-base font-black ${
                                 isQualifying
@@ -142,23 +143,31 @@ export function GroupsView({ model }: GroupsViewProps) {
                             </span>
                           </td>
 
-                          <td className="py-3 px-3 font-bold text-base sm:text-lg md:text-xl text-foreground truncate max-w-[180px] sm:max-w-none">
-                            {standing.player.nickname}
+                          <td className="py-3 px-2.5 truncate">
+                            <PlayerNameLink
+                              name={standing.player.nickname}
+                              teamPlayer1Name={standing.player.team_player1_name}
+                              teamPlayer2Name={standing.player.team_player2_name}
+                              teamPlayer1Id={standing.player.team_player1_user_id}
+                              teamPlayer2Id={standing.player.team_player2_user_id}
+                              disableLink
+                              className="font-bold text-sm sm:text-base md:text-lg text-foreground truncate block min-w-0"
+                            />
                           </td>
 
-                          <td className="py-3 px-2 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground">
+                          <td className="py-3 px-1.5 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground">
                             {standing.played}
                           </td>
 
-                          <td className="py-3 px-2 text-center font-mono text-base sm:text-lg font-black text-foreground">
+                          <td className="py-3 px-1.5 text-center font-mono text-base sm:text-lg font-black text-foreground">
                             {standing.wins}
                           </td>
 
-                          <td className="py-3 px-3 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground">
+                          <td className="py-3 px-2 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground truncate">
                             {standing.legsFor}:{standing.legsAgainst}
                           </td>
 
-                          <td className="py-3 px-2.5 text-center font-mono text-base sm:text-lg font-black">
+                          <td className="py-3 px-1.5 text-center font-mono text-base sm:text-lg font-black">
                             <span
                               className={
                                 legDiff > 0
@@ -172,11 +181,11 @@ export function GroupsView({ model }: GroupsViewProps) {
                             </span>
                           </td>
 
-                          <td className="py-3 px-3 text-center">
+                          <td className="py-3 px-2 text-center truncate">
                             {isQualifying ? (
                               <Badge
                                 variant="outline"
-                                className="px-2 py-0.5 text-xs font-bold border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg"
+                                className="px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs font-bold border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg truncate max-w-full"
                               >
                                 {tBracket('qualifying')}
                               </Badge>

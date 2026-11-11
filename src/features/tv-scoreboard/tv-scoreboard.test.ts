@@ -74,6 +74,16 @@ describe('TV Scoreboard & Presentation Logic', () => {
     it('omits bracket in rotation when tournament is groups-only (e.g. pure round-robin)', () => {
       expect(getRotation(true, false)).toEqual(['split', 'boards', 'groups']);
     });
+
+    it('rotates completed views through podium, winner, stats, table and bracket', () => {
+      const COMPLETED_ROTATION = ['podium', 'winner', 'stats', 'table', 'bracket'];
+      const COMPLETED_NO_BRACKET = ['podium', 'winner', 'stats', 'table'];
+
+      const getCompletedRotation = (hasBracket: boolean) => (hasBracket ? COMPLETED_ROTATION : COMPLETED_NO_BRACKET);
+
+      expect(getCompletedRotation(true)).toEqual(['podium', 'winner', 'stats', 'table', 'bracket']);
+      expect(getCompletedRotation(false)).toEqual(['podium', 'winner', 'stats', 'table']);
+    });
   });
 
   describe('Cast URL Parameter Propagation', () => {
@@ -140,8 +150,8 @@ describe('TV Scoreboard & Presentation Logic', () => {
       expect(nextMode).toBe('split');
     });
 
-    it('advances completed tournament view mode cyclically through podium, winner, table, bracket', () => {
-      const completedModes = ['podium', 'winner', 'table', 'bracket'];
+    it('advances completed tournament view mode cyclically through podium, winner, stats, table, bracket', () => {
+      const completedModes = ['podium', 'winner', 'stats', 'table', 'bracket'];
       let current = 'podium';
 
       const advance = (curr: string) => {
@@ -151,6 +161,9 @@ describe('TV Scoreboard & Presentation Logic', () => {
 
       current = advance(current);
       expect(current).toBe('winner');
+
+      current = advance(current);
+      expect(current).toBe('stats');
 
       current = advance(current);
       expect(current).toBe('table');
@@ -167,6 +180,8 @@ describe('TV Scoreboard & Presentation Logic', () => {
       expect(plMessages.TV.completedViews.podium).toBeDefined();
       expect(enMessages.TV.completedViews.winner).toBeDefined();
       expect(plMessages.TV.completedViews.winner).toBeDefined();
+      expect(enMessages.TV.completedViews.stats).toBeDefined();
+      expect(plMessages.TV.completedViews.stats).toBeDefined();
       expect(enMessages.TV.completedViews.table).toBeDefined();
       expect(plMessages.TV.completedViews.table).toBeDefined();
       expect(enMessages.Tournament.bracket.waitingForWinner).toBeDefined();

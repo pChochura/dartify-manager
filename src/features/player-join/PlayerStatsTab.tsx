@@ -146,8 +146,8 @@ export function PlayerStatsTab({
                           teamPlayer1Id={m.opponent.team_player1_user_id}
                           teamPlayer2Id={m.opponent.team_player2_user_id}
                           onClick={(e) => e.stopPropagation()}
-                          className="hover:underline hover:text-primary transition-colors truncate block"
-                          linkClassName="hover:underline hover:text-primary transition-colors truncate block"
+                          className="hover:underline hover:text-primary transition-colors truncate"
+                          linkClassName="hover:underline hover:text-primary transition-colors truncate"
                         />
                       ) : (
                         opponentName

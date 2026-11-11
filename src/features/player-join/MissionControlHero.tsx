@@ -119,8 +119,8 @@ export function MissionControlHero({
                   teamPlayer2Name={activeMatch.opponent.team_player2_name}
                   teamPlayer1Id={activeMatch.opponent.team_player1_user_id}
                   teamPlayer2Id={activeMatch.opponent.team_player2_user_id}
-                  className="text-base sm:text-xl font-bold text-foreground truncate block"
-                  linkClassName="text-base sm:text-xl font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
+                  className="text-base sm:text-xl font-bold text-foreground truncate"
+                  linkClassName="text-base sm:text-xl font-bold text-foreground hover:underline hover:text-primary transition-colors truncate"
                 />
               ) : (
                 <span className="text-base sm:text-xl font-bold text-foreground truncate block">
@@ -286,8 +286,8 @@ export function MissionControlHero({
                 teamPlayer2Name={nextMatch.opponent.team_player2_name}
                 teamPlayer1Id={nextMatch.opponent.team_player1_user_id}
                 teamPlayer2Id={nextMatch.opponent.team_player2_user_id}
-                className="text-sm sm:text-base font-bold text-foreground truncate block"
-                linkClassName="text-sm sm:text-base font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
+                className="text-sm sm:text-base font-bold text-foreground truncate"
+                linkClassName="text-sm sm:text-base font-bold text-foreground hover:underline hover:text-primary transition-colors truncate"
               />
             ) : (
               <span className="text-sm sm:text-base font-bold text-foreground truncate block">

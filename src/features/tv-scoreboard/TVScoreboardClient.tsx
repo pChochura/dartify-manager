@@ -10,6 +10,7 @@ import { BoardsView } from './BoardsView';
 import { BracketView } from './BracketView';
 import { CastDialog } from './CastDialog';
 import { CompletedView } from './CompletedView';
+import { FinalStatsView } from './FinalStatsView';
 import { WinnerView } from './WinnerView';
 import { PlayerStatsTableView } from './PlayerStatsTableView';
 import { GroupsView } from './GroupsView';
@@ -390,6 +391,7 @@ export function TVScoreboardClient({
             >
               {presentation.completedViewMode === 'podium' && <CompletedView model={model} />}
               {presentation.completedViewMode === 'winner' && <WinnerView model={model} />}
+              {presentation.completedViewMode === 'stats' && <FinalStatsView model={model} />}
               {presentation.completedViewMode === 'table' && <PlayerStatsTableView model={model} />}
               {presentation.completedViewMode === 'bracket' && <BracketView model={model} />}
             </div>

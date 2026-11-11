@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { useTheme } from 'next-themes';
 
 export type TVViewMode = 'split' | 'boards' | 'bracket' | 'groups';
-export type TVCompletedViewMode = 'podium' | 'winner' | 'table' | 'bracket';
+export type TVCompletedViewMode = 'podium' | 'winner' | 'stats' | 'table' | 'bracket';
 
 const DEFAULT_ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
 const GROUPS_ROTATION: TVViewMode[] = ['split', 'boards', 'groups', 'bracket'];
 const GROUPS_ONLY_ROTATION: TVViewMode[] = ['split', 'boards', 'groups'];
-const COMPLETED_ROTATION: TVCompletedViewMode[] = ['podium', 'winner', 'table', 'bracket'];
-const COMPLETED_NO_BRACKET_ROTATION: TVCompletedViewMode[] = ['podium', 'winner', 'table'];
+const COMPLETED_ROTATION: TVCompletedViewMode[] = ['podium', 'winner', 'stats', 'table', 'bracket'];
+const COMPLETED_NO_BRACKET_ROTATION: TVCompletedViewMode[] = ['podium', 'winner', 'stats', 'table'];
 const ROTATE_EVERY_MS = 16_000;
 const AD_ROTATE_EVERY_MS = 12_000;
 
