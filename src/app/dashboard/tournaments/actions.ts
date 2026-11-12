@@ -755,11 +755,13 @@ export async function substitutePlayerAction(
   if (!user) return { error: UNAUTHORIZED };
   const tournament = await deps.tournaments.findOwned(tournamentId, user.id);
   if (!tournament) return { error: UNAUTHORIZED };
-  if (tournament.status === 'completed') return { error: 'Tournament is already completed.' };
+  if (tournament.status === 'completed') {
+    return { error: 'Tournament is already completed.', code: 'substituteErrorTournamentCompleted' };
+  }
 
   const trimmed = newNickname.trim();
   if (trimmed.length < 2 || trimmed.length > 32) {
-    return { error: 'Nickname must be between 2 and 32 characters.' };
+    return { error: 'Nickname must be between 2 and 32 characters.', code: 'substituteErrorNicknameLength' };
   }
 
   // Load old player
@@ -772,7 +774,7 @@ export async function substitutePlayerAction(
     .single();
 
   if (oldPlayerErr || !oldPlayer) {
-    return { error: 'Player not found in active roster.' };
+    return { error: 'Player not found in active roster.', code: 'substituteErrorPlayerNotFound' };
   }
 
   // Check if old player has already thrown any darts in this tournament
@@ -784,7 +786,10 @@ export async function substitutePlayerAction(
     .limit(1);
 
   if (throwsRecord && throwsRecord.length > 0) {
-    return { error: 'Cannot substitute player: Player has already thrown darts in this tournament.' };
+    return {
+      error: 'Cannot substitute player: Player has already thrown darts in this tournament.',
+      code: 'substituteErrorDartsThrown',
+    };
   }
 
   // Check if old player was part of any completed or walkover match
@@ -797,7 +802,10 @@ export async function substitutePlayerAction(
     .limit(1);
 
   if (completedMatches && completedMatches.length > 0) {
-    return { error: 'Cannot substitute player: Player was part of a finished match.' };
+    return {
+      error: 'Cannot substitute player: Player was part of a finished match.',
+      code: 'substituteErrorFinishedMatch',
+    };
   }
 
   // Check if new nickname is already taken by another active player in this tournament
@@ -810,7 +818,10 @@ export async function substitutePlayerAction(
     .maybeSingle();
 
   if (existingPlayer) {
-    return { error: `Nickname "${trimmed}" is already taken.` };
+    return {
+      error: `Nickname "${trimmed}" is already taken.`,
+      code: 'substituteErrorNicknameTaken',
+    };
   }
 
   // Insert substitute player

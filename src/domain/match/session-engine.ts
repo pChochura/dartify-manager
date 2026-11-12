@@ -10,6 +10,8 @@ import {
   type CricketVariant,
   reconstructCricketLegState,
   processCricketTurn,
+  isCricketMode,
+  resolveCricketVariant,
 } from './cricket-engine';
 import type { Match, MatchConfig, Throw } from './types';
 import type { MatchRow, ThrowRow } from '@/types/rows';
@@ -114,6 +116,10 @@ export function sessionThrowFromRow(row: ThrowRow): SessionThrow {
     createdAt: row.created_at || new Date().toISOString(),
     dartsAtDouble: (row as { darts_at_double?: number | null }).darts_at_double ?? null,
     dartsThrown: (row as { darts_thrown?: number | null }).darts_thrown ?? null,
+    cricketDarts:
+      (row as { cricketDarts?: CricketDart[]; cricket_darts?: CricketDart[] }).cricketDarts ??
+      (row as { cricketDarts?: CricketDart[]; cricket_darts?: CricketDart[] }).cricket_darts ??
+      undefined,
   };
 }
 
@@ -132,6 +138,7 @@ export function sessionThrowToRow(th: SessionThrow): ThrowRow {
     created_at: th.createdAt,
     ...(th.dartsAtDouble !== undefined ? { darts_at_double: th.dartsAtDouble, dartsAtDouble: th.dartsAtDouble } : {}),
     ...(th.dartsThrown !== undefined ? { darts_thrown: th.dartsThrown, dartsThrown: th.dartsThrown } : {}),
+    ...(th.cricketDarts !== undefined ? { cricketDarts: th.cricketDarts, cricket_darts: th.cricketDarts } : {}),
   } as unknown as ThrowRow;
 }
 
@@ -204,7 +211,7 @@ export function sessionStateToMatchRow(state: MatchSessionState, fallbackBoardId
     match_order: 1,
     phase_index: 0,
     group_number: null,
-    game_mode: `${state.startingScore}`,
+    game_mode: state.gameMode || `${state.startingScore}`,
     legs_to_win: state.legsToWin,
     player1_id: state.player1Id,
     player2_id: state.player2Id,
@@ -460,8 +467,7 @@ export function reduceMatchSession(
       // Reconstruct chronological throws in current leg (state.throws is newest first)
       const chronologicalThrows = [...currentLegThrows].reverse();
       const variant =
-        action.variant ||
-        (state.gameMode === 'cricket_cutthroat' ? 'cut-throat' : 'standard');
+        action.variant || resolveCricketVariant(state.gameMode);
       const legStateBefore = reconstructCricketLegState(
         chronologicalThrows,
         state.player1Id,
@@ -748,15 +754,17 @@ export function reduceMatchSession(
 
       const [lastThrow, ...remainingThrows] = state.throws;
 
-      if (state.gameMode === 'cricket') {
+      if (isCricketMode(state.gameMode)) {
         const undoneLeg = lastThrow.legNumber;
         const remainingInUndoneLeg = remainingThrows.filter(
           (th) => th.legNumber === undoneLeg
         );
         const chronological = [...remainingInUndoneLeg].reverse();
+        const variant = resolveCricketVariant(state.gameMode);
         const legState = reconstructCricketLegState(
           chronological,
-          state.player1Id
+          state.player1Id,
+          variant
         );
         const isP1Throw = lastThrow.playerId === state.player1Id;
         const isLegReopened =

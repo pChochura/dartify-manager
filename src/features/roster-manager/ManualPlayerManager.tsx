@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
@@ -27,6 +27,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { hasPlayerPlayedMatches } from '@/domain/tournament/manage-match';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { MatchRow, ThrowRow } from '@/types/rows';
@@ -107,6 +108,16 @@ export function ManualPlayerManager({
   }, [isOpen, matches]);
 
   const isDoubles = teamFormat === 'doubles';
+
+  const playedPlayerIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of roster.players) {
+      if (hasPlayerPlayedMatches(p.id, matches)) {
+        set.add(p.id);
+      }
+    }
+    return set;
+  }, [roster.players, matches]);
   const isPairsOnly = isDoubles && doublesRegistrationMode === 'pairs_only';
   const completePlayers = isDoubles ? roster.players.filter((p) => !p.is_unpaired) : roster.players;
   const unpairedPlayers = isDoubles ? roster.players.filter((p) => p.is_unpaired) : [];
@@ -453,6 +464,7 @@ export function ManualPlayerManager({
           onMarkAbsent={roster.markAbsent}
           onSelectPlayer={roster.setEditingPlayer}
           onSubstitutePlayer={(p) => setSubstitutingPlayer(p)}
+          playedPlayerIds={playedPlayerIds}
           onUnpairPlayer={roster.unpairPlayer}
         />
       </div>
@@ -555,10 +567,10 @@ export function ManualPlayerManager({
         tournamentStatus={tournamentStatus}
         onRestore={roster.restorePlayer}
         isRestoring={Boolean(roster.restoringPlayerId)}
-        onOpenSubstitute={(p) => setSubstitutingPlayer(p)}
         onSubstitute={roster.substitutePlayer}
         isSubstituting={roster.isSubstituting}
         substituteError={roster.substituteError}
+        hasPlayedMatch={roster.editingPlayer ? playedPlayerIds.has(roster.editingPlayer.id) : false}
         isDoubles={isDoubles}
         onSave={roster.updatePlayerDetails}
       />

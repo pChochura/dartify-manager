@@ -110,3 +110,33 @@ export function shortenNickname(nickname: string | undefined, fallback: string, 
   if (!nickname) return fallback;
   return nickname.length > max ? `${nickname.slice(0, max - 1)}…` : nickname;
 }
+
+/**
+ * Determines whether a player has participated in any match that prevents substitution.
+ * A player cannot be substituted if they have played in any completed or walkover match,
+ * or if they are in an in-progress match with legs recorded.
+ */
+export function hasPlayerPlayedMatches(
+  playerId: string | null | undefined,
+  matches: Pick<MatchRow, 'id' | 'player1_id' | 'player2_id' | 'status' | 'player1_legs_won' | 'player2_legs_won'>[],
+  currentMatchId?: string | null
+): boolean {
+  if (!playerId) return false;
+  return matches.some((m) => {
+    const isPlayerInMatch = m.player1_id === playerId || m.player2_id === playerId;
+    if (!isPlayerInMatch) return false;
+
+    // Completed or walkover match anywhere in the tournament
+    if (m.status === 'completed' || m.status === 'walkover') return true;
+
+    // In-progress match with legs recorded or active on another board
+    if (m.status === 'in_progress') {
+      const legsRecorded = (m.player1_legs_won ?? 0) > 0 || (m.player2_legs_won ?? 0) > 0;
+      if (legsRecorded) return true;
+      if (currentMatchId && m.id !== currentMatchId) return true;
+    }
+
+    return false;
+  });
+}
+

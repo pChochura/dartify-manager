@@ -29,8 +29,9 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
-import { isMatchSettled } from '@/domain/tournament/manage-match';
+import { isMatchSettled, hasPlayerPlayedMatches } from '@/domain/tournament/manage-match';
 import { getGroupedRefereeCandidates } from '@/domain/tournament/referee-selection';
 import { substitutePlayerAction } from '@/app/dashboard/tournaments/actions';
 import { SubstitutePlayerDialog } from '@/features/roster-manager/SubstitutePlayerDialog';
@@ -68,6 +69,8 @@ export function ManageMatchModal({
   const state = useManageMatch({ tournamentId, match, legsToWin, onClose, onMatchUpdated });
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [substitutingPlayer, setSubstitutingPlayer] = useState<PlayerRow | null>(null);
+  const [substituteError, setSubstituteError] = useState<string | null>(null);
+  const [isSubstituting, setIsSubstituting] = useState(false);
 
   const groupedReferees = useMemo(() => {
     if (!match) return { recommended: [], others: [] };
@@ -84,6 +87,8 @@ export function ManageMatchModal({
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
   const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
+  const p1HasPlayed = p1 ? hasPlayerPlayedMatches(p1.id, allMatches, match.id) : false;
+  const p2HasPlayed = p2 ? hasPlayerPlayedMatches(p2.id, allMatches, match.id) : false;
   const currentReferee = state.selectedRefereeId ? playerMap.get(state.selectedRefereeId) : null;
   const isCompleted = isMatchSettled(match);
   const currentAssignedBoard = boards.find((b) => b.id === state.selectedBoardId);
@@ -208,17 +213,30 @@ export function ManageMatchModal({
                           )}
                         </div>
                         {!isCompleted && p1 && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSubstitutingPlayer(p1)}
-                            className="h-7 px-2 rounded-lg bg-muted/20 border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0"
-                            title={tModal('substitutePlayerDesc')}
+                          <TooltipGuide
+                            content={
+                              p1HasPlayed
+                                ? tModal('substituteDisabledPlayedMatch')
+                                : tModal('substitutePlayerDesc')
+                            }
                           >
-                            <ArrowLeftRight className="size-3" />
-                            <span className="hidden xs:inline sm:inline">{tModal('substitutePlayer')}</span>
-                          </Button>
+                            <span>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={p1HasPlayed}
+                                onClick={() => {
+                                  setSubstituteError(null);
+                                  setSubstitutingPlayer(p1);
+                                }}
+                                className="h-7 px-2 rounded-lg bg-muted/20 border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <ArrowLeftRight className="size-3" />
+                                <span className="hidden xs:inline sm:inline">{tModal('substitutePlayer')}</span>
+                              </Button>
+                            </span>
+                          </TooltipGuide>
                         )}
                       </div>
 
@@ -253,17 +271,30 @@ export function ManageMatchModal({
                           )}
                         </div>
                         {!isCompleted && p2 && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSubstitutingPlayer(p2)}
-                            className="h-7 px-2 rounded-lg bg-muted/20 border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0"
-                            title={tModal('substitutePlayerDesc')}
+                          <TooltipGuide
+                            content={
+                              p2HasPlayed
+                                ? tModal('substituteDisabledPlayedMatch')
+                                : tModal('substitutePlayerDesc')
+                            }
                           >
-                            <ArrowLeftRight className="size-3" />
-                            <span className="hidden xs:inline sm:inline">{tModal('substitutePlayer')}</span>
-                          </Button>
+                            <span>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={p2HasPlayed}
+                                onClick={() => {
+                                  setSubstituteError(null);
+                                  setSubstitutingPlayer(p2);
+                                }}
+                                className="h-7 px-2 rounded-lg bg-muted/20 border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <ArrowLeftRight className="size-3" />
+                                <span className="hidden xs:inline sm:inline">{tModal('substitutePlayer')}</span>
+                              </Button>
+                            </span>
+                          </TooltipGuide>
                         )}
                       </div>
 
@@ -602,26 +633,43 @@ export function ManageMatchModal({
       {/* Standalone Substitute Player Dialog */}
       <SubstitutePlayerDialog
         open={Boolean(substitutingPlayer)}
-        onOpenChange={(open) => !open && setSubstitutingPlayer(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSubstitutingPlayer(null);
+            setSubstituteError(null);
+          }
+        }}
         player={substitutingPlayer}
+        isSubstituting={isSubstituting}
+        error={substituteError}
         onSubstitute={async (oldPlayerId, newNickname) => {
-          const res = await substitutePlayerAction(tournamentId, oldPlayerId, newNickname);
-          if (res.error) {
+          setIsSubstituting(true);
+          setSubstituteError(null);
+          try {
+            const res = await substitutePlayerAction(tournamentId, oldPlayerId, newNickname);
+            if (res.error) {
+              setSubstituteError(res.error);
+              return false;
+            }
+            if (res.newPlayer && match) {
+              const updatedMatch: MatchRow = {
+                ...match,
+                player1_id: match.player1_id === oldPlayerId ? res.newPlayer.id : match.player1_id,
+                player2_id: match.player2_id === oldPlayerId ? res.newPlayer.id : match.player2_id,
+                current_turn_player_id:
+                  match.current_turn_player_id === oldPlayerId ? res.newPlayer.id : match.current_turn_player_id,
+              };
+              onMatchUpdated?.(updatedMatch);
+            }
+            setSubstitutingPlayer(null);
+            onClose();
+            return true;
+          } catch {
+            setSubstituteError(tCommon('errorGeneric') || 'Failed to substitute player.');
             return false;
+          } finally {
+            setIsSubstituting(false);
           }
-          if (res.newPlayer && match) {
-            const updatedMatch: MatchRow = {
-              ...match,
-              player1_id: match.player1_id === oldPlayerId ? res.newPlayer.id : match.player1_id,
-              player2_id: match.player2_id === oldPlayerId ? res.newPlayer.id : match.player2_id,
-              current_turn_player_id:
-                match.current_turn_player_id === oldPlayerId ? res.newPlayer.id : match.current_turn_player_id,
-            };
-            onMatchUpdated?.(updatedMatch);
-          }
-          setSubstitutingPlayer(null);
-          onClose();
-          return true;
         }}
       />
     </>

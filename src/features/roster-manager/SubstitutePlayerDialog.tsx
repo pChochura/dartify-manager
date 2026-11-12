@@ -12,6 +12,7 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { formatSubstituteError } from './formatSubstituteError';
 
 export interface SubstitutePlayerTarget {
   id: string;
@@ -51,7 +52,7 @@ export function SubstitutePlayerDialog({
   if (!player) return null;
 
   const trimmed = newNickname.trim();
-  const effectiveError = localError || externalError;
+  const effectiveError = localError || (externalError ? formatSubstituteError(externalError, (k, v) => t(k, v)) : null);
   const isTooShort = trimmed.length > 0 && trimmed.length < 2;
   const isSameName = trimmed.toLowerCase() === player.nickname.toLowerCase();
   const isSubmittingDisabled = isSubstituting || trimmed.length < 2 || trimmed.length > 32 || isSameName;
@@ -124,13 +125,13 @@ export function SubstitutePlayerDialog({
 
             {isSameName && (
               <p className="text-[11px] text-destructive">
-                New player nickname must differ from current player.
+                {t('roster.substituteErrorSameName')}
               </p>
             )}
 
             {isTooShort && (
               <p className="text-[11px] text-destructive">
-                Nickname must be at least 2 characters.
+                {t('roster.substituteErrorTooShort')}
               </p>
             )}
 

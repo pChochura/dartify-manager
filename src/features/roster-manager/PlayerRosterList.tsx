@@ -50,6 +50,7 @@ interface Props {
   onMarkAbsent?: (playerId: string) => void;
   onSelectPlayer?: (player: RosterPlayer) => void;
   onSubstitutePlayer?: (player: RosterPlayer) => void;
+  playedPlayerIds?: Set<string>;
   onUnpairPlayer?: (playerId: string) => void;
   isDoubles?: boolean;
 }
@@ -70,6 +71,7 @@ export function PlayerRosterList({
   onMarkAbsent,
   onSelectPlayer,
   onSubstitutePlayer,
+  playedPlayerIds,
   onUnpairPlayer,
   isDoubles = false,
 }: Props) {
@@ -339,12 +341,28 @@ export function PlayerRosterList({
                       </DropdownMenuItem>
                     )}
 
-                    {tournamentStatus === 'in_progress' && onSubstitutePlayer && (
-                      <DropdownMenuItem onClick={() => onSubstitutePlayer(player)}>
-                        <ArrowLeftRight className="size-4 mr-2 text-primary" />
-                        <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>
-                      </DropdownMenuItem>
-                    )}
+                    {tournamentStatus === 'in_progress' && onSubstitutePlayer && (() => {
+                      const hasPlayed = playedPlayerIds?.has(player.id) ?? false;
+                      return (
+                        <DropdownMenuItem
+                          disabled={hasPlayed}
+                          onClick={() => {
+                            if (!hasPlayed) onSubstitutePlayer(player);
+                          }}
+                          className={cn(
+                            hasPlayed && 'opacity-50 cursor-not-allowed text-muted-foreground'
+                          )}
+                          title={
+                            hasPlayed
+                              ? t('roster.substituteDisabledPlayedMatch') || 'Gracz rozegrał już mecz w tym turnieju'
+                              : undefined
+                          }
+                        >
+                          <ArrowLeftRight className={cn('size-4 mr-2', hasPlayed ? 'text-muted-foreground' : 'text-primary')} />
+                          <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>
+                        </DropdownMenuItem>
+                      );
+                    })()}
 
                     {isOpen && onMarkAbsent && !isAbsent && (
                       <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>

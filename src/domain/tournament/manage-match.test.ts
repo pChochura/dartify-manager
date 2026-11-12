@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyLegChange,
   findBoardConflict,
+  hasPlayerPlayedMatches,
   initialSettlement,
   setQuickWinner,
   shortenNickname,
@@ -88,3 +89,82 @@ describe('shortenNickname', () => {
     expect(shortenNickname(undefined, 'P1')).toBe('P1');
   });
 });
+
+describe('hasPlayerPlayedMatches', () => {
+  it('returns false when playerId is empty or no matches played', () => {
+    expect(hasPlayerPlayedMatches('', [])).toBe(false);
+    expect(
+      hasPlayerPlayedMatches('p1', [
+        matchRow({ id: 'm1', player1_id: 'p1', player2_id: 'p2', status: 'pending' }),
+      ])
+    ).toBe(false);
+  });
+
+  it('returns true if player participated in completed or walkover match', () => {
+    expect(
+      hasPlayerPlayedMatches('p1', [
+        matchRow({ id: 'm1', player1_id: 'p1', player2_id: 'p2', status: 'completed' }),
+      ])
+    ).toBe(true);
+
+    expect(
+      hasPlayerPlayedMatches('p2', [
+        matchRow({ id: 'm1', player1_id: 'p1', player2_id: 'p2', status: 'walkover' }),
+      ])
+    ).toBe(true);
+  });
+
+  it('returns true if in-progress match has legs recorded', () => {
+    expect(
+      hasPlayerPlayedMatches('p1', [
+        matchRow({
+          id: 'm1',
+          player1_id: 'p1',
+          player2_id: 'p2',
+          status: 'in_progress',
+          player1_legs_won: 1,
+          player2_legs_won: 0,
+        }),
+      ])
+    ).toBe(true);
+  });
+
+  it('returns false for in-progress match with 0 legs if it is the current match being managed', () => {
+    expect(
+      hasPlayerPlayedMatches(
+        'p1',
+        [
+          matchRow({
+            id: 'm1',
+            player1_id: 'p1',
+            player2_id: 'p2',
+            status: 'in_progress',
+            player1_legs_won: 0,
+            player2_legs_won: 0,
+          }),
+        ],
+        'm1'
+      )
+    ).toBe(false);
+  });
+
+  it('returns true for in-progress match on another board even with 0 legs recorded', () => {
+    expect(
+      hasPlayerPlayedMatches(
+        'p1',
+        [
+          matchRow({
+            id: 'm2',
+            player1_id: 'p1',
+            player2_id: 'p3',
+            status: 'in_progress',
+            player1_legs_won: 0,
+            player2_legs_won: 0,
+          }),
+        ],
+        'm1'
+      )
+    ).toBe(true);
+  });
+});
+

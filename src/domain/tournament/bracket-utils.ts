@@ -1,4 +1,5 @@
 import { parseTournamentPhases } from './phases';
+import { isCricketMode } from '@/domain/match/cricket-engine';
 
 export interface BracketDimensions {
   playerCount: number;
@@ -10,7 +11,7 @@ export interface BracketDimensions {
 }
 
 export function getStartingScore(gameMode: string): number {
-  if (gameMode === 'cricket') {
+  if (isCricketMode(gameMode)) {
     return 0;
   }
   const parsed = parseInt(gameMode, 10);
@@ -84,8 +85,8 @@ export function resolveMatchGameMode(params: ResolveMatchGameModeParams): string
   }
 
   // 1. Explicit match cricket
-  if (params.match?.game_mode?.toLowerCase() === 'cricket') {
-    return 'cricket';
+  if (isCricketMode(params.match?.game_mode)) {
+    return params.match!.game_mode!.trim();
   }
 
   // 2. Tournament phase gameMode if configured for this phase / round
@@ -104,8 +105,8 @@ export function resolveMatchGameMode(params: ResolveMatchGameModeParams): string
   }
 
   // 3. Tournament base game_mode is cricket
-  if (params.tournament?.game_mode?.toLowerCase() === 'cricket') {
-    return 'cricket';
+  if (isCricketMode(params.tournament?.game_mode)) {
+    return params.tournament!.game_mode!.trim();
   }
 
   // 4. Any throw contains cricketDarts -> cricket

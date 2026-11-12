@@ -292,3 +292,22 @@ export function calculatePlayerMPR(
 
   return calculateMPR(totalMarks, totalDarts);
 }
+
+export function isCricketMode(gameMode: string | null | undefined): boolean {
+  if (!gameMode) return false;
+  const normalized = gameMode.trim().toLowerCase();
+  return normalized.startsWith('cricket');
+}
+
+export function resolveCricketVariant(gameMode: string | null | undefined): CricketVariant {
+  if (!gameMode) return 'standard';
+  const normalized = gameMode.trim().toLowerCase();
+  if (normalized.includes('cutthroat') || normalized.includes('cut-throat')) {
+    return 'cut-throat';
+  }
+  if (normalized.includes('no-score') || normalized.includes('noscore') || normalized.includes('no_score')) {
+    return 'no-score';
+  }
+  return 'standard';
+}
+

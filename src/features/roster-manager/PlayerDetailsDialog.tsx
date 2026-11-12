@@ -30,6 +30,7 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { resolveCheckInStatus, type PlayerCheckInStatus } from '@/domain/tournament/roster';
 import type { RosterPlayer, Translator } from './model';
@@ -54,6 +55,7 @@ interface Props {
   isSubstituting?: boolean;
   substituteError?: string | null;
   isDoubles?: boolean;
+  hasPlayedMatch?: boolean;
   onSave: (
     playerId: string,
     data: {
@@ -89,6 +91,7 @@ export function PlayerDetailsDialog({
   isSubstituting = false,
   substituteError,
   isDoubles = false,
+  hasPlayedMatch = false,
   onSave,
 }: Props) {
   const [nickname, setNickname] = useState('');
@@ -499,24 +502,33 @@ export function PlayerDetailsDialog({
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     {t('roster.substituteDesc')}
                   </p>
+                  {hasPlayedMatch && (
+                    <span className="text-[11px] text-destructive/90 font-medium">
+                      {t('roster.substituteDisabledPlayedMatch')}
+                    </span>
+                  )}
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    if (onOpenSubstitute) {
-                      onOpenChange(false);
-                      onOpenSubstitute(player);
-                    } else {
-                      setShowSubstituteModal(true);
-                    }
-                  }}
-                  className="h-8 px-3 rounded-xl border-border/60 hover:bg-card hover:border-border text-foreground text-xs font-semibold shrink-0 gap-1.5 cursor-pointer enabled:active:scale-[0.96]"
+                <TooltipGuide
+                  content={
+                    hasPlayedMatch
+                      ? t('roster.substituteDisabledPlayedMatch')
+                      : t('roster.substituteDesc')
+                  }
                 >
-                  <ArrowLeftRight className="size-3.5" />
-                  <span>{t('roster.substituteBtn')}</span>
-                </Button>
+                  <span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={hasPlayedMatch}
+                      onClick={() => setShowSubstituteModal(true)}
+                      className="h-8 px-3 rounded-xl border-border/60 hover:bg-card hover:border-border text-foreground text-xs font-semibold shrink-0 gap-1.5 cursor-pointer enabled:active:scale-[0.96] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <ArrowLeftRight className="size-3.5" />
+                      <span>{t('roster.substituteBtn')}</span>
+                    </Button>
+                  </span>
+                </TooltipGuide>
               </div>
             )}
 
