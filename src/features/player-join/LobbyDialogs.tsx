@@ -4,7 +4,9 @@ import { Loader2, LogOut, UserX } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
 } from '@/components/ui/dialog';
@@ -39,9 +41,14 @@ export function LobbyDialogs({
           <DialogHeader
             icon={<LogOut className="size-5 text-destructive shrink-0" />}
             title={t('leaveLobby')}
-            description={t('leaveConfirm')}
             onClose={() => onLeaveDialogChange(false)}
           />
+
+          <DialogBody className="gap-3">
+            <DialogDescription className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('leaveConfirm')}
+            </DialogDescription>
+          </DialogBody>
 
           <DialogFooter>
             <Button
@@ -55,6 +62,7 @@ export function LobbyDialogs({
             </Button>
             <Button
               type="button"
+              variant="destructive"
               size="sm"
               disabled={isLeaving}
               onClick={onConfirmLeave}
@@ -82,9 +90,14 @@ export function LobbyDialogs({
           <DialogHeader
             icon={<UserX className="size-5 text-destructive shrink-0" />}
             title={t('removedByOrganizerTitle')}
-            description={t('removedByOrganizerDesc', { name: removedNotice || '' })}
             onClose={() => onDismissRemovedNotice()}
           />
+
+          <DialogBody className="gap-3">
+            <DialogDescription className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('removedByOrganizerDesc', { name: removedNotice || '' })}
+            </DialogDescription>
+          </DialogBody>
 
           <DialogFooter>
             <Button
