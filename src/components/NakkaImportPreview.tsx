@@ -471,7 +471,7 @@ export function NakkaImportPreview({
                           <span>{rnd.title}</span>
                         </span>
                         <span className="text-[10px] font-mono text-muted-foreground">
-                          {rnd.matches.length} {rnd.matches.length === 1 ? 'mecz' : 'mecze'}
+                          {t('matchesCountBadge', { count: rnd.matches.length })}
                         </span>
                       </div>
 

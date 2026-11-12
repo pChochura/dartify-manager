@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { InlineNotice } from '@/components/InlineNotice';
 
 export default function NakkaLauncherPage() {
   const router = useRouter();
+  const t = useTranslations('NakkaViewer');
   const [urlInput, setUrlInput] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +22,7 @@ export default function NakkaLauncherPage() {
 
     const parsed = parseAnyNakkaResource(urlInput);
     if (!parsed) {
-      setError('Please enter a valid Nakka (n01) tournament or match link or ID.');
+      setError(t('invalidUrl'));
       return;
     }
 
@@ -29,7 +31,7 @@ export default function NakkaLauncherPage() {
 
   return (
     <AppFrame>
-      <AppHeader context="Nakka Live Viewer" backHref="/join">
+      <AppHeader context={t('headerContext')} backHref="/join">
         <div />
       </AppHeader>
 
@@ -39,10 +41,10 @@ export default function NakkaLauncherPage() {
             <Target className="size-6" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
-            Watch Any Nakka (n01) Match Live
+            {t('title')}
           </h1>
           <p className="text-sm text-muted-foreground max-w-md">
-            Paste any Nakka tournament or match URL to watch scores, brackets, and throws update live inside Dartify with zero latency.
+            {t('description')}
           </p>
         </div>
 
@@ -54,12 +56,12 @@ export default function NakkaLauncherPage() {
                 setUrlInput(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="https://n01darts.com/n01/tournament/comp.php?id=... or t_..."
+              placeholder={t('placeholder')}
               className="h-11 rounded-xl text-sm bg-card border-border/60 flex-1 font-mono"
               autoFocus
             />
             <Button type="submit" size="default" className="h-11 px-6 rounded-xl font-bold gap-2 shrink-0">
-              <span>Open</span>
+              <span>{t('openBtn')}</span>
               <ArrowRight className="size-4" />
             </Button>
           </div>
@@ -72,7 +74,7 @@ export default function NakkaLauncherPage() {
 
           <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
             <Info className="size-3.5 text-muted-foreground/70 shrink-0" />
-            <span>No account required. All match data is cached locally in your browser.</span>
+            <span>{t('noAccountNotice')}</span>
           </div>
         </form>
       </PageContainer>

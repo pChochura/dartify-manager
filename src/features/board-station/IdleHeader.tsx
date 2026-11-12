@@ -85,8 +85,8 @@ export function IdleHeader({
               variant="ghost"
               size="icon"
               className="size-9 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 shrink-0"
-              title={tNav('back')}
-              aria-label={tNav('back')}
+              title={tCommon('back')}
+              aria-label={tCommon('back')}
             >
               <Link href={backHref} replace>
                 <ArrowLeft className="size-4 rtl:-scale-x-100" />

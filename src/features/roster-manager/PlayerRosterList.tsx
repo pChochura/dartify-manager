@@ -27,7 +27,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { IconButton } from '@/components/ui/icon-button';
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
 import type { RosterPlayer, Translator } from './model';
 

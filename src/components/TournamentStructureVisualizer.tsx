@@ -211,7 +211,7 @@ export function TournamentStructureVisualizer({
                     })()}
                   </span>
                   <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase whitespace-nowrap shrink-0">
-                    {translate(`visualizer.formats.${stage.format}`, translate(`brackets.${stage.format}`, stage.format.replace('_', ' ')))}
+                    {translate(`visualizer.formats.${stage.format}`, translate(`brackets.${stage.format}`, stage.format))}
                   </span>
                 </div>
 

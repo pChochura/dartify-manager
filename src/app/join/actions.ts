@@ -101,9 +101,6 @@ export async function leaveTournamentAction(
   playerId: string
 ): Promise<{ success?: boolean; error?: string }> {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
   const result = await leaveTournament(createJoinRepository(supabase), slug, playerId);
   if (!result.ok) return { error: result.error.message };

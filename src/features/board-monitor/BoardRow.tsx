@@ -25,7 +25,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
-import { IconButton } from '@/components/ui/icon-button';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { CallingMatchStatus } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';

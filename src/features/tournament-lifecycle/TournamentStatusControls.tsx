@@ -353,7 +353,7 @@ export function TournamentStatusControls({
                   variant="outline"
                   size="default"
                   onClick={lifecycle.openResetDialog}
-                  className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]`}
+                  className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-border/60 text-foreground hover:bg-muted/30 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]`}
                 >
                   <RotateCcw className="size-4" />
                   <span>{t('cancelStartedTournament')}</span>
@@ -369,7 +369,7 @@ export function TournamentStatusControls({
                     size="default"
                     onClick={lifecycle.openRollbackPhaseDialog}
                     disabled={lifecycle.isRollingBackPhase}
-                    className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-500 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]`}
+                    className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-border/60 text-foreground hover:bg-muted/30 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]`}
                   >
                     <RotateCcw className="size-4" />
                     <span>{t('rollbackPhase')}</span>
@@ -410,9 +410,9 @@ export function TournamentStatusControls({
 
         {/* Rollback Snapshot Notice for Reset Recovery */}
         {isOpen && lifecycle.savedSnapshot && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-foreground w-full">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-card border border-border/60 text-xs text-foreground w-full">
             <div className="flex items-center gap-2.5 min-w-0">
-              <RotateCcw className="size-4 text-amber-500 shrink-0" />
+              <RotateCcw className="size-4 text-primary shrink-0" />
               <span className="text-muted-foreground leading-relaxed">
                 {t('resetSnapshotNotice')}
               </span>
@@ -508,10 +508,10 @@ export function TournamentStatusControls({
 
             {/* Start Timing Warning Banner (Early or Late Start) */}
             {startTimingWarning && (
-              <div className="p-3 rounded-control border border-amber-500/30 bg-amber-500/10 text-xs flex items-start gap-2.5">
-                <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-control border border-border/60 bg-muted/20 text-xs flex items-start gap-2.5">
+                <AlertTriangle className="size-4 text-primary shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-semibold text-amber-300">{startTimingWarning.title}</span>
+                  <span className="font-semibold text-foreground">{startTimingWarning.title}</span>
                   <span className="text-[11px] text-muted-foreground leading-relaxed">
                     {startTimingWarning.desc}
                   </span>
@@ -521,16 +521,15 @@ export function TournamentStatusControls({
 
             {/* Unconfirmed warning banner and 1-click confirm */}
             {unconfirmedCount > 0 && (
-              <div className="p-3 rounded-control border border-amber-500/30 bg-amber-500/10 text-xs flex flex-col gap-2.5">
+              <div className="p-3 rounded-control border border-border/60 bg-muted/20 text-xs flex flex-col gap-2.5">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
+                  <AlertTriangle className="size-4 text-primary shrink-0 mt-0.5" />
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-semibold text-amber-300">
-                      {t('startDialog.unconfirmedWarningTitle') || 'Niepotwierdzeni gracze w poczekalni'}
+                    <span className="font-semibold text-foreground">
+                      {t('startDialog.unconfirmedWarningTitle')}
                     </span>
                     <span className="text-[11px] text-muted-foreground leading-relaxed">
-                      {t('startDialog.unconfirmedWarningDesc', { count: unconfirmedCount, confirmed: confirmedCount }) ||
-                        `${unconfirmedCount} graczy oczekuje na potwierdzenie obecności. Tylko potwierdzeni zawodnicy (${confirmedCount}) zostaną uwzględnieni w losowaniu.`}
+                      {t('startDialog.unconfirmedWarningDesc', { count: unconfirmedCount, confirmed: confirmedCount })}
                     </span>
                   </div>
                 </div>
@@ -541,7 +540,7 @@ export function TournamentStatusControls({
                   size="sm"
                   disabled={isStarting || isConfirmingAll}
                   onClick={handleConfirmAll}
-                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5 cursor-pointer rounded-control"
+                  className="w-full text-xs font-semibold h-8 gap-1.5 cursor-pointer rounded-control"
                 >
                   {isConfirmingAll ? (
                     <Loader2 className="size-3.5 animate-spin" />

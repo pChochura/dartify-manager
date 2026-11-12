@@ -63,7 +63,8 @@
         "sa": "Sa",
         "su": "Su"
       }
-    }
+    },
+    "errorGeneric": "An unexpected error occurred."
   },
   "Nav": {
     "play": "Play",
@@ -532,8 +533,8 @@
       "statusInProgress": "In Progress",
       "statusOpen": "Open",
       "legsToWinBadge": "First to {count}",
-      "groupsCountBadge": "{count} groups",
-      "matchesCountBadge": "{count} matches",
+      "groupsCountBadge": "{count, plural, one {# group} other {# groups}}",
+      "matchesCountBadge": "{count, plural, one {# match} other {# matches}}",
       "metricFormat": "Format",
       "metricStructure": "Structure",
       "structureGroupsKnockout": "Groups ({count}) + KO",
@@ -882,7 +883,7 @@
       "advanceQ": "Advance Q{slot}",
       "bracketSize": "Bracket size: {size} slots",
       "byes": "{count} Byes (BYE)",
-      "totalRounds": "{count} rounds",
+      "totalRounds": "{count, plural, one {# round} other {# rounds}}",
       "advanceToNextStage": "Advance {count} players to next phase",
       "groupLetter": "Group {letter}",
       "round1": "Round 1",
@@ -1210,7 +1211,7 @@
       "duplicateInList": "Found duplicate nicknames in the pasted list.",
       "addedCount": "Successfully added {count} players.",
       "removeSuccess": "Player removed.",
-      "slotsRemaining": "{count} slot(s) remaining",
+      "slotsRemaining": "{count, plural, one {# slot remaining} other {# slots remaining}}",
       "searchPlaceholder": "Filter players...",
       "noSearchResults": "No players found matching your search.",
       "willReachLimitNotice": "This list will reach the tournament capacity limit ({count} of {max}).",
@@ -1912,7 +1913,8 @@
       "refereeFinished": "Finished tournament",
       "refereeDutiesCount": "{count, plural, =0 {0 duties} one {1 duty} other {# duties}}",
       "updateRefereeError": "Failed to update match referee."
-    }
+    },
+    "title": "Tournament"
   },
   "Player": {
     "Join": {
@@ -2064,7 +2066,7 @@
     "unpairTeamBtn": "Unpair Team",
     "unpairConfirm": "Are you sure you want to split this team back into two solo players?",
     "pairFormTitle": "Pair Two Players",
-    "cannotStartUnpaired": "Cannot start tournament: {count} player(s) remain unpaired. Pair them or remove them before starting.",
+    "cannotStartUnpaired": "{count, plural, one {Cannot start tournament: # player remains unpaired. Pair them or remove them before starting.} other {Cannot start tournament: # players remain unpaired. Pair them or remove them before starting.}}",
     "addPair": "Add Pair",
     "addSolo": "Add Solo",
     "leadThrower": "Lead (A)",
@@ -2543,7 +2545,8 @@
       "points": "{count} pts",
       "ownsTarget": "+{points} pts/hit",
       "winnerNotice": "{player} closed all targets and won the leg!"
-    }
+    },
+    "profile": "Profile"
   },
   "PlayerDashboard": {
     "title": "Player Dashboard",
@@ -2906,7 +2909,7 @@
     },
     "claim": {
       "foundGuestEntriesTitle": "Unclaimed Guest Tournament Entries",
-      "foundGuestEntriesDesc": "We found {count} tournament(s) played on this device before signing in. Link them to your account to preserve your stats!",
+      "foundGuestEntriesDesc": "{count, plural, one {We found # tournament played on this device before signing in. Link it to your account to preserve your stats!} other {We found # tournaments played on this device before signing in. Link them to your account to preserve your stats!}}",
       "claimButton": "Claim \"{slug}\"",
       "claimEntryBtn": "Claim \"{slug}\"",
       "dismiss": "Dismiss"
@@ -3516,7 +3519,7 @@
     "tableAvg": "3-Dart Avg",
     "tableEffectivePts": "Points",
     "roundsScheduleHeading": "Tournaments in Season",
-    "roundsCount": "rounds",
+    "roundsCount": "{count} rounds",
     "viewRound": "View Tournament",
     "noRoundsRecordedYet": "No tournament rounds have been completed for this season yet.",
     "officialLeaderboard": "Live Standings",
@@ -3768,7 +3771,7 @@
     "clear": "Clear",
     "botThinkingStatus": "DartBot is throwing...",
     "playerTurnBanner": "{name}'s Turn",
-    "legsWonCount": "{count} legs",
+    "legsWonCount": "{count, plural, one {# leg} other {# legs}}",
     "avgShort": "Avg",
     "dartsCount": "{count} darts",
     "winnerBanner": "{name} Wins!",
@@ -3792,5 +3795,14 @@
     "matchNotFoundTitle": "Match Not Found",
     "matchNotFoundDesc": "This ad-hoc match could not be found in your local browser storage. It may have been cleared or played in another browser.",
     "returnToPlayHub": "Return to Play Hub"
+  },
+  "NakkaViewer": {
+    "headerContext": "Nakka Live Viewer",
+    "title": "Watch Any Nakka (n01) Match Live",
+    "description": "Paste any Nakka tournament or match URL to watch scores, brackets, and throws update live inside Dartify with zero latency.",
+    "placeholder": "https://n01darts.com/n01/tournament/comp.php?id=... or t_...",
+    "openBtn": "Open",
+    "invalidUrl": "Please enter a valid Nakka (n01) tournament or match link or ID.",
+    "noAccountNotice": "No account required. All match data is cached locally in your browser."
   }
 }

@@ -63,7 +63,8 @@
         "sa": "So",
         "su": "Nd"
       }
-    }
+    },
+    "errorGeneric": "Wystąpił nieoczekiwany błąd."
   },
   "Nav": {
     "play": "Graj",
@@ -532,8 +533,8 @@
       "statusInProgress": "W trakcie",
       "statusOpen": "Otwarty",
       "legsToWinBadge": "Do {count} wygranych",
-      "groupsCountBadge": "{count} grupy",
-      "matchesCountBadge": "{count} meczów",
+      "groupsCountBadge": "{count, plural, one {# grupa} few {# grupy} many {# grup} other {# grup}}",
+      "matchesCountBadge": "{count, plural, one {# mecz} few {# mecze} many {# meczów} other {# meczów}}",
       "metricFormat": "Format",
       "metricStructure": "Struktura",
       "structureGroupsKnockout": "Grupy ({count}) + KO",
@@ -882,7 +883,7 @@
       "advanceQ": "Awans Q{slot}",
       "bracketSize": "Rozmiar drabinki: {size} miejsc",
       "byes": "{count} wolnych losów (BYE)",
-      "totalRounds": "{count} kolejki",
+      "totalRounds": "{count, plural, one {# kolejka} few {# kolejki} many {# kolejek} other {# kolejek}}",
       "advanceToNextStage": "Awans {count} graczy do kolejnej fazy",
       "groupLetter": "Grupa {letter}",
       "round1": "Runda 1",
@@ -1210,7 +1211,7 @@
       "duplicateInList": "Na wklejonej liście znajdują się zduplikowane pseudonimy.",
       "addedCount": "Pomyślnie dodano {count} graczy.",
       "removeSuccess": "Gracz został usunięty.",
-      "slotsRemaining": "Pozostało {count} wolnych miejsc",
+      "slotsRemaining": "{count, plural, one {Pozostało # wolne miejsce} few {Pozostały # wolne miejsca} many {Pozostało # wolnych miejsc} other {Pozostało # wolnych miejsc}}",
       "searchPlaceholder": "Filtruj graczy...",
       "noSearchResults": "Brak graczy pasujących do wyszukiwania.",
       "willReachLimitNotice": "Ta lista zapełni turniej do maksymalnego limitu ({count} z {max}).",
@@ -1912,7 +1913,8 @@
       "refereeFinished": "Zakończył turniej",
       "refereeDutiesCount": "{count, plural, =0 {0 dyżurów} one {1 dyżur} few {# dyżury} other {# dyżurów}}",
       "updateRefereeError": "Nie udało się zaktualizować sędziego meczu."
-    }
+    },
+    "title": "Turniej"
   },
   "Player": {
     "Join": {
@@ -2064,7 +2066,7 @@
     "unpairTeamBtn": "Rozdziel parę",
     "unpairConfirm": "Czy na pewno chcesz rozdzielić tę parę na dwóch graczy solo?",
     "pairFormTitle": "Połącz dwóch graczy",
-    "cannotStartUnpaired": "Nie można rozpocząć turnieju: {count} graczy pozostaje bez pary. Połącz ich w pary lub usuń przed startem.",
+    "cannotStartUnpaired": "{count, plural, one {Nie można rozpocząć turnieju: # gracz pozostaje bez pary. Połącz go w parę lub usuń przed startem.} few {Nie można rozpocząć turnieju: # gracze pozostają bez pary. Połącz ich w pary lub usuń przed startem.} many {Nie można rozpocząć turnieju: # graczy pozostaje bez pary. Połącz ich w pary lub usuń przed startem.} other {Nie można rozpocząć turnieju: # graczy pozostaje bez pary. Połącz ich w pary lub usuń przed startem.}}",
     "addPair": "Dodaj parę",
     "addSolo": "Dodaj solo",
     "leadThrower": "Prowadzący (A)",
@@ -2543,7 +2545,8 @@
       "points": "{count} pkt",
       "ownsTarget": "+{points} pkt/trafienie",
       "winnerNotice": "{player} zamknął wszystkie pola i wygrał lega!"
-    }
+    },
+    "profile": "Profil"
   },
   "PlayerDashboard": {
     "title": "Panel Gracza",
@@ -2906,7 +2909,7 @@
     },
     "claim": {
       "foundGuestEntriesTitle": "Nieprzypisane turnieje z tego urządzenia",
-      "foundGuestEntriesDesc": "Znaleziono {count} turniej(e) rozegrany(e) jako gość przed zalogowaniem. Przypisz je do swojego konta, aby zachować statystyki!",
+      "foundGuestEntriesDesc": "{count, plural, one {Znaleziono # turniej rozegrany jako gość przed zalogowaniem. Przypisz go do swojego konta, aby zachować statystyki!} few {Znaleziono # turnieje rozegrane jako gość przed zalogowaniem. Przypisz je do swojego konta, aby zachować statystyki!} many {Znaleziono # turniejów rozegranych jako gość przed zalogowaniem. Przypisz je do swojego konta, aby zachować statystyki!} other {Znaleziono # turniejów rozegranych jako gość przed zalogowaniem. Przypisz je do swojego konta, aby zachować statystyki!}}",
       "claimButton": "Przypisz \"{slug}\"",
       "claimEntryBtn": "Przypisz \"{slug}\"",
       "dismiss": "Odrzuć"
@@ -3516,7 +3519,7 @@
     "tableAvg": "Średnia",
     "tableEffectivePts": "Punkty",
     "roundsScheduleHeading": "Turnieje w sezonie",
-    "roundsCount": "kolejek",
+    "roundsCount": "{count} kolejek",
     "viewRound": "Zobacz turniej",
     "noRoundsRecordedYet": "W tym sezonie nie rozegrano jeszcze żadnej kolejki turniejowej.",
     "officialLeaderboard": "Tabela na żywo",
@@ -3768,7 +3771,7 @@
     "clear": "Wyczyść",
     "botThinkingStatus": "DartBot rzuca...",
     "playerTurnBanner": "Rzuca: {name}",
-    "legsWonCount": "{count} legów",
+    "legsWonCount": "{count, plural, one {# leg} few {# legi} many {# legów} other {# legów}}",
     "avgShort": "Średnia",
     "dartsCount": "{count} lotek",
     "winnerBanner": "Wygrywa: {name}!",
@@ -3792,5 +3795,14 @@
     "matchNotFoundTitle": "Nie znaleziono meczu",
     "matchNotFoundDesc": "Ten mecz nie został znaleziony w pamięci podręcznej przeglądarki. Mógł zostać wyczyszczony lub rozegrany w innej przeglądarce.",
     "returnToPlayHub": "Wróć do centrum gry"
+  },
+  "NakkaViewer": {
+    "headerContext": "Podgląd Nakka na żywo",
+    "title": "Oglądaj dowolny mecz Nakka (n01) na żywo",
+    "description": "Wklej link do turnieju lub meczu Nakka, aby śledzić wyniki, drabinki i rzuty na żywo w Dartify bez opóźnień.",
+    "placeholder": "https://n01darts.com/n01/tournament/comp.php?id=... lub t_...",
+    "openBtn": "Otwórz",
+    "invalidUrl": "Wprowadź prawidłowy link lub identyfikator turnieju/meczu Nakka (n01).",
+    "noAccountNotice": "Konto nie jest wymagane. Wszystkie dane meczowe są zapisywane lokalnie w przeglądarce."
   }
 }

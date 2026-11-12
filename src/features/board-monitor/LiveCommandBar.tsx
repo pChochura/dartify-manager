@@ -25,7 +25,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { IconButton } from '@/components/ui/icon-button';
 import { DivisionDropdown } from '@/features/tournament-divisions/DivisionDropdown';
 import type { DivisionItem } from '@/features/tournament-divisions/DivisionSwitcherBar';
 import type { TournamentRemainingTimeEstimate } from '@/domain/tournament/remaining-time';
