@@ -29,16 +29,13 @@ export interface JoinResult {
   };
 }
 
-function revalidateJoinPaths(slug: string, tournamentId: string, hasUserId?: boolean) {
+function revalidateJoinPaths(slug: string, tournamentId: string) {
   revalidatePath(`/join/${slug}`);
   revalidatePath(`/tournaments/${slug}`);
   if (tournamentId) {
     revalidatePath(`/dashboard/tournaments/${tournamentId}`);
     revalidatePath(`/tournaments/${tournamentId}`);
     revalidatePath(`/tv/${tournamentId}`);
-  }
-  if (hasUserId) {
-    revalidatePath('/player');
   }
 }
 
@@ -95,7 +92,7 @@ export async function joinTournamentBySlugAction(
     console.error('Failed to set tournament auth cookie on join:', error);
   }
 
-  revalidateJoinPaths(slug, result.value.tournamentId, !!user?.id);
+  revalidateJoinPaths(slug, result.value.tournamentId);
   return { success: true, player: result.value.player };
 }
 
@@ -111,7 +108,7 @@ export async function leaveTournamentAction(
   const result = await leaveTournament(createJoinRepository(supabase), slug, playerId);
   if (!result.ok) return { error: result.error.message };
 
-  revalidateJoinPaths(slug, result.value.tournamentId, !!user?.id);
+  revalidateJoinPaths(slug, result.value.tournamentId);
   return { success: true };
 }
 
@@ -140,7 +137,7 @@ export async function updatePlayerRegistrationAction(
   );
   if (!result.ok) return { error: result.error.message };
 
-  revalidateJoinPaths(slug, result.value.tournamentId, !!user?.id);
+  revalidateJoinPaths(slug, result.value.tournamentId);
   return { success: true, player: result.value.player };
 }
 
@@ -162,6 +159,5 @@ export async function claimGuestEntryAction(
     return { error: result.error.message };
   }
 
-  revalidatePath('/player');
   return { success: true };
 }

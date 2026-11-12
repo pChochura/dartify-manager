@@ -212,3 +212,40 @@ export async function resetPasswordAction(formData: FormData): Promise<AuthActio
 
   redirect('/dashboard', RedirectType.replace);
 }
+
+export interface CurrentUserAccessResult {
+  isLoggedIn: boolean;
+  isOrganizer: boolean;
+  isAdmin: boolean;
+  userId: string | null;
+  role: string | null;
+  organizerStatus: string | null;
+  avatarUrl: string | null;
+}
+
+export async function getCurrentUserAccessAction(): Promise<CurrentUserAccessResult> {
+  const supabase = createClient();
+  const access = await getAuthenticatedUserAccess(supabase);
+
+  if (!access.user) {
+    return {
+      isLoggedIn: false,
+      isOrganizer: false,
+      isAdmin: false,
+      userId: null,
+      role: null,
+      organizerStatus: null,
+      avatarUrl: null,
+    };
+  }
+
+  return {
+    isLoggedIn: true,
+    isOrganizer: access.isApprovedOrganizer,
+    isAdmin: access.isAdmin,
+    userId: access.user.id,
+    role: access.profile?.role ?? 'player',
+    organizerStatus: access.profile?.organizer_status ?? 'none',
+    avatarUrl: access.profile?.avatar_url ?? null,
+  };
+}

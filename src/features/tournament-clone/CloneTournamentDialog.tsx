@@ -132,7 +132,7 @@ export function CloneTournamentDialog({
       } else if (res?.tournamentId) {
         setOpen(false);
         const sourceName = res.sourceTournamentName || tournamentName;
-        router.push(
+        router.replace(
           `/dashboard/tournaments/${res.tournamentId}/edit?cloned=true&sourceName=${encodeURIComponent(sourceName)}`
         );
       } else {

@@ -1,7 +1,6 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createUserSessionRepository } from '@/infrastructure/supabase/user-session-repository';
 import { SessionUseCases } from '@/application/user/session-use-cases';
@@ -53,7 +52,6 @@ export async function revokeSessionAction(sessionId: string): Promise<SessionsAc
     return { success: false, error: result.error.message };
   }
 
-  revalidatePath('/settings');
   return { success: true };
 }
 
@@ -80,6 +78,5 @@ export async function revokeAllOtherSessionsAction(): Promise<SessionsActionResu
     return { success: false, error: result.error.message };
   }
 
-  revalidatePath('/settings');
   return { success: true, data: { count: result.value } };
 }

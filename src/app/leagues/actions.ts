@@ -156,7 +156,6 @@ export async function createLeagueAction(formData: FormData) {
     }
   }
 
-  revalidatePath('/dashboard');
   revalidatePath('/leagues');
   return { ok: true, league: result.value };
 }
@@ -197,7 +196,6 @@ export async function updateLeagueAction(leagueId: string, formData: FormData) {
     return { ok: false, error: result.error.message };
   }
 
-  revalidatePath('/dashboard');
   revalidatePath(`/leagues/${existing.slug}`);
   return { ok: true, league: result.value };
 }
@@ -236,7 +234,6 @@ export async function createSeasonAction(formData: FormData) {
     return { ok: false, error: result.error.message };
   }
 
-  revalidatePath(`/dashboard`);
   revalidatePath(`/leagues`);
   return { ok: true, season: result.value };
 }

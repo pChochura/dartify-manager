@@ -59,7 +59,7 @@ import {
   TournamentDivisionsSection,
   type ExtraDivisionDraft,
 } from '@/features/tournament-divisions/TournamentDivisionsSection';
-import type { TournamentDivisionSummary } from '@/infrastructure/supabase/read-models/tournament-views';
+import type { TournamentDivisionSummary } from '@/types/views';
 import type { TournamentRow } from '@/types/rows';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 

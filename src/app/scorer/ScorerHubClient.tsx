@@ -48,7 +48,7 @@ import type {
   RefereeAssignedMatch,
   OrganizerActiveTournamentInfo,
   NearbyWifiTournament,
-} from '@/infrastructure/supabase/read-models/scorer-views';
+} from '@/types/views';
 
 interface ScorerHubClientProps {
   refereeMatches: RefereeAssignedMatch[];

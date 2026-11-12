@@ -40,7 +40,6 @@ export function useTournamentLifecycle(tournamentId: string) {
       if (typeof window !== 'undefined') {
         router.replace(window.location.pathname);
       }
-      router.refresh();
     });
   };
 

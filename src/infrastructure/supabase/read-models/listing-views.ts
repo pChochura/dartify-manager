@@ -1,21 +1,9 @@
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 import type { Db } from '../match-mappers';
 import { loadClubRefs } from './tournament-views';
-import type { LeagueInfoRef } from '@/domain/league/types';
+import type { LeagueInfoRef, PublicHubTournament, TournamentWithPlayerCount } from '@/types/views';
 
-export type { LeagueInfoRef };
-
-export type TournamentWithPlayerCount = TournamentRow & {
-  players: { count: number }[];
-  venue_name?: string | null;
-  venue_address?: string | null;
-  venue_image_url?: string | null;
-  venue_website?: string | null;
-  club_name?: string | null;
-  club_slug?: string | null;
-  league_info?: LeagueInfoRef | null;
-};
-export type PublicHubTournament = TournamentWithPlayerCount;
+export type { LeagueInfoRef, PublicHubTournament, TournamentWithPlayerCount };
 
 export async function loadLeagueRefs(
   db: Db,

@@ -2,6 +2,19 @@ import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows'
 import type { ActiveVenueOption, PairingActiveTournament, PairingTournamentBoard } from '@/domain/board/station';
 import type { Db } from '../match-mappers';
 import { loadBoardStationView, type BoardStationViewResult } from './match-views';
+import type {
+  RefereeAssignedMatch,
+  OrganizerActiveTournamentInfo,
+  NearbyWifiTournament,
+  ScorerHubContextResult,
+} from '@/types/views';
+
+export type {
+  RefereeAssignedMatch,
+  OrganizerActiveTournamentInfo,
+  NearbyWifiTournament,
+  ScorerHubContextResult,
+};
 
 export interface StationByBoardNumberResult {
   boardNumber: number;
@@ -166,28 +179,6 @@ export async function loadStationByBoardNumber(
     tournament,
     boardView,
   };
-}
-
-export interface RefereeAssignedMatch {
-  match: MatchRow;
-  tournament: TournamentRow;
-  board: BoardRow | null;
-  player1: PlayerRow | null;
-  player2: PlayerRow | null;
-}
-
-export interface OrganizerActiveTournamentInfo {
-  tournament: TournamentRow;
-  boards: BoardRow[];
-  activeMatches: MatchRow[];
-  playerMap: Record<string, PlayerRow>;
-  venueName: string | null;
-}
-
-export interface ScorerHubContextResult {
-  refereeMatches: RefereeAssignedMatch[];
-  organizerTournament: OrganizerActiveTournamentInfo | null;
-  isOrganizer: boolean;
 }
 
 /**
@@ -363,19 +354,6 @@ export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
   }
 
   return Array.from(venueMap.values());
-}
-
-export interface NearbyWifiTournament {
-  id: string;
-  name: string;
-  publicSlug: string;
-  organizerId: string;
-  venueName: string | null;
-  status: string;
-  boardsCount: number;
-  availableBoards: number[];
-  isPrivate: boolean;
-  hasPassword: boolean;
 }
 
 /**

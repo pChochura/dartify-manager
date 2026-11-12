@@ -57,8 +57,6 @@ export async function submitOrganizerApplicationAction(
     return { error: result.error.message };
   }
 
-  revalidatePath('/player');
-  revalidatePath('/admin');
   return { success: true, applicationId: result.value.applicationId };
 }
 
@@ -93,9 +91,6 @@ export async function reviewOrganizerApplicationAction(
     return { error: result.error.message };
   }
 
-  revalidatePath('/admin');
-  revalidatePath('/player');
-  revalidatePath('/dashboard');
   return { success: true };
 }
 
@@ -181,7 +176,6 @@ export async function updateFeatureFlagAction(
     return { error: result.error.message };
   }
 
-  revalidatePath('/admin');
   revalidatePath('/tv', 'layout');
   return { success: true };
 }

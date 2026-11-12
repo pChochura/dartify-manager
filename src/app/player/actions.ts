@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { updatePlayerProfile } from '@/application/player/player-use-cases';
 import {
   uploadEntityImageUseCase,
@@ -76,7 +75,5 @@ export async function updatePlayerProfileAction(
     await removeEntityImageUseCase(storageRepo, oldAvatarUrl);
   }
 
-  revalidatePath('/player');
-  revalidatePath(`/player/${user.id}`);
   return { success: true };
 }

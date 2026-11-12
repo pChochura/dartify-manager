@@ -95,7 +95,6 @@ export async function createClubAction(formData: FormData): Promise<ClubActionRe
   }
 
   revalidatePath('/clubs');
-  revalidatePath('/dashboard/clubs');
   return { success: true, clubSlug: result.value.slug, clubId: result.value.id };
 }
 
@@ -166,8 +165,6 @@ export async function updateClubAction(clubId: string, formData: FormData): Prom
 
   revalidatePath('/clubs');
   revalidatePath(`/clubs/${result.value.slug}`);
-  revalidatePath('/dashboard/clubs');
-  revalidatePath(`/dashboard/clubs/${clubId}`);
   return { success: true, clubSlug: result.value.slug, clubId: result.value.id };
 }
 
@@ -197,8 +194,6 @@ export async function deleteClubAction(clubId: string): Promise<ClubActionResult
   }
 
   revalidatePath('/clubs');
-  revalidatePath('/dashboard/clubs');
-  revalidatePath('/player');
   return { success: true };
 }
 
@@ -223,8 +218,6 @@ export async function requestClubMembershipAction(clubId: string, clubSlug?: str
   if (clubSlug) {
     revalidatePath(`/clubs/${clubSlug}`);
   }
-  revalidatePath('/player');
-  revalidatePath(`/player/${user.id}`);
   return { success: true };
 }
 
@@ -249,8 +242,6 @@ export async function leaveClubAction(clubId: string, clubSlug?: string): Promis
   if (clubSlug) {
     revalidatePath(`/clubs/${clubSlug}`);
   }
-  revalidatePath('/player');
-  revalidatePath(`/player/${user.id}`);
   return { success: true };
 }
 
@@ -276,11 +267,9 @@ export async function decideClubMembershipAction(
     return { error: result.error.message };
   }
 
-  revalidatePath(`/dashboard/clubs/${clubId}`);
   if (clubSlug) {
     revalidatePath(`/clubs/${clubSlug}`);
   }
-  revalidatePath('/player');
   return { success: true };
 }
 
@@ -305,10 +294,8 @@ export async function removeClubMemberAction(
     return { error: result.error.message };
   }
 
-  revalidatePath(`/dashboard/clubs/${clubId}`);
   if (clubSlug) {
     revalidatePath(`/clubs/${clubSlug}`);
   }
-  revalidatePath('/player');
   return { success: true };
 }

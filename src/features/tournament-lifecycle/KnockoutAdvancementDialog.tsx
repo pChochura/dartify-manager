@@ -173,8 +173,8 @@ export function KnockoutAdvancementDialog({
       onOpenChange(false);
       if (onSuccess) {
         onSuccess();
-      } else {
-        router.refresh();
+      } else if (typeof window !== 'undefined') {
+        router.replace(window.location.pathname);
       }
     } catch (err) {
       setErrorMessage((err as Error).message || t('advancementDialog.genericError'));

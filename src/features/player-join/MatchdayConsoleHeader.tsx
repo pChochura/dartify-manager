@@ -49,8 +49,8 @@ export function MatchdayConsoleHeader({
   const handleRefresh = () => {
     if (onRefresh) {
       onRefresh();
-    } else {
-      router.refresh();
+    } else if (typeof window !== 'undefined') {
+      router.replace(window.location.pathname);
     }
   };
 

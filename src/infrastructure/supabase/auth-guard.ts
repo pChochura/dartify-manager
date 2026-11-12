@@ -16,6 +16,7 @@ export interface AuthenticatedUserAccess {
     email: string;
     role: UserRole;
     organizer_status: OrganizerStatus;
+    avatar_url?: string | null;
   } | null;
   isApprovedOrganizer: boolean;
   isAdmin: boolean;
@@ -28,6 +29,7 @@ export interface VerifiedOrganizerAccess {
     email: string;
     role: UserRole;
     organizer_status: OrganizerStatus;
+    avatar_url?: string | null;
   } | null;
   isApprovedOrganizer: true;
   isAdmin: boolean;
@@ -40,6 +42,7 @@ export interface VerifiedAdminAccess {
     email: string;
     role: UserRole;
     organizer_status: OrganizerStatus;
+    avatar_url?: string | null;
   } | null;
   isApprovedOrganizer: true;
   isAdmin: true;
@@ -66,7 +69,7 @@ export async function getAuthenticatedUserAccess(
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, email, role, organizer_status')
+    .select('id, email, role, organizer_status, avatar_url')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -88,6 +91,7 @@ export async function getAuthenticatedUserAccess(
           email: profile.email,
           role: userRole,
           organizer_status: organizerStatus,
+          avatar_url: profile.avatar_url,
         }
       : null,
     isApprovedOrganizer: isApprovedOrganizerUser,

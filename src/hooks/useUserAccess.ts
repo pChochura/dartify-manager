@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { isAdmin as checkIsAdmin, isOrganizer as checkIsOrganizer } from '@/domain/user/role';
+import { getCurrentUserAccessAction } from '@/app/auth/actions';
 
 export interface UserAccessState {
   isLoggedIn: boolean;
@@ -75,16 +75,27 @@ export function setStoredUserAccess(access: UserAccessState | null): void {
 }
 
 /**
- * Fetches user profile permissions from Supabase and updates cache.
+ * Fetches user profile permissions via server action and updates cache.
  */
 export async function fetchClientUserAccess(): Promise<UserAccessState> {
-  const supabase = createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+  try {
+    const result = await getCurrentUserAccessAction();
+    const authState: UserAccessState = {
+      isLoggedIn: result.isLoggedIn,
+      isOrganizer: result.isOrganizer,
+      isAdmin: result.isAdmin,
+      userId: result.userId,
+      role: result.role,
+      organizerStatus: result.organizerStatus,
+      avatarUrl: result.avatarUrl,
+      isLoading: false,
+    };
 
-  if (!session?.user) {
-    const unauthState: UserAccessState = {
+    setStoredUserAccess(result.isLoggedIn ? authState : null);
+    notifyListeners(authState);
+    return authState;
+  } catch {
+    const fallbackState: UserAccessState = {
       isLoggedIn: false,
       isOrganizer: false,
       isAdmin: false,
@@ -94,37 +105,9 @@ export async function fetchClientUserAccess(): Promise<UserAccessState> {
       avatarUrl: null,
       isLoading: false,
     };
-    setStoredUserAccess(null);
-    notifyListeners(unauthState);
-    return unauthState;
+    notifyListeners(fallbackState);
+    return fallbackState;
   }
-
-  const userId = session.user.id;
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, role, organizer_status, avatar_url')
-    .eq('id', userId)
-    .maybeSingle();
-
-  const role = profile?.role || 'player';
-  const organizerStatus = profile?.organizer_status || 'none';
-  const admin = checkIsAdmin(role);
-  const organizer = checkIsOrganizer(role, organizerStatus);
-
-  const authState: UserAccessState = {
-    isLoggedIn: true,
-    isOrganizer: organizer,
-    isAdmin: admin,
-    userId,
-    role,
-    organizerStatus,
-    avatarUrl: profile?.avatar_url || null,
-    isLoading: false,
-  };
-
-  setStoredUserAccess(authState);
-  notifyListeners(authState);
-  return authState;
 }
 
 /**

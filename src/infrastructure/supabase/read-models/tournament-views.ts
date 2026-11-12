@@ -1,6 +1,9 @@
 import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { TERMINAL_MATCH_STATUSES } from '@/domain/tournament/bye-advancement';
 import type { Db } from '../match-mappers';
+import type { TournamentDivisionSummary } from '@/types/views';
+
+export type { TournamentDivisionSummary };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -187,20 +190,6 @@ export async function loadTournamentBoards(db: Db, tournamentId: string): Promis
     .eq('tournament_id', tournamentId)
     .order('board_number', { ascending: true });
   return data ?? [];
-}
-
-export interface TournamentDivisionSummary {
-  id: string;
-  name: string;
-  division_name: string | null;
-  public_slug: string;
-  is_consolation: boolean;
-  status: string;
-  assigned_boards: number[] | null;
-  max_players: number;
-  parent_tournament_id: string | null;
-  requires_fee?: boolean;
-  entry_fee_amount?: string | null;
 }
 
 export interface TournamentMatchesStatusSummary {

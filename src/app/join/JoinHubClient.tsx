@@ -31,7 +31,7 @@ import {
 } from '@/domain/tournament/listing';
 import { NakkaTournamentsSection } from '@/features/organizer-dashboard/NakkaDashboardSections';
 import { useUserAccess } from '@/hooks/useUserAccess';
-import type { PublicHubTournament } from '@/infrastructure/supabase/read-models/listing-views';
+import type { PublicHubTournament } from '@/types/views';
 
 interface JoinHubClientProps {
   initialTournaments: PublicHubTournament[];

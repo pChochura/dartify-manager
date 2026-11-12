@@ -71,8 +71,8 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
       // Remove from localStorage whether newly claimed or already claimed
       localStorage.removeItem(`dartify_player_id_${entry.slug}`);
       setCandidates((prev) => prev.filter((c) => c.playerId !== entry.playerId));
-      if (res?.success) {
-        router.refresh();
+      if (res?.success && typeof window !== 'undefined') {
+        router.replace(window.location.pathname);
       }
     } catch {
       localStorage.removeItem(`dartify_player_id_${entry.slug}`);

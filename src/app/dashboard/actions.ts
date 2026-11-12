@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { updatePlayerProfile } from '@/application/player/player-use-cases';
 import { createPlayerDashboardRepository } from '@/infrastructure/supabase/player-dashboard-repository';
 import { createClient } from '@/lib/supabase/server';
@@ -105,6 +104,5 @@ export async function updateVenueSettingsAction(
     });
   }
 
-  revalidatePath('/dashboard');
   return { success: true };
 }

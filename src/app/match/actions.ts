@@ -60,7 +60,6 @@ function revalidateMatchPaths(matchId: string, tournamentId: string, slug?: stri
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   revalidatePath(`/tournaments/${tournamentId}`);
   revalidatePath('/scorer');
-  revalidatePath('/player');
   revalidatePath('/');
   if (slug) {
     revalidatePath(`/join/${slug}`);
