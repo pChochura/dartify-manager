@@ -14,6 +14,15 @@ import {
   listFeatureFlagsUseCase,
   updateFeatureFlagUseCase,
 } from '@/application/admin/feature-flag-use-cases';
+import { createSupabaseAdminUserTierRepository } from '@/infrastructure/supabase/admin-user-tier-repository';
+import {
+  listUserTiersUseCase,
+  setUserTierUseCase,
+} from '@/application/admin/user-tier-use-cases';
+import type {
+  AdminUserTierRecord,
+  SetUserTierInput,
+} from '@/application/admin/user-tier-ports';
 import type { FeatureFlag } from '@/domain/feature-flags/types';
 
 export interface OrganizerApplicationActionResult {
@@ -177,5 +186,71 @@ export async function updateFeatureFlagAction(
   }
 
   revalidatePath('/tv', 'layout');
+  return { success: true };
+}
+
+export async function listUserTiersAction(): Promise<{
+  data: AdminUserTierRecord[];
+  error?: string;
+}> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { data: [], error: 'unauthorized' };
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profile?.role !== 'admin') {
+    return { data: [], error: 'forbidden' };
+  }
+
+  const repo = createSupabaseAdminUserTierRepository(supabase);
+  const result = await listUserTiersUseCase(repo);
+
+  if (!result.ok) {
+    return { data: [], error: result.error.message };
+  }
+
+  return { data: result.value };
+}
+
+export async function setUserTierAction(
+  input: SetUserTierInput
+): Promise<{ success?: boolean; error?: string }> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'unauthorized' };
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profile?.role !== 'admin') {
+    return { error: 'forbidden' };
+  }
+
+  const repo = createSupabaseAdminUserTierRepository(supabase);
+  const result = await setUserTierUseCase(repo, input);
+
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  revalidatePath('/admin');
   return { success: true };
 }

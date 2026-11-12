@@ -41,6 +41,7 @@ export function createSubscriptionRepository(db: Db): SubscriptionRepository {
         status: data.status,
         subscribedAt: data.subscribed_at,
         cycleAnchorDay: data.cycle_anchor_day,
+        currentPeriodEnd: data.current_period_end,
         customOverrides: (data.custom_overrides as AccountSubscriptionState['customOverrides']) ?? undefined,
       };
     },

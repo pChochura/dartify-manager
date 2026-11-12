@@ -39,6 +39,7 @@ export interface AccountSubscriptionState {
   status: SubscriptionStatus;
   subscribedAt: string; // ISO 8601
   cycleAnchorDay: number; // 1 - 31
+  currentPeriodEnd?: string | null;
   customOverrides?: Partial<{
     limits: Partial<Record<QuantitativeFeatureKey, number>>;
     features: Partial<Record<QualitativeFeatureKey, boolean>>;

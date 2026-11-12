@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.account_subscriptions (
   status subscription_status NOT NULL DEFAULT 'active',
   subscribed_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
   cycle_anchor_day INT NOT NULL DEFAULT EXTRACT(DAY FROM now())::INT,
+  current_period_end TIMESTAMPTZ DEFAULT NULL,
   custom_overrides JSONB DEFAULT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())

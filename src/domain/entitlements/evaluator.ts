@@ -13,9 +13,16 @@ import type {
 } from './types';
 
 export function resolveEffectiveTier(
-  subscription: AccountSubscriptionState | null | undefined
+  subscription: AccountSubscriptionState | null | undefined,
+  now: Date = new Date()
 ): AccountTier {
   if (!subscription) return 'free';
+  if (subscription.currentPeriodEnd) {
+    const expiresAt = new Date(subscription.currentPeriodEnd).getTime();
+    if (expiresAt < now.getTime()) {
+      return 'free';
+    }
+  }
   if (subscription.status === 'active' || subscription.status === 'trialing') {
     return subscription.tier;
   }

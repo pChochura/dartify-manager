@@ -16,6 +16,7 @@ import {
   Check,
   X,
   Sliders,
+  Crown,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -33,10 +34,12 @@ import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { subscribeToAllOrganizerApplications, subscribeToFeatureFlags } from '@/lib/supabase/realtime';
 import { reviewOrganizerApplicationAction, updateFeatureFlagAction } from '@/app/admin/actions';
 import type { OrganizerApplicationRecord } from '@/application/admin/organizer-application-ports';
+import type { AdminUserTierRecord } from '@/application/admin/user-tier-ports';
 import type { FeatureFlag } from '@/domain/feature-flags/types';
+import { UserTiersTab } from './UserTiersTab';
 import { cn } from '@/lib/utils';
 
-type AdminSection = 'applications' | 'feature_flags';
+type AdminSection = 'applications' | 'feature_flags' | 'subscriptions';
 type ApplicationTab = 'pending' | 'approved' | 'all';
 
 function parseUrlState(): { section: AdminSection; tab: ApplicationTab } {
@@ -45,7 +48,12 @@ function parseUrlState(): { section: AdminSection; tab: ApplicationTab } {
   }
   const params = new URLSearchParams(window.location.search);
   const rawSection = params.get('section');
-  const section: AdminSection = rawSection === 'feature_flags' ? 'feature_flags' : 'applications';
+  const section: AdminSection =
+    rawSection === 'feature_flags'
+      ? 'feature_flags'
+      : rawSection === 'subscriptions'
+        ? 'subscriptions'
+        : 'applications';
   const rawTab = params.get('tab');
   const tab: ApplicationTab = rawTab === 'approved' || rawTab === 'all' ? rawTab : 'pending';
   return { section, tab };
@@ -54,11 +62,13 @@ function parseUrlState(): { section: AdminSection; tab: ApplicationTab } {
 interface AdminConsoleClientProps {
   initialApplications: OrganizerApplicationRecord[];
   initialFeatureFlags?: FeatureFlag[];
+  initialUserTiers?: AdminUserTierRecord[];
 }
 
 export function AdminConsoleClient({
   initialApplications,
   initialFeatureFlags = [],
+  initialUserTiers = [],
 }: AdminConsoleClientProps) {
   const t = useTranslations('Admin');
   const tCommon = useTranslations('Common');
@@ -70,7 +80,12 @@ export function AdminConsoleClient({
       return parseUrlState();
     }
     const rawSection = searchParams?.get('section');
-    const section: AdminSection = rawSection === 'feature_flags' ? 'feature_flags' : 'applications';
+    const section: AdminSection =
+      rawSection === 'feature_flags'
+        ? 'feature_flags'
+        : rawSection === 'subscriptions'
+          ? 'subscriptions'
+          : 'applications';
     const rawTab = searchParams?.get('tab');
     const tab: ApplicationTab = rawTab === 'approved' || rawTab === 'all' ? rawTab : 'pending';
     return { section, tab };
@@ -79,6 +94,7 @@ export function AdminConsoleClient({
   const [adminSection, setAdminSectionState] = useState<AdminSection>(initialUrlState.section);
   const [applications, setApplications] = useState<OrganizerApplicationRecord[]>(initialApplications);
   const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>(initialFeatureFlags);
+  const [userTiers, setUserTiers] = useState<AdminUserTierRecord[]>(initialUserTiers);
   const [activeTab, setActiveTabState] = useState<ApplicationTab>(initialUrlState.tab);
 
   const updateUrl = useCallback((section: AdminSection, tab: ApplicationTab) => {
@@ -87,6 +103,9 @@ export function AdminConsoleClient({
 
     if (section === 'feature_flags') {
       url.searchParams.set('section', 'feature_flags');
+      url.searchParams.delete('tab');
+    } else if (section === 'subscriptions') {
+      url.searchParams.set('section', 'subscriptions');
       url.searchParams.delete('tab');
     } else {
       url.searchParams.delete('section');
@@ -329,7 +348,7 @@ export function AdminConsoleClient({
       {/* Tier 1 Navigation Tabs: Applications vs Feature Flags */}
       <Tabs
         value={adminSection}
-        onValueChange={(val) => handleSectionChange(val as 'applications' | 'feature_flags')}
+        onValueChange={(val) => handleSectionChange(val as AdminSection)}
         className="w-full"
       >
         <TabsList variant="line" className="w-full border-b border-border/40 gap-6">
@@ -337,6 +356,11 @@ export function AdminConsoleClient({
             <Shield className="size-4" />
             <span>{t('sections.applications')}</span>
             {pendingCount > 0 && <TabsBadge>{pendingCount}</TabsBadge>}
+          </TabsTrigger>
+          <TabsTrigger value="subscriptions" className="py-2.5 sm:py-3 text-sm gap-2">
+            <Crown className="size-4" />
+            <span>{t('sections.userTiers')}</span>
+            <TabsBadge>{userTiers.length}</TabsBadge>
           </TabsTrigger>
           <TabsTrigger value="feature_flags" className="py-2.5 sm:py-3 text-sm gap-2">
             <Sliders className="size-4" />
@@ -680,6 +704,16 @@ export function AdminConsoleClient({
             </div>
           )}
         </div>
+      )}
+
+      {adminSection === 'subscriptions' && (
+        <UserTiersTab
+          initialUsers={userTiers}
+          onTierUpdated={(updated) => {
+            setUserTiers((prev) => prev.map((u) => (u.userId === updated.userId ? updated : u)));
+          }}
+          showFeedback={setFeedback}
+        />
       )}
 
       {/* Floating Feedback Toast (Zero Layout Shift & Center Positioned) */}

@@ -44,6 +44,21 @@ describe('domain/entitlements/evaluator', () => {
       expect(resolveEffectiveTier(proSub)).toBe('pro');
       expect(resolveEffectiveTier({ ...starterSub, status: 'trialing' })).toBe('starter');
     });
+
+    it('returns free tier if currentPeriodEnd has expired', () => {
+      const expiredSub = {
+        ...proSub,
+        currentPeriodEnd: '2026-05-01T00:00:00Z',
+      };
+      const now = new Date('2026-06-01T00:00:00Z');
+      expect(resolveEffectiveTier(expiredSub, now)).toBe('free');
+
+      const activeSub = {
+        ...proSub,
+        currentPeriodEnd: '2026-07-01T00:00:00Z',
+      };
+      expect(resolveEffectiveTier(activeSub, now)).toBe('pro');
+    });
   });
 
   describe('canAccessFeature', () => {

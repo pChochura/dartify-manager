@@ -3634,7 +3634,8 @@
     "subtitle": "Review organizer applications and manage platform access",
     "sections": {
       "applications": "Organizer Requests",
-      "featureFlags": "Feature Flags"
+      "featureFlags": "Feature Flags",
+      "userTiers": "User Tiers"
     },
     "featureFlags": {
       "title": "System Feature Flags",
@@ -3649,6 +3650,54 @@
         "error": "Failed to update feature flag."
       },
       "empty": "No feature flags configured."
+    },
+    "userTiers": {
+      "title": "User Subscriptions & Tiers",
+      "subtitle": "Assign specific subscription tiers and active validity periods to users.",
+      "searchPlaceholder": "Search by name or email...",
+      "filterAll": "All tiers",
+      "filterFree": "Free",
+      "filterStarter": "Starter",
+      "filterPro": "Pro",
+      "filterEnterprise": "Enterprise",
+      "table": {
+        "user": "User",
+        "role": "Role",
+        "currentTier": "Current Tier",
+        "validity": "Validity Period",
+        "actions": "Actions"
+      },
+      "setTier": "Set Tier",
+      "dialog": {
+        "title": "Assign Subscription Tier",
+        "description": "Select the tier and valid duration for {name} ({email}).",
+        "tierLabel": "Select Tier",
+        "freeDesc": "2 tourneys/mo, 1 active, 3 boards",
+        "starterDesc": "6 tourneys/mo, 2 active, 8 boards, clubs",
+        "proDesc": "30 tourneys/mo, 6 active, Nakka, leagues",
+        "enterpriseDesc": "Unlimited tournaments and all features",
+        "durationLabel": "Active Duration",
+        "duration1Month": "1 Month",
+        "duration3Months": "3 Months",
+        "duration6Months": "6 Months",
+        "duration1Year": "1 Year",
+        "durationPermanent": "Permanent",
+        "durationCustom": "Custom End Date",
+        "endDateLabel": "Expires On",
+        "saving": "Saving...",
+        "save": "Save Tier",
+        "cancel": "Cancel"
+      },
+      "validity": {
+        "permanent": "Permanent / Active",
+        "expiresOn": "Expires {date}",
+        "expired": "Expired ({date})"
+      },
+      "toasts": {
+        "saveSuccess": "Subscription tier updated successfully.",
+        "saveError": "Failed to update subscription tier."
+      },
+      "empty": "No users found matching your search."
     },
     "tabs": {
       "pending": "Pending Review",

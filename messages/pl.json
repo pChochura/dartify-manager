@@ -3634,7 +3634,8 @@
     "subtitle": "Weryfikacja wniosków organizatorów i zarządzanie uprawnieniami",
     "sections": {
       "applications": "Wnioski organizatorów",
-      "featureFlags": "Flagi funkcji"
+      "featureFlags": "Flagi funkcji",
+      "userTiers": "Pakiety użytkowników"
     },
     "featureFlags": {
       "title": "Flagi funkcji systemu",
@@ -3649,6 +3650,54 @@
         "error": "Nie udało się zaktualizować flagi funkcji."
       },
       "empty": "Brak skonfigurowanych flag funkcji."
+    },
+    "userTiers": {
+      "title": "Pakiety i subskrypcje użytkowników",
+      "subtitle": "Przypisuj konkretne pakiety subskrypcyjne oraz okresy ich ważności wybranym użytkownikom.",
+      "searchPlaceholder": "Szukaj po nazwisku lub adresie email...",
+      "filterAll": "Wszystkie pakiety",
+      "filterFree": "Darmowy",
+      "filterStarter": "Starter",
+      "filterPro": "Pro",
+      "filterEnterprise": "Enterprise",
+      "table": {
+        "user": "Użytkownik",
+        "role": "Rola",
+        "currentTier": "Aktualny pakiet",
+        "validity": "Okres ważności",
+        "actions": "Akcje"
+      },
+      "setTier": "Ustaw pakiet",
+      "dialog": {
+        "title": "Przypisz pakiet subskrypcyjny",
+        "description": "Wybierz pakiet oraz czas trwania dla użytkownika {name} ({email}).",
+        "tierLabel": "Wybierz pakiet",
+        "freeDesc": "2 turnieje/mies., 1 aktywny, 3 tarcze",
+        "starterDesc": "6 turniejów/mies., 2 aktywne, 8 tarcz, kluby",
+        "proDesc": "30 turniejów/mies., 6 aktywnych, Nakka, ligi",
+        "enterpriseDesc": "Brak limitów i pełen dostęp",
+        "durationLabel": "Czas trwania",
+        "duration1Month": "1 miesiąc",
+        "duration3Months": "3 miesiące",
+        "duration6Months": "6 miesięcy",
+        "duration1Year": "1 rok",
+        "durationPermanent": "Stały",
+        "durationCustom": "Własna data",
+        "endDateLabel": "Wygasa dnia",
+        "saving": "Zapisywanie...",
+        "save": "Zapisz pakiet",
+        "cancel": "Anuluj"
+      },
+      "validity": {
+        "permanent": "Bezterminowo / Aktywny",
+        "expiresOn": "Wygasa {date}",
+        "expired": "Wygasł ({date})"
+      },
+      "toasts": {
+        "saveSuccess": "Pomyślnie zaktualizowano pakiet użytkownika.",
+        "saveError": "Nie udało się zaktualizować pakietu."
+      },
+      "empty": "Nie znaleziono użytkowników spełniających kryteria."
     },
     "tabs": {
       "pending": "Do weryfikacji",

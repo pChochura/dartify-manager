@@ -17,6 +17,7 @@ export type Database = {
       account_subscriptions: {
         Row: {
           created_at: string
+          current_period_end: string | null
           custom_overrides: Json | null
           cycle_anchor_day: number
           status: 'active' | 'past_due' | 'canceled' | 'trialing'
@@ -27,6 +28,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          current_period_end?: string | null
           custom_overrides?: Json | null
           cycle_anchor_day?: number
           status?: 'active' | 'past_due' | 'canceled' | 'trialing'
@@ -37,6 +39,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          current_period_end?: string | null
           custom_overrides?: Json | null
           cycle_anchor_day?: number
           status?: 'active' | 'past_due' | 'canceled' | 'trialing'

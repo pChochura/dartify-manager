@@ -4,6 +4,8 @@ import { createSupabaseOrganizerApplicationRepository } from '@/infrastructure/s
 import { listOrganizerApplicationsUseCase } from '@/application/admin/organizer-application-use-cases';
 import { createSupabaseFeatureFlagRepository } from '@/infrastructure/supabase/feature-flag-repository';
 import { listFeatureFlagsUseCase } from '@/application/admin/feature-flag-use-cases';
+import { createSupabaseAdminUserTierRepository } from '@/infrastructure/supabase/admin-user-tier-repository';
+import { listUserTiersUseCase } from '@/application/admin/user-tier-use-cases';
 import { AdminConsoleClient } from '@/features/admin/AdminConsoleClient';
 import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { getTranslations } from 'next-intl/server';
@@ -25,14 +27,17 @@ export default async function AdminPage() {
 
   const repo = createSupabaseOrganizerApplicationRepository(supabase);
   const flagRepo = createSupabaseFeatureFlagRepository(supabase);
+  const tierRepo = createSupabaseAdminUserTierRepository(supabase);
 
-  const [appsResult, flagsResult] = await Promise.all([
+  const [appsResult, flagsResult, tiersResult] = await Promise.all([
     listOrganizerApplicationsUseCase(repo, user.id),
     listFeatureFlagsUseCase(flagRepo),
+    listUserTiersUseCase(tierRepo),
   ]);
 
   const applications = appsResult.ok ? appsResult.value : [];
   const featureFlags = flagsResult.ok ? flagsResult.value : [];
+  const userTiers = tiersResult.ok ? tiersResult.value : [];
 
   return (
     <AppFrame>
@@ -52,6 +57,7 @@ export default async function AdminPage() {
         <AdminConsoleClient
           initialApplications={applications}
           initialFeatureFlags={featureFlags}
+          initialUserTiers={userTiers}
         />
       </PageContainer>
     </AppFrame>
