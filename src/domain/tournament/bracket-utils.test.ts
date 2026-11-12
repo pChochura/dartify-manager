@@ -15,6 +15,8 @@ describe('getStartingScore', () => {
     expect(getStartingScore('701')).toBe(701);
     expect(getStartingScore('1001')).toBe(1001);
     expect(getStartingScore('cricket')).toBe(0);
+    expect(getStartingScore('cricket_standard')).toBe(0);
+    expect(getStartingScore('cricket_cutthroat')).toBe(0);
     expect(getStartingScore('201')).toBe(201);
     expect(getStartingScore('801')).toBe(801);
   });
@@ -91,6 +93,31 @@ describe('resolveMatchGameMode', () => {
         tournament: { game_mode: '501' },
       })
     ).toBe('cricket');
+  });
+
+  it('prefers cricket variants (cricket_standard, cricket_cutthroat) if match.game_mode is cricket variant', () => {
+    expect(
+      resolveMatchGameMode({
+        match: { game_mode: 'cricket_standard' },
+        tournament: { game_mode: '501' },
+      })
+    ).toBe('cricket_standard');
+    expect(
+      resolveMatchGameMode({
+        match: { game_mode: 'cricket_cutthroat' },
+        tournament: { game_mode: '501' },
+      })
+    ).toBe('cricket_cutthroat');
+  });
+
+  it('resolves tournament cricket variant when match has 501 default and no throws', () => {
+    expect(
+      resolveMatchGameMode({
+        match: { game_mode: '501' },
+        tournament: { game_mode: 'cricket_standard' },
+        throws: [],
+      })
+    ).toBe('cricket_standard');
   });
 
   it('uses match.game_mode when throws are absent', () => {

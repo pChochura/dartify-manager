@@ -4,6 +4,7 @@ import {
   reduceMatchSession,
   sessionThrowFromRow,
   sessionThrowToRow,
+  sessionStateToMatchRow,
   type MatchSessionState,
 } from './session-engine';
 import type { ThrowRow } from '@/types/rows';
@@ -45,7 +46,19 @@ describe('session-engine', () => {
       expect(state.legsToWin).toBe(5);
     });
 
-    it('converts ThrowRow to SessionThrow correctly', () => {
+    it('initializes cricket_standard and cricket_cutthroat with 0 starting scores', () => {
+      const standardState = createTestState({ gameMode: 'cricket_standard' });
+      expect(standardState.startingScore).toBe(0);
+      expect(standardState.player1Score).toBe(0);
+      expect(standardState.player2Score).toBe(0);
+
+      const cutthroatState = createTestState({ gameMode: 'cricket_cutthroat' });
+      expect(cutthroatState.startingScore).toBe(0);
+      expect(cutthroatState.player1Score).toBe(0);
+      expect(cutthroatState.player2Score).toBe(0);
+    });
+
+    it('converts ThrowRow to SessionThrow correctly and preserves cricketDarts', () => {
       const row: ThrowRow = {
         id: 'th-1',
         match_id: 'm-1',
@@ -70,6 +83,27 @@ describe('session-engine', () => {
       expect(backToRow.score_before).toBe(501);
       expect(backToRow.points_scored).toBe(60);
       expect(backToRow.score_after).toBe(441);
+
+      // With cricketDarts
+      const cricketThrow = sessionThrowFromRow({
+        ...row,
+        score_before: 0,
+        score_after: 20,
+        cricketDarts: [{ target: 20, multiplier: 1 }],
+      } as unknown as ThrowRow);
+      expect(cricketThrow.cricketDarts).toEqual([{ target: 20, multiplier: 1 }]);
+      const cricketBackToRow = sessionThrowToRow(cricketThrow);
+      expect((cricketBackToRow as unknown as { cricketDarts: unknown }).cricketDarts).toEqual([
+        { target: 20, multiplier: 1 },
+      ]);
+    });
+
+    it('sessionStateToMatchRow preserves cricket gameMode', () => {
+      const state = createTestState({ gameMode: 'cricket_standard' });
+      const row = sessionStateToMatchRow(state);
+      expect(row.game_mode).toBe('cricket_standard');
+      expect(row.player1_score).toBe(0);
+      expect(row.player2_score).toBe(0);
     });
 
     it('infers currentTurnPlayerId from latest throw when initialTurnPlayerId is not provided', () => {
@@ -469,6 +503,31 @@ describe('RECORD_CRICKET_TURN', () => {
     expect(undoRes.error).toBeUndefined();
     expect(undoRes.state.currentTurnPlayerId).toBe('p2');
     expect(undoRes.state.throws).toHaveLength(1);
+  });
+
+  it('handles cricket_standard and cricket_cutthroat with turn recording and undo', () => {
+    let session = createInitialMatchSession({
+      matchId: 'm1',
+      tournamentId: 't1',
+      stationSessionId: 's1',
+      player1Id: 'p1',
+      player2Id: 'p2',
+      gameMode: 'cricket_standard',
+      legsToWin: 2,
+    });
+
+    const res1 = reduceMatchSession(session, {
+      type: 'RECORD_CRICKET_TURN',
+      darts: [{ target: 20, multiplier: 3 }],
+    });
+    expect(res1.error).toBeUndefined();
+    session = res1.state;
+    expect(session.throws).toHaveLength(1);
+
+    const undoRes = reduceMatchSession(session, { type: 'UNDO_LAST_THROW' });
+    expect(undoRes.error).toBeUndefined();
+    expect(undoRes.state.throws).toHaveLength(0);
+    expect(undoRes.state.player1Score).toBe(0);
   });
 
   it('updates darts at double on the last throw using SET_DARTS_AT_DOUBLE', () => {

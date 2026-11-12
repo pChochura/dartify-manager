@@ -5,6 +5,8 @@ import {
   hasPlayerClosedAll,
   getCricketTargetStatus,
   calculateMPR,
+  isCricketMode,
+  resolveCricketVariant,
   type CricketDart,
 } from './cricket-engine';
 
@@ -135,5 +137,43 @@ describe('cricket-engine', () => {
     expect(calculateMPR(5, 6)).toBe(2.5);
     // 0 darts = 0 MPR
     expect(calculateMPR(0, 0)).toBe(0);
+  });
+
+  describe('isCricketMode', () => {
+    it('identifies all cricket game mode variants', () => {
+      expect(isCricketMode('cricket')).toBe(true);
+      expect(isCricketMode('Cricket')).toBe(true);
+      expect(isCricketMode('cricket_standard')).toBe(true);
+      expect(isCricketMode('cricket_cutthroat')).toBe(true);
+      expect(isCricketMode('cricket-cutthroat')).toBe(true);
+      expect(isCricketMode(' cricket ')).toBe(true);
+    });
+
+    it('returns false for non-cricket game modes', () => {
+      expect(isCricketMode('501')).toBe(false);
+      expect(isCricketMode('301')).toBe(false);
+      expect(isCricketMode('701')).toBe(false);
+      expect(isCricketMode(null)).toBe(false);
+      expect(isCricketMode(undefined)).toBe(false);
+      expect(isCricketMode('')).toBe(false);
+    });
+  });
+
+  describe('resolveCricketVariant', () => {
+    it('resolves standard cricket by default and for standard modes', () => {
+      expect(resolveCricketVariant('cricket')).toBe('standard');
+      expect(resolveCricketVariant('cricket_standard')).toBe('standard');
+      expect(resolveCricketVariant(null)).toBe('standard');
+    });
+
+    it('resolves cut-throat variant correctly', () => {
+      expect(resolveCricketVariant('cricket_cutthroat')).toBe('cut-throat');
+      expect(resolveCricketVariant('cricket-cutthroat')).toBe('cut-throat');
+    });
+
+    it('resolves no-score variant correctly', () => {
+      expect(resolveCricketVariant('cricket_no-score')).toBe('no-score');
+      expect(resolveCricketVariant('cricket_noscore')).toBe('no-score');
+    });
   });
 });

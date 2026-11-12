@@ -1,4 +1,5 @@
 import type { Json } from '@/types/database';
+import { isCricketMode } from '@/domain/match/cricket-engine';
 
 export type TournamentPhaseFormat =
   | 'groups'
@@ -33,7 +34,7 @@ const validFormats = new Set<TournamentPhaseFormat>([
 export function isValidGameMode(mode: unknown): boolean {
   if (typeof mode !== 'string') return false;
   const trimmed = mode.trim();
-  if (trimmed === 'cricket') return true;
+  if (isCricketMode(trimmed)) return true;
   const num = parseInt(trimmed, 10);
   return !isNaN(num) && num >= 101 && num <= 9999 && String(num) === trimmed;
 }

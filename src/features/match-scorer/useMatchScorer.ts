@@ -25,6 +25,8 @@ import {
   type CricketDart,
   reconstructCricketLegState,
   calculatePlayerMPR,
+  isCricketMode,
+  resolveCricketVariant,
 } from '@/domain/match/cricket-engine';
 import { resolveMatchGameMode } from '@/domain/tournament/bracket-utils';
 import { isCurrentTurnBot, computeBotTurnAction } from '@/domain/match/bot/bot-engine';
@@ -89,7 +91,7 @@ export function useMatchScorer({
       tournament,
       throws: initialThrows,
     });
-    const isModeCricket = effectiveGameMode.toLowerCase() === 'cricket';
+    const isModeCricket = isCricketMode(effectiveGameMode);
 
     const initial = createInitialMatchSession({
       matchId: initialMatch.id,
@@ -648,14 +650,14 @@ export function useMatchScorer({
 
   const isCricket = useMemo(() => {
     if (session.gameMode) {
-      return session.gameMode.toLowerCase() === 'cricket';
+      return isCricketMode(session.gameMode);
     }
-    return (
+    return isCricketMode(
       resolveMatchGameMode({
         match: initialMatch,
         tournament,
         throws: session.throws,
-      }).toLowerCase() === 'cricket'
+      })
     );
   }, [session.gameMode, initialMatch, tournament, session.throws]);
 
@@ -665,12 +667,13 @@ export function useMatchScorer({
       (th) => th.legNumber === session.currentLeg
     );
     const chronological = [...currentLegThrows].reverse();
+    const variant = resolveCricketVariant(session.gameMode);
     return reconstructCricketLegState(
       chronological,
       session.player1Id,
-      'standard'
+      variant
     );
-  }, [isCricket, session.throws, session.currentLeg, session.player1Id]);
+  }, [isCricket, session.throws, session.currentLeg, session.player1Id, session.gameMode]);
 
   const cricketP1Mpr = useMemo(() => {
     if (!isCricket) return 0;
@@ -885,9 +888,11 @@ export function useMatchScorer({
     setErrorMessage(null);
     triggerHaptic(15);
 
+    const variant = resolveCricketVariant(session.gameMode);
     const res = reduceMatchSession(session, {
       type: 'RECORD_CRICKET_TURN',
       darts,
+      variant,
     });
 
     if (res.error) {

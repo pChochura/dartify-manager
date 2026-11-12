@@ -48,6 +48,7 @@ import {
 } from '@/infrastructure/supabase/tournament-engine';
 import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { isCricketMode } from '@/domain/match/cricket-engine';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { generateTournamentSlug } from '@/lib/slug';
 import { createDefaultTournamentPhases, serializeTournamentPhases, validateTournamentPhases, type TournamentPhase, type TournamentPhaseFormat } from '@/domain/tournament/phases';
@@ -619,7 +620,7 @@ export async function updateTournamentAction(
       .limit(1000);
 
     const matchesWithThrows = new Set((existingThrows || []).map((t) => t.match_id));
-    const isCricket = validated.value.gameMode.toLowerCase() === 'cricket';
+    const isCricket = isCricketMode(validated.value.gameMode);
     const startScore = isCricket ? 0 : getStartingScore(validated.value.gameMode);
 
     for (const m of unplayedMatches) {
@@ -1920,7 +1921,7 @@ export async function updateLiveTournamentComprehensiveAction(
         const phase = data.phases[pIndex] || data.phases[0];
         const mMode = phase?.roundGameModes?.[m.round] || phase?.gameMode || data.gameMode;
         const mLegs = phase?.roundLegsToWin?.[m.round] || phase?.legsToWin || data.legsToWin;
-        const isCricket = mMode.toLowerCase() === 'cricket';
+        const isCricket = isCricketMode(mMode);
         const startScore = isCricket ? 0 : getStartingScore(mMode);
 
         await supabase

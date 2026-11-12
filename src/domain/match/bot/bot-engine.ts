@@ -1,5 +1,11 @@
 import type { MatchSessionState } from '../session-engine';
-import { reconstructCricketLegState, type CricketDart, type CricketVariant } from '../cricket-engine';
+import {
+  reconstructCricketLegState,
+  type CricketDart,
+  type CricketVariant,
+  isCricketMode,
+  resolveCricketVariant,
+} from '../cricket-engine';
 import {
   type BotProfile,
   getBotProfile,
@@ -48,16 +54,12 @@ export function computeBotTurnAction(
   const botProfile = options?.customProfile || getBotProfile(botLevel);
   const randomFn = options?.randomFn ?? Math.random;
 
-  const isCricket =
-    state.gameMode?.startsWith('cricket') ||
-    state.gameMode === 'cricket_cutthroat' ||
-    state.gameMode === 'cricket_standard';
+  const isCricket = isCricketMode(state.gameMode);
 
   if (isCricket) {
     const currentLegThrows = state.throws.filter((th) => th.legNumber === state.currentLeg);
     const chronologicalThrows = [...currentLegThrows].reverse();
-    const variant: CricketVariant =
-      state.gameMode === 'cricket_cutthroat' ? 'cut-throat' : 'standard';
+    const variant: CricketVariant = resolveCricketVariant(state.gameMode);
 
     const legState = reconstructCricketLegState(
       chronologicalThrows,

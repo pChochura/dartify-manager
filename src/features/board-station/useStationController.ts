@@ -20,6 +20,8 @@ import {
   type CricketDart,
   reconstructCricketLegState,
   calculatePlayerMPR,
+  isCricketMode,
+  resolveCricketVariant,
 } from '@/domain/match/cricket-engine';
 import {
   getDoublesActiveTurn,
@@ -195,7 +197,7 @@ export function useStationController({
       tournament,
       throws: initialThrows,
     });
-    const isModeCricket = effectiveGameMode.toLowerCase() === 'cricket';
+    const isModeCricket = isCricketMode(effectiveGameMode);
 
     const s = createInitialMatchSession({
       matchId: initialMatch.id,
@@ -1230,14 +1232,14 @@ export function useStationController({
 
   const isCricket = useMemo(() => {
     if (session?.gameMode) {
-      return session.gameMode.toLowerCase() === 'cricket';
+      return isCricketMode(session.gameMode);
     }
-    return (
+    return isCricketMode(
       resolveMatchGameMode({
         match: activeMatchRow,
         tournament,
         throws: session?.throws || initialThrows,
-      }).toLowerCase() === 'cricket'
+      })
     );
   }, [session?.gameMode, activeMatchRow, tournament, session?.throws, initialThrows]);
 
@@ -1247,10 +1249,11 @@ export function useStationController({
       (th) => th.legNumber === session.currentLeg
     );
     const chronological = [...currentLegThrows].reverse();
+    const variant = resolveCricketVariant(session.gameMode);
     return reconstructCricketLegState(
       chronological,
       session.player1Id,
-      'standard'
+      variant
     );
   }, [isCricket, session]);
 
@@ -1269,9 +1272,11 @@ export function useStationController({
       const cur = sessionRef.current;
       if (!cur || darts.length === 0) return;
 
+      const variant = resolveCricketVariant(cur.gameMode);
       const res = reduceMatchSession(cur, {
         type: 'RECORD_CRICKET_TURN',
         darts,
+        variant,
       });
 
       if (res.error) {

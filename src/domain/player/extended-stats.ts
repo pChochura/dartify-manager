@@ -2,6 +2,7 @@
 // Zero imports from React, Next.js, or Supabase.
 
 import { resolveVisitDarts } from '@/domain/match/stats';
+import { isCricketMode } from '@/domain/match/cricket-engine';
 import type {
   NakkaProfileSnapshot,
   PlayerCareerStats,
@@ -718,13 +719,13 @@ export function filterExtendedMatches(
   let filtered = sorted.filter((m) => {
     if (filter.origin !== 'all' && m.origin !== filter.origin) return false;
 
-    if (filter.format === 'singles' && (m.teamFormat !== 'singles' || m.gameMode === 'cricket')) {
+    if (filter.format === 'singles' && (m.teamFormat !== 'singles' || isCricketMode(m.gameMode))) {
       return false;
     }
     if (filter.format === 'doubles' && m.teamFormat !== 'doubles') {
       return false;
     }
-    if (filter.format === 'cricket' && m.gameMode !== 'cricket') {
+    if (filter.format === 'cricket' && !isCricketMode(m.gameMode)) {
       return false;
     }
 
