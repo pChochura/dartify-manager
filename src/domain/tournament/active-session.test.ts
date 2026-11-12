@@ -34,11 +34,12 @@ describe('domain/tournament/active-session', () => {
       expect(result).toHaveLength(2);
     });
 
-    it('filters out completed or trashed tournaments', () => {
+    it('filters out completed, trashed, or cancelled tournaments', () => {
       const sessions = [
         mockSession('1', 't-1', 'in_progress', 2),
         mockSession('2', 't-2', 'completed', 1),
         mockSession('3', 't-3', 'trashed', 1),
+        mockSession('4', 't-4', 'cancelled', 1),
       ];
       const result = filterActiveSessions(sessions, now);
       expect(result).toHaveLength(1);

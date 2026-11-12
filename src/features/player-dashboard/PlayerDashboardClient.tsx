@@ -16,7 +16,10 @@ import { PlayerMatchesTab } from './PlayerMatchesTab';
 import { PlayerStatsTab } from './PlayerStatsTab';
 import { PlayerProfileTab } from './PlayerProfileTab';
 import { ClaimGuestBanner } from './ClaimGuestBanner';
-import { recordActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
+import {
+  recordActiveTournamentSession,
+  removeActiveTournamentSession,
+} from '@/hooks/useActiveTournamentSession';
 import { loadCompletedAdHocMatchesForProfile } from '@/lib/browser/adhoc-match-storage';
 import {
   calculatePlayerCareerStats,
@@ -99,6 +102,18 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
     const active = tournaments.filter(
       (t) => t.tournamentStatus === 'open' || t.tournamentStatus === 'in_progress'
     );
+    const inactive = tournaments.filter(
+      (t) =>
+        t.tournamentStatus === 'completed' ||
+        t.tournamentStatus === 'trashed' ||
+        t.tournamentStatus === 'cancelled'
+    );
+    for (const tourn of inactive) {
+      removeActiveTournamentSession(tourn.tournamentId);
+      if (tourn.tournamentSlug) {
+        removeActiveTournamentSession(tourn.tournamentSlug);
+      }
+    }
     for (const tourn of active) {
       recordActiveTournamentSession({
         tournamentId: tourn.tournamentId,

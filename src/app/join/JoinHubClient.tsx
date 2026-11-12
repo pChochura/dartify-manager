@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,10 @@ import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/EmptyState';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { TournamentCard } from '@/components/TournamentCard';
-import { useActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
+import {
+  useActiveTournamentSession,
+  removeActiveTournamentSession,
+} from '@/hooks/useActiveTournamentSession';
 import {
   ArrowRight,
   Calendar,
@@ -44,6 +47,21 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
   const canImport = isOrganizer || isAdmin;
   const { activeSessions } = useActiveTournamentSession();
   const locale = useLocale();
+
+  useEffect(() => {
+    for (const tourn of initialTournaments) {
+      if (
+        tourn.status === 'completed' ||
+        tourn.status === 'trashed' ||
+        tourn.status === 'cancelled'
+      ) {
+        removeActiveTournamentSession(tourn.id);
+        if (tourn.public_slug) {
+          removeActiveTournamentSession(tourn.public_slug);
+        }
+      }
+    }
+  }, [initialTournaments]);
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }),
     [locale]

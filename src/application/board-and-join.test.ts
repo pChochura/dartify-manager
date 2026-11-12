@@ -3,7 +3,12 @@ import { err, ok } from '@/lib/result';
 import { authorizeOrganizer, generatePin, planPinRotation, planPinVerification } from '@/domain/board/pin';
 import { canLeave, planJoin } from '@/domain/tournament/join';
 import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-access';
-import { joinTournament, leaveTournament, updatePlayerRegistration } from '@/application/join/join-use-cases';
+import {
+  joinTournament,
+  leaveTournament,
+  updatePlayerRegistration,
+  checkActiveTournamentSessions,
+} from '@/application/join/join-use-cases';
 import type { BoardAccessDeps, BoardAccessRecord } from '@/application/board/ports';
 import type { JoinRepository } from '@/application/join/ports';
 
@@ -116,6 +121,7 @@ describe('join rules', () => {
     updatePlayer: async (t, id, nickname) => ok({ id, nickname, seed_number: 1, tournament_id: t }),
     removePlayer: async () => ok(true as const),
     syncProfileIdentity: async () => {},
+    checkTournamentsActiveStatus: async () => [],
     ...overrides,
   });
 
@@ -269,6 +275,23 @@ describe('join rules', () => {
     });
     expect(overCapacity.ok).toBe(false);
     expect(overCapacity).toMatchObject({ error: { message: 'Tournament capacity (4 players) has been reached.' } });
+  });
+
+  it('checks active tournament sessions status via repository', async () => {
+    const mockCheck = async (queries: Array<{ tournamentId: string; playerId?: string }>) => [
+      {
+        tournamentId: queries[0].tournamentId,
+        isActive: false,
+        status: 'completed' as const,
+      },
+    ];
+    const r = repo({ checkTournamentsActiveStatus: mockCheck });
+    const result = await checkActiveTournamentSessions(r, [{ tournamentId: 't-1' }]);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toEqual({ tournamentId: 't-1', isActive: false, status: 'completed' });
+
+    const empty = await checkActiveTournamentSessions(r, []);
+    expect(empty).toEqual([]);
   });
 });
 

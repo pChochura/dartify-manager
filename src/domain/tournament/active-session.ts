@@ -19,7 +19,11 @@ export function filterActiveSessions(
   nowMs = Date.now()
 ): ActiveTournamentSession[] {
   return sessions.filter((session) => {
-    if (session.status === 'completed' || session.status === 'trashed') {
+    if (
+      session.status === 'completed' ||
+      session.status === 'trashed' ||
+      session.status === 'cancelled'
+    ) {
       return false;
     }
     const lastActive = new Date(session.lastActiveAt || session.joinedAt).getTime();

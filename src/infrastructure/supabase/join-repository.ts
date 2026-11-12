@@ -175,5 +175,100 @@ export function createJoinRepository(db: Db): JoinRepository {
         .eq('tournament_id', tournamentId);
       return error ? err('unexpected', error.message) : ok(true as const);
     },
+
+    async checkTournamentsActiveStatus(queries) {
+      if (!queries || queries.length === 0) return [];
+
+      const rawIds = queries.map((q) => q.tournamentId).filter(Boolean);
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const uuidIds = rawIds.filter((id) => uuidPattern.test(id));
+      const slugIds = rawIds.filter((id) => !uuidPattern.test(id));
+
+      const foundTournaments: Array<{
+        id: string;
+        name: string;
+        public_slug: string;
+        status: string;
+        deleted_at: string | null;
+      }> = [];
+
+      if (uuidIds.length > 0) {
+        const { data: byId } = await db
+          .from('tournaments')
+          .select('id, name, public_slug, status, deleted_at')
+          .in('id', uuidIds);
+        if (byId) foundTournaments.push(...byId);
+      }
+
+      if (slugIds.length > 0) {
+        const { data: bySlug } = await db
+          .from('tournaments')
+          .select('id, name, public_slug, status, deleted_at')
+          .in('public_slug', slugIds);
+        if (bySlug) foundTournaments.push(...bySlug);
+      }
+
+      const tournMap = new Map<string, (typeof foundTournaments)[0]>();
+      for (const t of foundTournaments) {
+        tournMap.set(t.id, t);
+        if (t.public_slug) tournMap.set(t.public_slug, t);
+      }
+
+      // Check player active presence if specified
+      const playerQueries = queries.filter((q) => q.playerId && uuidPattern.test(q.playerId));
+      let activePlayerSet = new Set<string>();
+      if (playerQueries.length > 0) {
+        const playerIds = Array.from(new Set(playerQueries.map((q) => q.playerId!)));
+        const { data: players } = await db
+          .from('players')
+          .select('id, tournament_id, deleted_at')
+          .in('id', playerIds)
+          .is('deleted_at', null);
+
+        activePlayerSet = new Set((players ?? []).map((p) => `${p.tournament_id}:${p.id}`));
+      }
+
+      return queries.map((q) => {
+        const t = tournMap.get(q.tournamentId);
+        if (!t || t.deleted_at !== null) {
+          return {
+            tournamentId: q.tournamentId,
+            isActive: false,
+            status: 'not_found' as const,
+          };
+        }
+
+        if (t.status === 'completed' || t.status === 'trashed' || t.status === 'cancelled') {
+          return {
+            tournamentId: q.tournamentId,
+            isActive: false,
+            status: t.status as 'completed' | 'trashed' | 'cancelled',
+            actualStatus: t.status,
+            tournamentName: t.name,
+            tournamentSlug: t.public_slug,
+          };
+        }
+
+        if (q.playerId && !activePlayerSet.has(`${t.id}:${q.playerId}`)) {
+          return {
+            tournamentId: q.tournamentId,
+            isActive: false,
+            status: 'not_found' as const,
+            actualStatus: t.status,
+            tournamentName: t.name,
+            tournamentSlug: t.public_slug,
+          };
+        }
+
+        return {
+          tournamentId: q.tournamentId,
+          isActive: true,
+          status: 'active' as const,
+          actualStatus: t.status,
+          tournamentName: t.name,
+          tournamentSlug: t.public_slug,
+        };
+      });
+    },
   };
 }

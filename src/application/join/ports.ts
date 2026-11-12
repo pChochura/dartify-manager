@@ -33,6 +33,20 @@ export interface JoinProfileIdentity {
   nickname: string | null;
 }
 
+export interface TournamentSessionStatusQuery {
+  tournamentId: string;
+  playerId?: string;
+}
+
+export interface TournamentSessionStatusResult {
+  tournamentId: string;
+  isActive: boolean;
+  status: 'active' | 'completed' | 'trashed' | 'not_found' | 'cancelled';
+  actualStatus?: string;
+  tournamentName?: string;
+  tournamentSlug?: string;
+}
+
 export interface JoinRepository {
   findBySlug(slug: string): Promise<JoinableTournament | null>;
   countPlayers(tournamentId: string, filterMode?: 'all' | 'complete_only' | 'player_slots'): Promise<number>;
@@ -54,4 +68,5 @@ export interface JoinRepository {
   ): Promise<Result<JoinedPlayer>>;
   removePlayer(tournamentId: string, playerId: string): Promise<Result<true>>;
   syncProfileIdentity(userId: string, identity: JoinProfileIdentity): Promise<void>;
+  checkTournamentsActiveStatus(queries: TournamentSessionStatusQuery[]): Promise<TournamentSessionStatusResult[]>;
 }

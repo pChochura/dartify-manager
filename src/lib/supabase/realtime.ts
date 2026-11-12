@@ -596,6 +596,68 @@ export function subscribeToTournamentPassword(
 }
 
 /**
+ * Subscribes to status updates or deletion of a tournament (and optionally player presence)
+ * to immediately notify when a tournament has completed, trashed, or been removed.
+ * Returns an unsubscribe callback.
+ */
+export function subscribeToTournamentStatus(
+  tournamentId: string,
+  onStatusChange: (status: string, isDeleted: boolean) => void,
+  playerId?: string | null
+): () => void {
+  if (!isUuid(tournamentId)) return () => {};
+  const supabase = createClient();
+  let channel = supabase.channel(createUniqueChannelName(`tourn_status_${tournamentId}`));
+
+  channel = channel
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
+      (payload) => {
+        const row = payload.new as TournamentRow;
+        if (row) {
+          const isDeleted = Boolean(row.deleted_at || row.status === 'trashed');
+          onStatusChange(row.status, isDeleted);
+        }
+      }
+    )
+    .on(
+      'postgres_changes',
+      { event: 'DELETE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
+      () => {
+        onStatusChange('deleted', true);
+      }
+    );
+
+  if (playerId && isUuid(playerId)) {
+    channel = channel
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'players', filter: `id=eq.${playerId}` },
+        (payload) => {
+          const row = payload.new as PlayerRow;
+          if (row && row.deleted_at) {
+            onStatusChange('removed', true);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'players', filter: `id=eq.${playerId}` },
+        () => {
+          onStatusChange('removed', true);
+        }
+      );
+  }
+
+  channel.subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+/**
  * Subscribes to broadcast events on a TV pairing session channel.
  * Returns an unsubscribe callback.
  */

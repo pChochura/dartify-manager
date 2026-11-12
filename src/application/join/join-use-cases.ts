@@ -3,7 +3,13 @@ import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { canLeave, planJoin, validateJoinNickname, verifyTournamentPassword } from '@/domain/tournament/join';
 import { validatePlayerRegistrationData } from '@/domain/tournament/registration-fields';
 import { err, ok, type Result } from '@/lib/result';
-import type { JoinRepository, JoinedPlayer, JoinPlayerExtra } from './ports';
+import type {
+  JoinRepository,
+  JoinedPlayer,
+  JoinPlayerExtra,
+  TournamentSessionStatusQuery,
+  TournamentSessionStatusResult,
+} from './ports';
 
 export async function joinTournament(
   repo: JoinRepository,
@@ -162,4 +168,12 @@ export async function updatePlayerRegistration(
   }
 
   return ok({ player: updated.value, tournamentId: tournament.id });
+}
+
+export async function checkActiveTournamentSessions(
+  repo: JoinRepository,
+  queries: TournamentSessionStatusQuery[]
+): Promise<TournamentSessionStatusResult[]> {
+  if (!queries || queries.length === 0) return [];
+  return repo.checkTournamentsActiveStatus(queries);
 }

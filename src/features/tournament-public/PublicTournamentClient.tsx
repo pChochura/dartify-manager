@@ -22,7 +22,10 @@ import { cn } from "@/lib/utils";
 import { TournamentBracket } from "@/features/tournament-bracket/TournamentBracket";
 import { TournamentStatsLeaderboard } from "@/features/tournament-stats/TournamentStatsLeaderboard";
 import { fetchTournamentThrowsClient, subscribeToPlayers, fetchTournamentPlayersClient } from "@/lib/supabase/realtime";
-import { useActiveTournamentSession } from "@/hooks/useActiveTournamentSession";
+import {
+  useActiveTournamentSession,
+  removeActiveTournamentSession,
+} from "@/hooks/useActiveTournamentSession";
 import { useLiveBoardsAndMatches } from "@/features/tournament-live/useLiveBoardsAndMatches";
 import { usePageRestorationSync } from "@/hooks/usePageRestorationSync";
 import {
@@ -72,6 +75,19 @@ export function PublicTournamentClient({
   const isParticipant = activeSessions.some(
     (s) => s.tournamentId === tournament.id || s.tournamentSlug === tournament.public_slug
   );
+
+  useEffect(() => {
+    if (
+      tournament.status === 'completed' ||
+      tournament.status === 'trashed' ||
+      tournament.status === 'cancelled'
+    ) {
+      removeActiveTournamentSession(tournament.id);
+      if (tournament.public_slug) {
+        removeActiveTournamentSession(tournament.public_slug);
+      }
+    }
+  }, [tournament.id, tournament.public_slug, tournament.status]);
 
   const dateFormatter = useMemo(() => {
     return new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-US", {

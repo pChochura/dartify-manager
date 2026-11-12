@@ -20,6 +20,7 @@ import { useLiveBoardsAndMatches } from "@/features/tournament-live/useLiveBoard
 import { useTournamentNotifications } from "@/hooks/useTournamentNotifications";
 import { cn } from "@/lib/utils";
 import { resolveDivisionSemanticKey } from "@/domain/tournament/divisions";
+import { removeActiveTournamentSession } from "@/hooks/useActiveTournamentSession";
 import type {
   BoardRow,
   MatchRow,
@@ -81,6 +82,15 @@ export function PlayerJoinClient({
     translateError: (code) => t(`errors.${code}`),
   });
   const { tournament, players } = lobby;
+
+  React.useEffect(() => {
+    if (tournament.status === 'completed' || tournament.status === 'trashed' || tournament.status === 'cancelled') {
+      removeActiveTournamentSession(tournament.id);
+      if (tournament.public_slug) {
+        removeActiveTournamentSession(tournament.public_slug);
+      }
+    }
+  }, [tournament.id, tournament.public_slug, tournament.status]);
 
   const dateFormatter = useMemo(() => {
     return new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-US", {

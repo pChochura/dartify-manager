@@ -2,8 +2,17 @@
 
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
-import { joinTournament, leaveTournament, updatePlayerRegistration } from '@/application/join/join-use-cases';
-import type { JoinPlayerExtra } from '@/application/join/ports';
+import {
+  joinTournament,
+  leaveTournament,
+  updatePlayerRegistration,
+  checkActiveTournamentSessions,
+} from '@/application/join/join-use-cases';
+import type {
+  JoinPlayerExtra,
+  TournamentSessionStatusQuery,
+  TournamentSessionStatusResult,
+} from '@/application/join/ports';
 import { claimPlayerEntry } from '@/application/player/player-use-cases';
 import { createJoinRepository } from '@/infrastructure/supabase/join-repository';
 import { createPlayerDashboardRepository } from '@/infrastructure/supabase/player-dashboard-repository';
@@ -157,4 +166,13 @@ export async function claimGuestEntryAction(
   }
 
   return { success: true };
+}
+
+export async function checkActiveTournamentSessionsAction(
+  queries: TournamentSessionStatusQuery[]
+): Promise<TournamentSessionStatusResult[]> {
+  if (!queries || queries.length === 0) return [];
+  const supabase = createClient();
+  const repo = createJoinRepository(supabase);
+  return checkActiveTournamentSessions(repo, queries);
 }

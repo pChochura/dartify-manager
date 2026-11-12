@@ -12,6 +12,7 @@ import {
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { PlayerJoinClient } from '@/features/player-join/PlayerJoinClient';
+import { CleanupDeadTournamentSession } from './CleanupDeadTournamentSession';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, ArrowLeft, Lock, Settings } from '@/components/icons';
 import type { Metadata } from 'next';
@@ -51,6 +52,7 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
   if (!tournament) {
     return (
       <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
+        <CleanupDeadTournamentSession slug={slug} />
         <div className="max-w-md w-full p-8 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs flex flex-col items-center gap-4">
           <AlertCircle className="size-12 text-muted-foreground mb-1" />
 

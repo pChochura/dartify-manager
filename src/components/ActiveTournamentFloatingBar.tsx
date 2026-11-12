@@ -13,7 +13,23 @@ export function ActiveTournamentFloatingBar() {
   const t = useTranslations('ActiveTournamentBar');
   const pathname = usePathname();
   const { activeSession, isLoaded } = useActiveTournamentSession();
-  const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const [dismissedId, setDismissedId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return sessionStorage.getItem('dartify_dismissed_active_bar_tournament');
+    } catch {
+      return null;
+    }
+  });
+
+  const handleDismiss = (id: string) => {
+    setDismissedId(id);
+    try {
+      sessionStorage.setItem('dartify_dismissed_active_bar_tournament', id);
+    } catch {
+      // ignore
+    }
+  };
 
   if (!isLoaded || !activeSession) return null;
   if (dismissedId === activeSession.tournamentId) return null;
@@ -79,7 +95,7 @@ export function ActiveTournamentFloatingBar() {
           <IconButton
             label={t('dismiss')}
             size="sm"
-            onClick={() => setDismissedId(activeSession.tournamentId)}
+            onClick={() => handleDismiss(activeSession.tournamentId)}
             className="text-muted-foreground hover:text-foreground"
           >
             <X className="size-4" />
