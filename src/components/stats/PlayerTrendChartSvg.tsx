@@ -1,14 +1,23 @@
 'use client';
 
 import * as React from 'react';
+import { X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type {
-  TrendMetricKey,
-  TrendPoint,
-  TrendResolution,
-  TrendSeriesResult,
+import {
+  resolveTrendRangeIndices,
+  summarizeTrendRange,
+  type TrendMetricKey,
+  type TrendPoint,
+  type TrendResolution,
+  type TrendSeriesResult,
 } from '@/domain/player/extended-stats';
+
+export interface TrendTimeRange {
+  start: number;
+  end: number;
+  label: string;
+}
 
 export interface PlayerTrendChartLabels {
   noData: string;
@@ -19,6 +28,9 @@ export interface PlayerTrendChartLabels {
   winTag: string;
   lossTag: string;
   matchesInBucket: (count: number) => string;
+  rangePointsInSelection: (count: number) => string;
+  rangeAvgLabel: string;
+  rangeMinMaxLabel: string;
   clickBucketHint: string;
   clickMatchHint: string;
   clearBucket: string;
@@ -31,7 +43,9 @@ interface PlayerTrendChartSvgProps {
   metric: TrendMetricKey;
   resolution: TrendResolution;
   activeBucketStart?: number | null;
+  activeRange?: TrendTimeRange | null;
   onPointClick?: (point: TrendPoint) => void;
+  onRangeSelect?: (range: TrendTimeRange | null) => void;
   labels: PlayerTrendChartLabels;
   locale?: string;
 }
@@ -53,7 +67,9 @@ export function PlayerTrendChartSvg({
   metric,
   resolution,
   activeBucketStart,
+  activeRange,
   onPointClick,
+  onRangeSelect,
   labels,
   locale,
 }: PlayerTrendChartSvgProps) {
@@ -62,6 +78,19 @@ export function PlayerTrendChartSvg({
   const svgRef = React.useRef<SVGSVGElement | null>(null);
   const [containerWidth, setContainerWidth] = React.useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = React.useState<number | null>(null);
+  const [dragPreview, setDragPreview] = React.useState<{
+    startIdx: number;
+    endIdx: number;
+  } | null>(null);
+  const dragRef = React.useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    anchorIdx: number;
+    hasMoved: boolean;
+    lockedAxis: 'x' | 'y' | null;
+  } | null>(null);
+  const suppressNextClickRef = React.useRef(false);
 
   const points = series.points;
 
@@ -86,7 +115,45 @@ export function PlayerTrendChartSvg({
 
   React.useEffect(() => {
     setSelectedIdx(null);
+    setDragPreview(null);
+    dragRef.current = null;
   }, [points.length, metric, resolution]);
+
+  const committedRangeIndices = React.useMemo(() => {
+    if (activeRange) {
+      return resolveTrendRangeIndices(points, activeRange.start, activeRange.end);
+    }
+    if (activeBucketStart !== null && activeBucketStart !== undefined) {
+      const idx = points.findIndex((p) => p.startTimestamp === activeBucketStart);
+      return idx >= 0 ? { startIdx: idx, endIdx: idx } : null;
+    }
+    return null;
+  }, [points, activeRange, activeBucketStart]);
+
+  const activeSelectionIndices = React.useMemo(() => {
+    if (dragPreview) {
+      return {
+        lo: Math.min(dragPreview.startIdx, dragPreview.endIdx),
+        hi: Math.max(dragPreview.startIdx, dragPreview.endIdx),
+      };
+    }
+    if (committedRangeIndices) {
+      return {
+        lo: committedRangeIndices.startIdx,
+        hi: committedRangeIndices.endIdx,
+      };
+    }
+    return null;
+  }, [dragPreview, committedRangeIndices]);
+
+  const displayedRangeSummary = React.useMemo(() => {
+    if (!activeSelectionIndices) return null;
+    return summarizeTrendRange(
+      points,
+      activeSelectionIndices.lo,
+      activeSelectionIndices.hi
+    );
+  }, [points, activeSelectionIndices]);
 
   const activePoint =
     selectedIdx !== null && points[selectedIdx]
@@ -94,6 +161,17 @@ export function PlayerTrendChartSvg({
       : points.length > 0
       ? points[points.length - 1]
       : null;
+
+  const hoveredPoint =
+    !dragPreview && selectedIdx !== null && points[selectedIdx]
+      ? points[selectedIdx]
+      : null;
+
+  const lastHoveredPointRef = React.useRef<TrendPoint | null>(null);
+  if (hoveredPoint) {
+    lastHoveredPointRef.current = hoveredPoint;
+  }
+  const visibleHoverPillPoint = hoveredPoint ?? lastHoveredPointRef.current;
 
   if (points.length === 0) {
     return (
@@ -194,16 +272,125 @@ export function PlayerTrendChartSvg({
     return dateStr;
   };
 
-  const handlePointerScrub = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!svgRef.current || points.length === 0) return;
+  const getNearestIdx = (clientX: number): number => {
+    if (!svgRef.current || points.length === 0) return 0;
     const rect = svgRef.current.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const svgX = ((e.clientX - rect.left) / rect.width) * viewW;
+    if (rect.width <= 0) return 0;
+    const svgX = ((clientX - rect.left) / rect.width) * viewW;
     const clampedPlotX = Math.max(PAD_L, Math.min(PAD_L + plotW, svgX));
     const ratio = (clampedPlotX - PAD_L) / plotW;
     const nearestIdx =
       points.length === 1 ? 0 : Math.round(ratio * (points.length - 1));
-    setSelectedIdx(Math.max(0, Math.min(points.length - 1, nearestIdx)));
+    return Math.max(0, Math.min(points.length - 1, nearestIdx));
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (points.length === 0) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    suppressNextClickRef.current = false;
+    const anchorIdx = getNearestIdx(e.clientX);
+    setSelectedIdx(anchorIdx);
+
+    if (!onRangeSelect || points.length < 2) return;
+
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      anchorIdx,
+      hasMoved: false,
+      lockedAxis: null,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (points.length === 0) return;
+    const drag = dragRef.current;
+
+    if (drag && e.pointerId === drag.pointerId) {
+      const dx = Math.abs(e.clientX - drag.startX);
+      const dy = Math.abs(e.clientY - drag.startY);
+
+      if (drag.lockedAxis === null) {
+        if (e.pointerType === 'touch') {
+          if (dy > 8 && dy > dx * 1.15) {
+            dragRef.current = null;
+            setDragPreview(null);
+            return;
+          }
+          if (dx >= 6 && dx >= dy) {
+            drag.lockedAxis = 'x';
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              // Ignore if pointer capture is unavailable
+            }
+          } else {
+            return;
+          }
+        } else {
+          if (dx < 5) return;
+          drag.lockedAxis = 'x';
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // Ignore if pointer capture is unavailable
+          }
+        }
+      }
+
+      if (drag.lockedAxis === 'x') {
+        drag.hasMoved = true;
+        const currentIdx = getNearestIdx(e.clientX);
+        setSelectedIdx(currentIdx);
+        setDragPreview({ startIdx: drag.anchorIdx, endIdx: currentIdx });
+      }
+      return;
+    }
+
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      setSelectedIdx(getNearestIdx(e.clientX));
+    }
+  };
+
+  const finishDrag = (e: React.PointerEvent<SVGSVGElement>, commit: boolean) => {
+    const drag = dragRef.current;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore if pointer capture already ended
+    }
+
+    if (drag.hasMoved) {
+      suppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+      }, 0);
+
+      if (commit && onRangeSelect) {
+        const finalIdx = getNearestIdx(e.clientX);
+        const lo = Math.min(drag.anchorIdx, finalIdx);
+        const hi = Math.max(drag.anchorIdx, finalIdx);
+        if (hi > lo) {
+          const summary = summarizeTrendRange(points, lo, hi);
+          if (summary) {
+            onRangeSelect({
+              start: summary.startTimestamp,
+              end: summary.endTimestamp,
+              label: summary.rangeLabel,
+            });
+          }
+        }
+      }
+      setSelectedIdx(null);
+    }
+
+    dragRef.current = null;
+    setDragPreview(null);
   };
 
   const canActOnActivePoint =
@@ -235,41 +422,105 @@ export function PlayerTrendChartSvg({
         )}
       </div>
 
-      {/* Dedicated Selected/Active Point Readout Bar */}
-      {activePoint && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border/30 py-2 text-xs">
-          <div className="min-w-0">
-            <p className="text-muted-foreground truncate">
-              {formatSubtleContext(activePoint)}
+      {/* Dedicated Range / Active Point Readout Bar (fixed height + keyed crossfade) */}
+      {displayedRangeSummary ? (
+        <div
+          key="readout-range"
+          className="flex items-center justify-between gap-3 border-y border-border/30 py-2 text-xs min-h-[56px] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-muted-foreground truncate leading-4">
+              {displayedRangeSummary.rangeLabel} ·{' '}
+              {resolution === 'leg' && displayedRangeSummary.pointCount > 1
+                ? `${labels.rangePointsInSelection(displayedRangeSummary.pointCount)} · ${labels.matchesInBucket(displayedRangeSummary.matchCount)}`
+                : labels.matchesInBucket(displayedRangeSummary.matchCount)}
             </p>
-            <div className="flex items-baseline gap-2.5 mt-0.5 font-mono tabular-nums">
-              <span className="text-base font-bold text-foreground">
-                {formatMetricValue(activePoint.value, metric)}
+            <div className="flex items-baseline gap-x-3 mt-0.5 font-mono tabular-nums truncate">
+              <span className="text-base font-bold text-foreground leading-6 whitespace-nowrap">
+                {displayedRangeSummary.pointCount > 1 ? `${labels.rangeAvgLabel} ` : ''}
+                {formatMetricValue(displayedRangeSummary.avg, metric)}
               </span>
-              {activePoint.movingAvg !== null && points.length > 1 && (
-                <span className="text-[11px] text-muted-foreground">
-                  MA {formatMetricValue(activePoint.movingAvg, metric)}
+              {displayedRangeSummary.pointCount > 1 && (
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                  {labels.rangeMinMaxLabel}{' '}
+                  {formatMetricValue(displayedRangeSummary.min, metric)}–
+                  {formatMetricValue(displayedRangeSummary.max, metric)}
                 </span>
               )}
             </div>
           </div>
 
-          {canActOnActivePoint && (
+          {onRangeSelect && activeRange && (
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => onPointClick(activePoint)}
-              className="h-8 shrink-0"
+              disabled={Boolean(dragPreview)}
+              onClick={() => onRangeSelect(null)}
+              className="h-8 shrink-0 gap-1.5 transition-opacity duration-150 motion-reduce:transition-none"
             >
-              {isBucketResolution ? labels.filterPeriodAction : labels.inspectPointAction}
+              <X className="size-3.5" />
+              {labels.clearBucket}
             </Button>
           )}
         </div>
+      ) : (
+        activePoint && (
+          <div
+            key="readout-point"
+            className="flex items-center justify-between gap-3 border-y border-border/30 py-2 text-xs min-h-[56px] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-muted-foreground truncate leading-4">
+                {formatSubtleContext(activePoint)}
+              </p>
+              <div className="flex items-baseline gap-2.5 mt-0.5 font-mono tabular-nums truncate">
+                <span className="text-base font-bold text-foreground leading-6 whitespace-nowrap">
+                  {formatMetricValue(activePoint.value, metric)}
+                </span>
+                {activePoint.movingAvg !== null && points.length > 1 && (
+                  <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                    MA {formatMetricValue(activePoint.movingAvg, metric)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {canActOnActivePoint && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onPointClick(activePoint)}
+                className="h-8 shrink-0"
+              >
+                {isBucketResolution ? labels.filterPeriodAction : labels.inspectPointAction}
+              </Button>
+            )}
+          </div>
+        )
       )}
 
       {/* Full-Width 1:1 Pixel SVG Plot Canvas */}
-      <div ref={containerRef} className="w-full">
+      <div ref={containerRef} className="relative w-full">
+        {visibleHoverPillPoint && (
+          <div
+            aria-hidden={!hoveredPoint}
+            className={cn(
+              'pointer-events-none absolute top-0.5 right-3.5 z-10 max-w-[calc(100%-3.5rem)] rounded-lg border border-border/60 bg-card/95 backdrop-blur-xs px-2.5 py-1 text-[11px] shadow-xs truncate transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none',
+              hoveredPoint
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 -translate-y-0.5'
+            )}
+          >
+            <span className="text-muted-foreground">
+              {formatSubtleContext(visibleHoverPillPoint)} ·{' '}
+            </span>
+            <span className="font-mono font-semibold text-foreground tabular-nums">
+              {formatMetricValue(visibleHoverPillPoint.value, metric)}
+            </span>
+          </div>
+        )}
         {containerWidth === null ? (
           <div style={{ height: `${viewH}px` }} className="w-full" />
         ) : (
@@ -278,17 +529,20 @@ export function PlayerTrendChartSvg({
             width={viewW}
             height={viewH}
             viewBox={`0 0 ${viewW} ${viewH}`}
-            className="block w-full overflow-visible select-none touch-pan-y"
+            className={cn(
+              'block w-full overflow-visible select-none touch-pan-y',
+              onRangeSelect && points.length >= 2 && 'cursor-crosshair'
+            )}
             style={{ height: `${viewH}px` }}
             role="img"
             aria-label={labels.seriesLabel}
-            onPointerDown={handlePointerScrub}
-            onPointerMove={(e) => {
-              if (e.pointerType === 'mouse' || e.buttons > 0) {
-                handlePointerScrub(e);
-              }
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={(e) => finishDrag(e, true)}
+            onPointerCancel={(e) => finishDrag(e, false)}
+            onMouseLeave={() => {
+              if (!dragRef.current) setSelectedIdx(null);
             }}
-            onMouseLeave={() => setSelectedIdx(null)}
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -338,6 +592,56 @@ export function PlayerTrendChartSvg({
             {/* Area Fill */}
             {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} />}
 
+            {/* Selected / Dragged Range Band */}
+            {activeSelectionIndices &&
+              (() => {
+                const startCoord = primaryCoords[activeSelectionIndices.lo];
+                const endCoord = primaryCoords[activeSelectionIndices.hi];
+                if (!startCoord || !endCoord) return null;
+                const bandX = startCoord.x;
+                const bandW = Math.max(2, endCoord.x - startCoord.x);
+                return (
+                  <g
+                    pointerEvents="none"
+                    className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+                  >
+                    <rect
+                      x={bandX}
+                      y={PAD_T}
+                      width={bandW}
+                      height={plotH}
+                      fill="hsl(var(--primary))"
+                      fillOpacity="0.14"
+                      className={
+                        dragPreview
+                          ? undefined
+                          : 'transition-[x,width] duration-150 ease-out motion-reduce:transition-none'
+                      }
+                    />
+                    <line
+                      x1={startCoord.x}
+                      y1={PAD_T}
+                      x2={startCoord.x}
+                      y2={PAD_T + plotH}
+                      stroke="hsl(var(--primary))"
+                      strokeOpacity="0.65"
+                      strokeWidth="1.25"
+                    />
+                    {activeSelectionIndices.hi > activeSelectionIndices.lo && (
+                      <line
+                        x1={endCoord.x}
+                        y1={PAD_T}
+                        x2={endCoord.x}
+                        y2={PAD_T + plotH}
+                        stroke="hsl(var(--primary))"
+                        strokeOpacity="0.65"
+                        strokeWidth="1.25"
+                      />
+                    )}
+                  </g>
+                );
+              })()}
+
             {/* Primary Series Polyline */}
             {primaryCoords.length > 1 && (
               <path
@@ -364,11 +668,11 @@ export function PlayerTrendChartSvg({
               />
             )}
 
-            {/* Active Vertical Crosshair */}
-            {activePoint &&
+            {/* Active Vertical Crosshair (only shown when hovering/scrubbing a point) */}
+            {hoveredPoint &&
               (() => {
                 const activeCoord = primaryCoords.find(
-                  (c) => c.point.id === activePoint.id
+                  (c) => c.point.id === hoveredPoint.id
                 );
                 if (!activeCoord) return null;
                 return (
@@ -410,12 +714,16 @@ export function PlayerTrendChartSvg({
 
             {/* Data Points & Hit Bands */}
             {primaryCoords.map((coord) => {
-              const isSelected = activePoint?.id === coord.point.id;
-              const isBucketSelected =
-                activeBucketStart !== null &&
-                activeBucketStart !== undefined &&
-                coord.point.startTimestamp === activeBucketStart;
-              const showDot = points.length <= 32 || isSelected || isBucketSelected;
+              const isSelected = hoveredPoint?.id === coord.point.id;
+              const isInRange =
+                activeSelectionIndices !== null &&
+                coord.idx >= activeSelectionIndices.lo &&
+                coord.idx <= activeSelectionIndices.hi;
+              const isRangeEdge =
+                activeSelectionIndices !== null &&
+                (coord.idx === activeSelectionIndices.lo ||
+                  coord.idx === activeSelectionIndices.hi);
+              const showDot = points.length <= 32 || isSelected || isInRange;
 
               const halfStep =
                 points.length > 1 ? plotW / (points.length - 1) / 2 : plotW / 2;
@@ -425,8 +733,16 @@ export function PlayerTrendChartSvg({
               return (
                 <g
                   key={coord.point.id}
-                  className={cn(onPointClick ? 'cursor-pointer' : undefined)}
+                  className={cn(
+                    onPointClick && (!onRangeSelect || points.length < 2)
+                      ? 'cursor-pointer'
+                      : undefined
+                  )}
                   onClick={() => {
+                    if (suppressNextClickRef.current) {
+                      suppressNextClickRef.current = false;
+                      return;
+                    }
                     setSelectedIdx(coord.idx);
                     onPointClick?.(coord.point);
                   }}
@@ -442,14 +758,15 @@ export function PlayerTrendChartSvg({
                     <circle
                       cx={coord.x}
                       cy={coord.y}
-                      r={isSelected || isBucketSelected ? 5 : 3.25}
+                      r={isRangeEdge || isSelected ? 5 : isInRange ? 3.75 : 3.25}
                       fill={
-                        isBucketSelected
+                        isRangeEdge
                           ? 'hsl(var(--foreground))'
                           : 'hsl(var(--primary))'
                       }
                       stroke="hsl(var(--card))"
-                      strokeWidth={isSelected || isBucketSelected ? 2 : 1.25}
+                      strokeWidth={isSelected || isRangeEdge ? 2 : 1.25}
+                      className="transition-[r,fill,stroke-width] duration-150 ease-out motion-reduce:transition-none"
                     />
                   )}
                 </g>
@@ -460,7 +777,7 @@ export function PlayerTrendChartSvg({
       </div>
 
       {/* Subtle interaction hint line */}
-      {onPointClick && (
+      {(onPointClick || onRangeSelect) && (
         <p className="text-[11px] text-muted-foreground">
           {isBucketResolution ? labels.clickBucketHint : labels.clickMatchHint}
         </p>

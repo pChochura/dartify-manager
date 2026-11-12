@@ -9,9 +9,12 @@ import {
   convertNakkaListToExtended,
   filterExtendedMatches,
   getPreviousPeriodMatches,
+  resolveTrendRangeIndices,
   scoreToBandIndex,
+  summarizeTrendRange,
   type ExtendedStatsFilter,
   type NakkaRawOnlineMatch,
+  type TrendPoint,
 } from './extended-stats';
 import type { NakkaProfileSnapshot, PlayerCareerStats, PlayerMatchRecord, ThrowSummary } from './stats';
 
@@ -554,5 +557,89 @@ describe('combineHeroCareerStats', () => {
     expect(combined.total180s).toBe(1);
     expect(combined.highestCheckout).toBe(110);
     expect(combined.tournamentsWon).toBe(1);
+  });
+});
+
+describe('summarizeTrendRange & resolveTrendRangeIndices', () => {
+  const samplePoints: TrendPoint[] = [
+    {
+      id: 'p1',
+      label: '10/1',
+      value: 50,
+      movingAvg: 50,
+      sampleCount: 30,
+      startTimestamp: 1000,
+      endTimestamp: 1001,
+      matchId: 'm1',
+    },
+    {
+      id: 'p2',
+      label: '10/5',
+      value: 60,
+      movingAvg: 55,
+      sampleCount: 60,
+      startTimestamp: 2000,
+      endTimestamp: 2001,
+      matchId: 'm1', // Same match (e.g. leg mode)
+    },
+    {
+      id: 'p3',
+      label: '10/10',
+      value: 75,
+      movingAvg: 63.64,
+      sampleCount: 30,
+      startTimestamp: 3000,
+      endTimestamp: 3001,
+      matchId: 'm2',
+    },
+  ];
+
+  it('normalizes reverse drag bounds and computes weighted avg, extrema, and distinct matches', () => {
+    const summary = summarizeTrendRange(samplePoints, 2, 0);
+    expect(summary).not.toBeNull();
+    // Weighted: (50*30 + 60*60 + 75*30) / (30 + 60 + 30) = (1500 + 3600 + 2250) / 120 = 61.25
+    expect(summary?.avg).toBe(61.25);
+    expect(summary?.min).toBe(50);
+    expect(summary?.max).toBe(75);
+    expect(summary?.startIdx).toBe(0);
+    expect(summary?.endIdx).toBe(2);
+    expect(summary?.pointCount).toBe(3);
+    expect(summary?.matchCount).toBe(2);
+    expect(summary?.startTimestamp).toBe(1000);
+    expect(summary?.endTimestamp).toBe(3001);
+    expect(summary?.rangeLabel).toBe('10/1 – 10/10');
+  });
+
+  it('sums matchesInBucket for bucketed series and resolves [start, end) back to indices', () => {
+    const bucketed: TrendPoint[] = [
+      {
+        id: 'b1',
+        label: 'W40',
+        matchesInBucket: 4,
+        value: 52,
+        movingAvg: 52,
+        sampleCount: 120,
+        startTimestamp: 10000,
+        endTimestamp: 20000,
+      },
+      {
+        id: 'b2',
+        label: 'W41',
+        matchesInBucket: 6,
+        value: 58,
+        movingAvg: 55.6,
+        sampleCount: 180,
+        startTimestamp: 20000,
+        endTimestamp: 30000,
+      },
+    ];
+
+    const summary = summarizeTrendRange(bucketed, 0, 1);
+    expect(summary?.matchCount).toBe(10);
+    expect(summary?.avg).toBe(55.6);
+
+    const indices = resolveTrendRangeIndices(bucketed, 10000, 30000);
+    expect(indices).toEqual({ startIdx: 0, endIdx: 1 });
+    expect(resolveTrendRangeIndices(bucketed, 50000, 60000)).toBeNull();
   });
 });

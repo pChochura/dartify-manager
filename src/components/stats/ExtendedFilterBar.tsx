@@ -159,8 +159,15 @@ export function ExtendedFilterBar({
     });
   }
 
+  const lastChipsRef = React.useRef(activeFilterChips);
+  if (activeFilterChips.length > 0) {
+    lastChipsRef.current = activeFilterChips;
+  }
+  const renderedChips =
+    activeFilterChips.length > 0 ? activeFilterChips : lastChipsRef.current;
+
   return (
-    <div className="space-y-3.5 border-b border-border/40 pb-4">
+    <div className="border-b border-border/40 pb-4">
       {/* Row 1: Labeled Source Tabs + Responsive 2-col Select Grid + Drawer Action */}
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
         <div className="space-y-1">
@@ -280,36 +287,48 @@ export function ExtendedFilterBar({
         </div>
       </div>
 
-      {/* Always-visible Active Filter Summary Chips (even when More Filters drawer is closed) */}
-      {activeFilterChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          {activeFilterChips.map((chip) => (
-            <div key={chip.key} className="inline-flex items-center gap-1">
-              <StatusBadge tone="brand">{chip.label}</StatusBadge>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`${labels.clearBucket}: ${chip.label}`}
-                onClick={chip.onClear}
-                className="size-6"
-              >
-                <X className="size-3" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Expandable Row 2: CSS Grid 0fr <-> 1fr Smooth Animation Drawer */}
+      {/* Always-visible Active Filter Summary Chips with smooth grid interpolation */}
       <div
+        aria-hidden={activeFilterChips.length === 0}
         className={cn(
-          'grid transition-[grid-template-rows] duration-200 ease-out',
-          advancedOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+          'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+          activeFilterChips.length > 0
+            ? 'grid-rows-[1fr] opacity-100'
+            : 'grid-rows-[0fr] opacity-0 pointer-events-none'
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-border/30">
+          <div className="flex flex-wrap items-center gap-2 pt-3">
+            {renderedChips.map((chip) => (
+              <div key={chip.key} className="inline-flex items-center gap-1">
+                <StatusBadge tone="brand">{chip.label}</StatusBadge>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`${labels.clearBucket}: ${chip.label}`}
+                  onClick={chip.onClear}
+                  className="size-6"
+                >
+                  <X className="size-3" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Expandable Row 2: CSS Grid 0fr <-> 1fr Smooth Animation Drawer */}
+      <div
+        aria-hidden={!advancedOpen}
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+          advancedOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="pt-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-border/30">
             <div className="flex flex-col gap-1">
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 {labels.contextLabel}
@@ -377,6 +396,7 @@ export function ExtendedFilterBar({
                 </SelectContent>
               </Select>
             </div>
+          </div>
           </div>
         </div>
       </div>

@@ -46,7 +46,10 @@ import {
   ExtendedFilterBar,
   type ExtendedFilterBarLabels,
 } from '@/components/stats/ExtendedFilterBar';
-import { PlayerTrendChartSvg } from '@/components/stats/PlayerTrendChartSvg';
+import {
+  PlayerTrendChartSvg,
+  type TrendTimeRange,
+} from '@/components/stats/PlayerTrendChartSvg';
 import { StatsMetricCell, StatsMetricGrid } from '@/components/stats/StatsMetricGrid';
 import { ScoringHistogramSection } from '@/components/stats/ScoringHistogramSection';
 import { LegPacingSection } from '@/components/stats/LegPacingSection';
@@ -133,6 +136,15 @@ export function PlayerStatsTab({
     [allMatches, filter]
   );
 
+  // Keep full chart timeline visible when a chart range/bucket filter is active so users can inspect/re-drag
+  const matchesWithoutBucket = React.useMemo(
+    () =>
+      filter.bucketRange
+        ? filterExtendedMatches(allMatches, { ...filter, bucketRange: null })
+        : filteredMatches,
+    [allMatches, filter, filteredMatches]
+  );
+
   const prevPeriodMatches = React.useMemo(
     () => getPreviousPeriodMatches(allMatches, filter),
     [allMatches, filter]
@@ -154,8 +166,8 @@ export function PlayerStatsTab({
   );
 
   const trendSeries = React.useMemo(
-    () => buildTrendSeries(filteredMatches, trendResolution, trendMetric, filter.context),
-    [filteredMatches, trendResolution, trendMetric, filter.context]
+    () => buildTrendSeries(matchesWithoutBucket, trendResolution, trendMetric, filter.context),
+    [matchesWithoutBucket, trendResolution, trendMetric, filter.context]
   );
 
   const inspectedMatch = React.useMemo(
@@ -210,7 +222,9 @@ export function PlayerStatsTab({
 
     if (isBucket) {
       const isSame =
-        filter.bucketRange && filter.bucketRange.start === pt.startTimestamp;
+        filter.bucketRange &&
+        filter.bucketRange.start === pt.startTimestamp &&
+        filter.bucketRange.end === pt.endTimestamp;
       setFilter((prev) => ({
         ...prev,
         bucketRange: isSame
@@ -220,6 +234,13 @@ export function PlayerStatsTab({
     } else if (pt.matchId) {
       setInspectedMatchId(pt.matchId);
     }
+  };
+
+  const handleRangeSelect = (range: TrendTimeRange | null) => {
+    setFilter((prev) => ({
+      ...prev,
+      bucketRange: range,
+    }));
   };
 
   const renderDelta = (val: number | null, invertGood = false, suffix = '') => {
@@ -243,7 +264,14 @@ export function PlayerStatsTab({
 
   const hasSnapshotFallback =
     allMatches.length === 0 &&
-    Boolean(nakkaStats && (nakkaStats.threeDartAvg > 0 || (nakkaStats.totalMatchesWon ?? 0) > 0)) &&
+    Boolean(
+      nakkaStats &&
+        (nakkaStats.threeDartAvg > 0 ||
+          (nakkaStats.totalMatchesWon ?? 0) > 0 ||
+          (nakkaStats.totalLegsWon ?? 0) > 0 ||
+          nakkaStats.oneEighties > 0 ||
+          (nakkaStats.highestFinish ?? 0) > 0)
+    ) &&
     filter.origin !== 'dartify';
 
   // Pure empty state when zero matches exist in both local Dartify and Nakka and no snapshot fallback applies
@@ -380,7 +408,7 @@ export function PlayerStatsTab({
                 </StatsMetricGrid>
               )}
 
-              {nakkaSyncState === 'loading' && (
+              {!hasSnapshotFallback && nakkaSyncState === 'loading' && (
                 <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground">
                   <Spinner className="size-4 animate-spin text-primary shrink-0" />
                   <span>{t('nakkaSyncing')}</span>
@@ -425,7 +453,9 @@ export function PlayerStatsTab({
                   <span className="text-xs text-muted-foreground mt-1">
                     {t('kpiAvg3')}
                   </span>
-                  {renderDelta(deltas.threeDartAvg)}
+                  <div className="min-h-[16px] flex items-center justify-center">
+                    {renderDelta(deltas.threeDartAvg)}
+                  </div>
                 </StatsMetricCell>
 
                 <StatsMetricCell className="py-3.5">
@@ -437,7 +467,9 @@ export function PlayerStatsTab({
                   <span className="text-xs text-muted-foreground mt-1">
                     {t('kpiFirst9')}
                   </span>
-                  {renderDelta(deltas.firstNineAvg)}
+                  <div className="min-h-[16px] flex items-center justify-center">
+                    {renderDelta(deltas.firstNineAvg)}
+                  </div>
                 </StatsMetricCell>
 
                 <StatsMetricCell className="py-3.5">
@@ -447,9 +479,11 @@ export function PlayerStatsTab({
                   <span className="text-xs text-muted-foreground mt-1">
                     {t('kpiMatchWin')}
                   </span>
-                  <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
-                    {aggStats.wins}W–{aggStats.losses}L
-                  </span>
+                  <div className="min-h-[16px] flex items-center justify-center">
+                    <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                      {aggStats.wins}W–{aggStats.losses}L
+                    </span>
+                  </div>
                 </StatsMetricCell>
 
                 <StatsMetricCell className="py-3.5">
@@ -461,7 +495,9 @@ export function PlayerStatsTab({
                   <span className="text-xs text-muted-foreground mt-1">
                     {t('kpiCheckoutPct')}
                   </span>
-                  {renderDelta(deltas.checkoutRate, false, '%')}
+                  <div className="min-h-[16px] flex items-center justify-center">
+                    {renderDelta(deltas.checkoutRate, false, '%')}
+                  </div>
                 </StatsMetricCell>
 
                 <StatsMetricCell className="py-3.5">
@@ -473,7 +509,9 @@ export function PlayerStatsTab({
                   <span className="text-xs text-muted-foreground mt-1">
                     {t('kpiAvgDartsLeg')}
                   </span>
-                  {renderDelta(deltas.averageWinningDarts, true)}
+                  <div className="min-h-[16px] flex items-center justify-center">
+                    {renderDelta(deltas.averageWinningDarts, true)}
+                  </div>
                 </StatsMetricCell>
 
                 <StatsMetricCell className="py-3.5">
@@ -483,16 +521,18 @@ export function PlayerStatsTab({
                   <span className="text-xs text-muted-foreground mt-1">
                     {t('kpiMaximums')}
                   </span>
-                  {aggStats.highestFinish > 0 && (
-                    <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
-                      {t('highestCheckout')}: {aggStats.highestFinish}
-                    </span>
-                  )}
+                  <div className="min-h-[16px] flex items-center justify-center">
+                    {aggStats.highestFinish > 0 && (
+                      <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                        {t('highestCheckout')}: {aggStats.highestFinish}
+                      </span>
+                    )}
+                  </div>
                 </StatsMetricCell>
               </StatsMetricGrid>
 
               {/* Clean Footer Summary Strip */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted-foreground">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted-foreground min-h-[20px]">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
                   {aggStats.totalDarts > 0 && (
                     <span>
@@ -649,7 +689,9 @@ export function PlayerStatsTab({
                 metric={trendMetric}
                 resolution={trendResolution}
                 activeBucketStart={filter.bucketRange?.start ?? null}
+                activeRange={filter.bucketRange ?? null}
                 onPointClick={handlePointClick}
+                onRangeSelect={handleRangeSelect}
                 locale={locale}
                 labels={{
                   noData: t('chartNoData'),
@@ -671,6 +713,9 @@ export function PlayerStatsTab({
                   winTag: t('winShort'),
                   lossTag: t('lossShort'),
                   matchesInBucket: (count) => t('chartMatchesInBucket', { count }),
+                  rangePointsInSelection: (count) => t('chartRangeLegs', { count }),
+                  rangeAvgLabel: t('chartRangeAvg'),
+                  rangeMinMaxLabel: t('chartRangeMinMax'),
                   clickBucketHint: t('chartClickBucketHint'),
                   clickMatchHint: t('chartClickMatchHint'),
                   clearBucket: t('clearBucket'),

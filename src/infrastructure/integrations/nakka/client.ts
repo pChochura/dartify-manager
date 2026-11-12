@@ -148,10 +148,15 @@ export class NakkaHttpClient {
     const cleanValue = trimmedId.replace(/^(gid|tid|fid):/, '');
 
     const n01Url = `https://lbc.n01darts.com/n01/online/n01_pstats.php?cmd=list&${paramKey}=${encodeURIComponent(cleanValue)}`;
+    const timeoutSignal =
+      typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? AbortSignal.timeout(12000)
+        : undefined;
     const n01Res = await fetch(n01Url, {
       method: 'POST',
       headers: { Accept: 'application/json' },
       cache: 'no-store',
+      signal: timeoutSignal,
     }).catch(() => null);
 
     if (n01Res && n01Res.ok) {

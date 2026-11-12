@@ -238,6 +238,21 @@ export interface TrendPoint {
   matchId?: string;
 }
 
+export interface TrendRangeSummary {
+  startIdx: number;
+  endIdx: number;
+  pointCount: number;
+  matchCount: number;
+  avg: number;
+  min: number;
+  max: number;
+  startTimestamp: number;
+  endTimestamp: number;
+  startLabel: string;
+  endLabel: string;
+  rangeLabel: string;
+}
+
 export interface TrendSeriesResult {
   points: TrendPoint[];
   overallAvg: number | null;
@@ -1616,4 +1631,101 @@ export function combineHeroCareerStats(
     highestCheckout: combined.highestFinish,
     doublePercentage: combined.checkoutRate,
   };
+}
+
+/**
+ * Summarizes an inclusive index slice [startIdx, endIdx] of trend points into weighted
+ * averages, extrema, match count, and half-open [startTimestamp, endTimestamp) bounds.
+ */
+export function summarizeTrendRange(
+  points: TrendPoint[],
+  startIdx: number,
+  endIdx: number
+): TrendRangeSummary | null {
+  if (points.length === 0) return null;
+
+  const lo = Math.max(0, Math.min(startIdx, endIdx));
+  const hi = Math.min(points.length - 1, Math.max(startIdx, endIdx));
+  if (lo > hi) return null;
+
+  const slice = points.slice(lo, hi + 1);
+  if (slice.length === 0) return null;
+
+  let weightedSum = 0;
+  let weightTotal = 0;
+  let unweightedSum = 0;
+  let min = Infinity;
+  let max = -Infinity;
+  let startTimestamp = Infinity;
+  let endTimestamp = -Infinity;
+  let bucketMatches = 0;
+  const distinctMatchIds = new Set<string>();
+  let unbucketedPointsWithoutMatchId = 0;
+
+  for (const pt of slice) {
+    const w = Math.max(0, pt.sampleCount);
+    weightedSum += pt.value * w;
+    weightTotal += w;
+    unweightedSum += pt.value;
+
+    if (pt.value < min) min = pt.value;
+    if (pt.value > max) max = pt.value;
+    if (pt.startTimestamp < startTimestamp) startTimestamp = pt.startTimestamp;
+    if (pt.endTimestamp > endTimestamp) endTimestamp = pt.endTimestamp;
+
+    if (pt.matchesInBucket !== undefined) {
+      bucketMatches += pt.matchesInBucket;
+    } else if (pt.matchId) {
+      distinctMatchIds.add(pt.matchId);
+    } else {
+      unbucketedPointsWithoutMatchId += 1;
+    }
+  }
+
+  const avg =
+    weightTotal > 0
+      ? Number((weightedSum / weightTotal).toFixed(2))
+      : Number((unweightedSum / slice.length).toFixed(2));
+
+  const startLabel = slice[0].label;
+  const endLabel = slice[slice.length - 1].label;
+
+  return {
+    startIdx: lo,
+    endIdx: hi,
+    pointCount: slice.length,
+    matchCount: bucketMatches + distinctMatchIds.size + unbucketedPointsWithoutMatchId,
+    avg,
+    min: Number(min.toFixed(2)),
+    max: Number(max.toFixed(2)),
+    startTimestamp,
+    endTimestamp,
+    startLabel,
+    endLabel,
+    rangeLabel: startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`,
+  };
+}
+
+/**
+ * Resolves a half-open [start, end) timestamp range back to matching point indices on the chart.
+ */
+export function resolveTrendRangeIndices(
+  points: TrendPoint[],
+  start: number,
+  end: number
+): { startIdx: number; endIdx: number } | null {
+  if (points.length === 0 || end <= start) return null;
+
+  let firstIdx = -1;
+  let lastIdx = -1;
+  for (let i = 0; i < points.length; i++) {
+    const ts = points[i].startTimestamp;
+    if (ts >= start && ts < end) {
+      if (firstIdx === -1) firstIdx = i;
+      lastIdx = i;
+    }
+  }
+
+  if (firstIdx === -1 || lastIdx === -1) return null;
+  return { startIdx: firstIdx, endIdx: lastIdx };
 }

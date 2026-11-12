@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { Trophy, Shield, History, BarChart3, Settings, Clock, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
@@ -9,7 +9,6 @@ import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { refreshUserAccess } from '@/hooks/useUserAccess';
 import { subscribeToUserOrganizerApplication } from '@/lib/supabase/realtime';
-import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
 import { PlayerTournamentsTab } from './PlayerTournamentsTab';
 import { PlayerLeaguesTab } from './PlayerLeaguesTab';
@@ -50,7 +49,6 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
     defaultValue: 'tournaments',
     validTabs,
   });
-  const [isPending, startTransition] = useTransition();
   usePageRestorationSync();
   const { addNotification } = useNotificationInbox();
 
@@ -189,9 +187,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
 
   const handleSelectTab = (tab: TabKey) => {
     if (tab === activeTab) return;
-    startTransition(() => {
-      setActiveTab(tab);
-    });
+    setActiveTab(tab);
   };
 
   const leagues = initialData.leagues || [];
@@ -294,20 +290,11 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           </TabsList>
         </Tabs>
 
-        {/* Tab Content Panes with transition feedback */}
+        {/* Tab Content Panes */}
         <div className="relative">
-          {isPending && (
-            <div className="absolute -top-px left-0 right-0 h-0.5 bg-primary/20 overflow-hidden z-10">
-              <div className="h-full bg-primary animate-pulse w-full" />
-            </div>
-          )}
-
           <div
             key={activeTab}
-            className={cn(
-              "pt-2 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-200 transition-opacity",
-              isPending && "opacity-70"
-            )}
+            className="pt-2 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-200"
           >
             {activeTab === 'tournaments' && (
               <PlayerTournamentsTab tournaments={tournaments} isOwner={isOwner} />
