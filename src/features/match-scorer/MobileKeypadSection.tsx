@@ -154,10 +154,11 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           disabled={isEqualsDisabled}
           onClick={() => onDigitPress('=')}
           className={cn(
-            'h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border transition-all shadow-xs',
+            'h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border transition-none shadow-xs',
             isRemainingMode
               ? 'border-primary bg-primary text-primary-foreground font-black'
               : 'border-border/70 bg-card hover:bg-card/90 text-foreground'
@@ -170,9 +171,10 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           disabled={isPlusDisabled}
           onClick={() => onDigitPress('+')}
-          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-none shadow-xs disabled:opacity-40"
         >
           +
         </Button>
@@ -180,9 +182,10 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           disabled={isModifierDisabled}
           onClick={() => onDigitPress('T')}
-          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-none shadow-xs disabled:opacity-40"
         >
           T
         </Button>

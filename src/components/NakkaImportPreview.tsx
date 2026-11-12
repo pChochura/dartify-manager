@@ -3,7 +3,6 @@
 import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-  Crown,
   Layers,
   Trophy,
   Users,
@@ -468,7 +467,7 @@ export function NakkaImportPreview({
                     <div key={rnd.roundNum} className="flex flex-col gap-2">
                       <div className="flex items-center justify-between border-b border-border/40 pb-1">
                         <span className="font-bold text-xs text-foreground flex items-center gap-1.5">
-                          {rnd.isFinal && <Crown className="size-3.5 text-primary" />}
+                          {rnd.isFinal && <Trophy className="size-3.5 text-primary" />}
                           <span>{rnd.title}</span>
                         </span>
                         <span className="text-[10px] font-mono text-muted-foreground">

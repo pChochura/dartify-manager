@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { Download, GitMerge } from '@/components/icons';
+import { Download, GitMerge, Trophy } from '@/components/icons';
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
 import { BracketConnectorSvg, useBracketConnectorLines } from '@/components/bracket/BracketConnectorSvg';
@@ -237,9 +237,12 @@ export function PrintBracketClient({
                 {players.length}
               </div>
               {champion && (
-                <div className="border border-black px-2 py-1 rounded-xs bg-neutral-100 print:bg-neutral-200">
+                <div className="border border-black px-2 py-1 rounded-xs bg-neutral-100 print:bg-neutral-200 flex flex-col items-end">
                   <span className="text-[10px] text-neutral-500 print:text-black block">{t('bracketOptions.winnerLabel')}</span>
-                  🏆 {champion.nickname}
+                  <span className="inline-flex items-center gap-1">
+                    <Trophy className="size-3 text-primary shrink-0" />
+                    <span>{champion.nickname}</span>
+                  </span>
                 </div>
               )}
             </div>

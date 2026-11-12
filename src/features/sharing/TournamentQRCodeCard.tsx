@@ -194,7 +194,7 @@ export function TournamentQRCodeCard({ slug, tournamentName, className }: Tourna
       <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 bg-muted/5">
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           size="sm"
           onClick={handleDownloadPoster}
           className="w-full sm:flex-1 rounded-xl text-xs font-semibold gap-1.5 h-9 enabled:active:scale-[0.96]"

@@ -62,7 +62,7 @@ export function LobbyDialogs({
             </Button>
             <Button
               type="button"
-              variant="destructive"
+              variant="default"
               size="sm"
               disabled={isLeaving}
               onClick={onConfirmLeave}

@@ -360,9 +360,10 @@ export function CricketScoreboard({
               key={target}
               type="button"
               variant="ghost"
+              static
               onClick={() => onTargetPress?.(target)}
               className={cn(
-                'w-full flex-1 min-h-0 px-3 sm:px-6 md:px-8 lg:px-12 grid grid-cols-[1fr_80px_1fr] sm:grid-cols-[1fr_100px_1fr] md:grid-cols-[1fr_130px_1fr] lg:grid-cols-[1fr_160px_1fr] items-center hover:bg-muted/35 active:bg-muted/50 transition-colors select-none cursor-pointer rounded-none border-0 shadow-none group',
+                'w-full flex-1 min-h-0 px-3 sm:px-6 md:px-8 lg:px-12 grid grid-cols-[1fr_80px_1fr] sm:grid-cols-[1fr_100px_1fr] md:grid-cols-[1fr_130px_1fr] lg:grid-cols-[1fr_160px_1fr] items-center hover:bg-muted/35 active:bg-muted/50 transition-none select-none cursor-pointer rounded-none border-0 shadow-none group',
                 isDead && 'opacity-40 bg-muted/5'
               )}
             >

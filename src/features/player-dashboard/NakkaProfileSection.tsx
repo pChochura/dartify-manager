@@ -258,7 +258,7 @@ export function NakkaProfileSection({
           </div>
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             onClick={() => handleFetch()}
             disabled={loadingFetch || !nakkaInput.trim()}
             className="h-11 px-5 rounded-xl font-bold shrink-0 gap-2 cursor-pointer"

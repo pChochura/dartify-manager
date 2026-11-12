@@ -10,7 +10,6 @@ import {
   Tv,
   KeyRound,
   Plus,
-  MoreVertical,
   AlertCircle,
   CheckCircle2,
   Loader2,
@@ -21,12 +20,10 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/StatusBadge';
+import { MoreMenu } from '@/components/ui/more-menu';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { IconButton } from '@/components/ui/icon-button';
 import { DivisionDropdown } from '@/features/tournament-divisions/DivisionDropdown';
@@ -335,15 +332,8 @@ export function LiveCommandBar({
         )}
 
         {/* Overflow Menu */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton label={tMonitor('moreActions')}>
-              <MoreVertical />
-            </IconButton>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="end" className="w-60 sm:w-64">
-            {/* Live Stats summary on mobile */}
+        <MoreMenu label={tMonitor('moreActions')} contentClassName="w-60 sm:w-64">
+          {/* Live Stats summary on mobile */}
             {!isOpen && (completedMatches > 0 || totalMatches > 0) && (
               <div className="md:hidden px-2.5 py-1.5 text-xs font-mono text-muted-foreground flex items-center justify-between border-b border-border/40 mb-1">
                 <span className="font-semibold text-foreground">{timeValue}</span>
@@ -531,8 +521,7 @@ export function LiveCommandBar({
               <Trash2 className="size-4 text-destructive shrink-0" />
               <span>{t('deleteTournament')}</span>
             </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        </MoreMenu>
       </div>
     </header>
   );

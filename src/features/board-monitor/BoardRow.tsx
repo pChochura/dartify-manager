@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Plus,
   Loader2,
-  MoreVertical,
   Smartphone,
   RotateCcw,
   Radio,
@@ -18,10 +17,8 @@ import {
   Check,
   ArrowLeftRight,
 } from '@/components/icons';
+import { MoreMenu } from '@/components/ui/more-menu';
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
@@ -204,17 +201,13 @@ export function BoardRowItem({
 
       {/* 3. Action Dropdown Menu (Reusing standard More button) */}
       <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
-        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
-          <DropdownMenuTrigger asChild>
-            <IconButton label={tMonitor('moreActions')}>
-              <MoreVertical />
-            </IconButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-60 sm:w-64"
-          >
-            {/* Context Header: Board # & State */}
+        <MoreMenu
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+          label={tMonitor('moreActions')}
+          contentClassName="w-60 sm:w-64"
+        >
+          {/* Context Header: Board # & State */}
             <div className="px-3 py-2 border-b border-border/40 mb-1 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-mono text-sm font-bold text-foreground shrink-0">
@@ -380,8 +373,7 @@ export function BoardRowItem({
                 </DropdownMenuItem>
               </>
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        </MoreMenu>
       </div>
     </div>
   );

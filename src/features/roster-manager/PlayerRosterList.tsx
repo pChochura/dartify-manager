@@ -8,7 +8,6 @@ import {
   Clock,
   FileText,
   Loader2,
-  MoreVertical,
   RotateCcw,
   Trash2,
   User,
@@ -23,12 +22,10 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { MoreMenu } from '@/components/ui/more-menu';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { IconButton } from '@/components/ui/icon-button';
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
@@ -313,13 +310,7 @@ export function PlayerRosterList({
 
               {/* Action Dropdown Menu */}
               <div className="ml-auto sm:ml-0">
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <IconButton label={tCommon('moreActions')}>
-                      <MoreVertical />
-                    </IconButton>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
+                <MoreMenu label={tCommon('moreActions')} contentClassName="w-48">
                     {onSelectPlayer && (
                       <DropdownMenuItem onClick={() => onSelectPlayer(player)}>
                         <FileText className="size-4 mr-2" />
@@ -402,8 +393,7 @@ export function PlayerRosterList({
                         </DropdownMenuItem>
                       </>
                     )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                </MoreMenu>
               </div>
             </div>
           </div>

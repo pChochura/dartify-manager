@@ -288,7 +288,7 @@ export function ActiveSessionsTab({
               {t('cancel')}
             </Button>
             <Button
-              variant="destructive"
+              variant="default"
               size="sm"
               onClick={handleRevokeSingle}
               disabled={isPending}
@@ -332,7 +332,7 @@ export function ActiveSessionsTab({
               {t('cancel')}
             </Button>
             <Button
-              variant="destructive"
+              variant="default"
               size="sm"
               onClick={handleRevokeAllOthers}
               disabled={isPending}

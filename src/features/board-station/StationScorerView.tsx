@@ -882,7 +882,7 @@ export function StationScorerView({
             </Button>
             <Button
               type="button"
-              variant="destructive"
+              variant="default"
               size="sm"
               onClick={controller.resetMatch}
               className="gap-1.5"

@@ -1016,7 +1016,7 @@ export function MatchThrowsModal({
                   liveMatch?.active_station_name?.startsWith('nakka:') ? (
                     <Button
                       size="sm"
-                      variant="secondary"
+                      variant="outline"
                       disabled={isSyncingNakka}
                       onClick={handleManualSyncNakka}
                     >

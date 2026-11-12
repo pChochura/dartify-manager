@@ -293,7 +293,7 @@ export function TournamentDetailsOverlay({
                       {tournament.league_info.league_name}
                       {tournament.round_number ? ` • ${tTourn('roundNumber', { round: tournament.round_number })}` : ''}
                     </span>
-                    <Button asChild size="sm" variant="outline" className="h-7 px-2.5 text-xs rounded-lg gap-1 border-primary/30 hover:bg-primary/10">
+                    <Button asChild size="sm" variant="outline" className="h-8 px-2.5 text-xs rounded-lg gap-1 border-primary/30 hover:bg-primary/10">
                       <Link href={`/leagues/${tournament.league_info.league_slug}`} target="_blank">
                         <span>{tTourn('viewLeagueStandings')}</span>
                         <ExternalLink className="size-3" />

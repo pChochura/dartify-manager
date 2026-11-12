@@ -84,9 +84,10 @@ export function CricketKeypadSection({
                 key={slotIndex}
                 type="button"
                 variant="outline"
+                static
                 onClick={() => onSelectSlot(slotIndex)}
                 className={cn(
-                  'h-10 sm:h-11 md:h-13 lg:h-14 px-2 md:px-4 flex items-center justify-center gap-1.5 md:gap-2 rounded-lg md:rounded-xl border font-mono transition-colors text-xs md:text-sm lg:text-base shadow-none cursor-pointer',
+                  'h-10 sm:h-11 md:h-13 lg:h-14 px-2 md:px-4 flex items-center justify-center gap-1.5 md:gap-2 rounded-lg md:rounded-xl border font-mono transition-none text-xs md:text-sm lg:text-base shadow-none cursor-pointer',
                   isCurrent
                     ? 'border-primary bg-primary/10 text-primary hover:bg-primary/15'
                     : isFilled
@@ -120,9 +121,10 @@ export function CricketKeypadSection({
                 key={value}
                 type="button"
                 variant="ghost"
+                static
                 onClick={() => onSelectMultiplier(value)}
                 className={cn(
-                  'h-10 sm:h-11 md:h-13 lg:h-14 px-3 sm:px-4 md:px-6 rounded-none text-xs md:text-sm lg:text-base font-mono font-black transition-colors shadow-none cursor-pointer border-0',
+                  'h-10 sm:h-11 md:h-13 lg:h-14 px-3 sm:px-4 md:px-6 rounded-none text-xs md:text-sm lg:text-base font-mono font-black transition-none shadow-none cursor-pointer border-0',
                   isActive
                     ? 'bg-card text-foreground font-black'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'

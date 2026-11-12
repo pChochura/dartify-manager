@@ -96,7 +96,7 @@ export function CastDialog({
 
               <Button
                 size="sm"
-                variant="destructive"
+                variant="default"
                 onClick={onStopCast}
                 className="h-8 px-3 text-xs font-bold rounded-xl shrink-0"
               >
