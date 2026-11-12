@@ -254,6 +254,8 @@
     "createManualOptionDesc": "Configure format, boards & schedule",
     "importNakkaOption": "Import from Nakka (n01)",
     "importNakkaOptionDesc": "Fetch tournament with roster & results",
+    "importNakkaOptionLocked": "Import from Nakka (Pro)",
+    "importNakkaOptionLockedDesc": "Available on Pro tier and above",
     "browseNakkaOption": "Browse Nakka Cloud",
     "browseNakkaOptionDesc": "Discover and import public events from Nakka without entering links",
     "yourTournaments": "Your Tournaments",
@@ -1830,7 +1832,11 @@
       "failedToPreparePhase": "Failed to prepare tournament phase.",
       "failedToStart": "Failed to start tournament.",
       "failedToReset": "Failed to reset tournament.",
-      "failedToDelete": "Failed to delete tournament."
+      "failedToDelete": "Failed to delete tournament.",
+      "monthlyQuotaExceeded": "You have reached your monthly limit of tournament starts for this billing cycle.",
+      "concurrencyLimitReached": "You have reached the maximum number of active tournaments allowed at the same time on your plan. Finish your ongoing tournament before starting a new one.",
+      "boardLimitExceeded": "The number of configured boards exceeds your plan limit. Please reduce the number of boards before starting.",
+      "featureLocked": "This feature is not available on your current plan."
     },
     "manageMatchModal": {
       "title": "Manage Match",

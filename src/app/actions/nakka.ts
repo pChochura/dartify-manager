@@ -36,6 +36,8 @@ import {
   insertThrowsSafely,
   nakkaTurnsToThrowInserts,
 } from '@/infrastructure/supabase/throws-writes';
+import { createSubscriptionRepository } from '@/infrastructure/supabase/subscription-repository';
+import { canAccessFeature } from '@/domain/entitlements/evaluator';
 
 const client = new NakkaHttpClient();
 
@@ -48,6 +50,22 @@ export async function fetchNakkaTournamentAction(urlOrId: string) {
 }
 
 export async function importNakkaPlayersAction(tournamentId: string, urlOrId: string) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: 'You must be signed in to perform this action.' };
+  }
+
+  const subRepo = createSubscriptionRepository(supabase);
+  const subscription = await subRepo.getSubscription(user.id);
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const check = canAccessFeature(subscription, profile?.role, 'nakka_integration');
+  if (!check.allowed) {
+    return { error: 'FEATURE_LOCKED' };
+  }
+
   const fetchResult = await client.fetchTournament(urlOrId);
   if (!fetchResult.ok) {
     return { error: fetchResult.error.message };
@@ -272,6 +290,14 @@ export async function importWholeNakkaTournamentAction(
   } = await supabase.auth.getUser();
   if (!user) {
     return { error: 'You must be signed in to import a tournament.' };
+  }
+
+  const subRepo = createSubscriptionRepository(supabase);
+  const subscription = await subRepo.getSubscription(user.id);
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const check = canAccessFeature(subscription, profile?.role, 'nakka_integration');
+  if (!check.allowed) {
+    return { error: 'FEATURE_LOCKED' };
   }
 
   return importSingleNakkaTournament(supabase, user.id, urlOrId, options);

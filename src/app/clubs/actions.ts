@@ -22,6 +22,8 @@ import {
   IMAGES_BUCKET,
 } from '@/application/image/image-use-cases';
 import { createSupabaseImageStorageRepository } from '@/infrastructure/supabase/supabase-image-storage-repository';
+import { createSubscriptionRepository } from '@/infrastructure/supabase/subscription-repository';
+import { canAccessFeature } from '@/domain/entitlements/evaluator';
 
 export interface ClubActionResult {
   success?: boolean;
@@ -40,6 +42,13 @@ export async function createClubAction(formData: FormData): Promise<ClubActionRe
 
   if (!access.isApprovedOrganizer) {
     return { error: 'unauthorized_organizer' };
+  }
+
+  const subRepo = createSubscriptionRepository(supabase);
+  const subscription = await subRepo.getSubscription(access.user.id);
+  const featureCheck = canAccessFeature(subscription, access.profile?.role, 'clubs_creation');
+  if (!featureCheck.allowed) {
+    return { error: 'FEATURE_LOCKED' };
   }
 
   const user = access.user;

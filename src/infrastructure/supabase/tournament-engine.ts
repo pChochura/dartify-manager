@@ -22,6 +22,11 @@ import {
 import { partitionGroupStandings } from '@/domain/tournament/referee-scheduler';
 import { isEligibleForConsolation } from '@/domain/tournament/divisions';
 import { planRandomlyPairSoloPlayers } from '@/domain/tournament/roster';
+import { isAdmin } from '@/domain/user/role';
+import { getBillingCyclePeriod } from '@/domain/entitlements/cycle';
+import { resolveEffectiveTier } from '@/domain/entitlements/evaluator';
+import { TIER_DEFINITIONS } from '@/domain/entitlements/tier-matrix';
+import { createSubscriptionRepository } from './subscription-repository';
 import type { PlayerRow, TournamentRow, MatchRow } from '@/types/rows';
 
 type Db = SupabaseClient<Database>;
@@ -481,6 +486,58 @@ export async function startTournamentWithEngine(
       pin: String(Math.floor(1000 + Math.random() * 9000)),
     }));
     await supabase.from('boards').insert(initialBoards);
+  }
+
+  // Paywall, Monthly Quota & Concurrency Guard
+  const { data: organizerProfile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', organizerId)
+    .maybeSingle();
+
+  const userRole = organizerProfile?.role;
+  if (!isAdmin(userRole)) {
+    const subRepo = createSubscriptionRepository(supabase);
+    const subscription = await subRepo.getSubscription(organizerId);
+    const cycle = getBillingCyclePeriod(subscription?.cycleAnchorDay ?? 1);
+    const tier = resolveEffectiveTier(subscription);
+    const tierDef = TIER_DEFINITIONS[tier];
+
+    // Check board limit loose constraint
+    const totalBoards = (boards || []).length || tournament.boards_count;
+    const maxBoards = tierDef.limits.boards_per_tournament;
+    if (maxBoards !== -1 && totalBoards > maxBoards) {
+      return {
+        error: 'BOARDS_LIMIT_EXCEEDED',
+        limit: maxBoards,
+        current: totalBoards,
+      };
+    }
+
+    // Check if tournament was previously started (anti-infinite tournament glitch)
+    const { count: priorStarts } = await supabase
+      .from('tournament_start_events')
+      .select('*', { count: 'exact', head: true })
+      .eq('tournament_id', tournamentId);
+
+    const isReopen = (priorStarts ?? 0) > 0;
+
+    const guardRes = await subRepo.startTournamentWithGuard({
+      tournamentId,
+      organizerId,
+      maxMonthlyQuota: tierDef.limits.tournaments_monthly_quota,
+      maxConcurrent: tierDef.limits.concurrent_active_tournaments,
+      periodStart: cycle.periodStart,
+      isReopen,
+    });
+
+    if (!guardRes.ok) {
+      return {
+        error: guardRes.error.code,
+        rejection: guardRes.error,
+        cycleRenewalDate: cycle.periodEnd.toISOString(),
+      };
+    }
   }
 
   let orderedPlayers: PlayerRow[];

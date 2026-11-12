@@ -10,8 +10,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Plus, ChevronDown, Trophy, Download } from '@/components/icons';
+import { Plus, ChevronDown, Trophy, Download, Lock } from '@/components/icons';
 import { ImportWholeNakkaTournamentDialog } from '@/features/tournament-import-export/ImportWholeNakkaTournamentDialog';
+import { useEntitlements } from '@/hooks/useEntitlements';
 import { cn } from '@/lib/utils';
 
 interface CreateTournamentDropdownProps {
@@ -22,6 +23,8 @@ export function CreateTournamentDropdown({ className }: CreateTournamentDropdown
   const t = useTranslations('Dashboard');
   const router = useRouter();
   const [isNakkaOpen, setIsNakkaOpen] = useState(false);
+  const { canUse } = useEntitlements();
+  const canImportNakka = canUse('nakka_integration');
 
   return (
     <>
@@ -57,16 +60,28 @@ export function CreateTournamentDropdown({ className }: CreateTournamentDropdown
           </DropdownMenuItem>
 
           <DropdownMenuItem
-            onClick={() => setIsNakkaOpen(true)}
-            className="flex items-start gap-2.5 p-2 rounded-lg cursor-pointer"
+            disabled={!canImportNakka}
+            onClick={() => {
+              if (canImportNakka) {
+                setIsNakkaOpen(true);
+              }
+            }}
+            className={cn(
+              'flex items-start gap-2.5 p-2 rounded-lg',
+              canImportNakka ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'
+            )}
           >
-            <Download className="size-4 text-primary shrink-0 mt-0.5" />
+            {canImportNakka ? (
+              <Download className="size-4 text-primary shrink-0 mt-0.5" />
+            ) : (
+              <Lock className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+            )}
             <div className="flex flex-col">
-              <span className="font-semibold text-xs text-foreground">
-                {t('importNakkaOption')}
+              <span className="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                {canImportNakka ? t('importNakkaOption') : t('importNakkaOptionLocked')}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                {t('importNakkaOptionDesc')}
+                {canImportNakka ? t('importNakkaOptionDesc') : t('importNakkaOptionLockedDesc')}
               </span>
             </div>
           </DropdownMenuItem>

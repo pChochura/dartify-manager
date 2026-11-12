@@ -33,6 +33,12 @@ const ERROR_MAP: Record<string, string> = {
   'failedToReset': 'errors.failedToReset',
   'Failed to delete tournament.': 'errors.failedToDelete',
   'failedToDelete': 'errors.failedToDelete',
+
+  // Paywall & Entitlement errors
+  'MONTHLY_QUOTA_EXCEEDED': 'errors.monthlyQuotaExceeded',
+  'CONCURRENCY_LIMIT_REACHED': 'errors.concurrencyLimitReached',
+  'BOARDS_LIMIT_EXCEEDED': 'errors.boardLimitExceeded',
+  'FEATURE_LOCKED': 'errors.featureLocked',
 };
 
 /**

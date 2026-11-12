@@ -254,6 +254,8 @@
     "createManualOptionDesc": "Skonfiguruj format, tarcze i harmonogram",
     "importNakkaOption": "Import z Nakka (n01)",
     "importNakkaOptionDesc": "Pobierz turniej z uczestnikami i wynikami",
+    "importNakkaOptionLocked": "Import z Nakka (Pro)",
+    "importNakkaOptionLockedDesc": "Dostępne w pakiecie Pro i wyższych",
     "browseNakkaOption": "Przeglądaj chmurę Nakka",
     "browseNakkaOptionDesc": "Przeglądaj i importuj wydarzenia z Nakka bez wklejania linków",
     "yourTournaments": "Twoje turnieje",
@@ -1830,7 +1832,11 @@
       "failedToPreparePhase": "Nie udało się przygotować fazy turnieju.",
       "failedToStart": "Nie udało się rozpocząć turnieju.",
       "failedToReset": "Nie udało się zresetować turnieju.",
-      "failedToDelete": "Nie udało się usunąć turnieju."
+      "failedToDelete": "Nie udało się usunąć turnieju.",
+      "monthlyQuotaExceeded": "Osiągnięto miesięczny limit rozpoczętych turniejów w tym okresie rozliczeniowym.",
+      "concurrencyLimitReached": "Osiągnięto limit równoległych turniejów dla Twojego pakietu. Zakończ trwający turniej przed rozpoczęciem kolejnego.",
+      "boardLimitExceeded": "Liczba skonfigurowanych tarcz przekracza limit Twojego pakietu. Zmniejsz liczbę tarcz przed startem turnieju.",
+      "featureLocked": "Ta funkcja nie jest dostępna w Twoim aktualnym pakiecie."
     },
     "manageMatchModal": {
       "title": "Zarządzanie meczem",

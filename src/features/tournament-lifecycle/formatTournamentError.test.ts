@@ -27,6 +27,15 @@ describe('formatTournamentError', () => {
     expect(
       formatTournamentError('Failed to start tournament.', dummyT)
     ).toBe('translated:errors.failedToStart');
+    expect(
+      formatTournamentError('MONTHLY_QUOTA_EXCEEDED', dummyT)
+    ).toBe('translated:errors.monthlyQuotaExceeded');
+    expect(
+      formatTournamentError('CONCURRENCY_LIMIT_REACHED', dummyT)
+    ).toBe('translated:errors.concurrencyLimitReached');
+    expect(
+      formatTournamentError('BOARDS_LIMIT_EXCEEDED', dummyT)
+    ).toBe('translated:errors.boardLimitExceeded');
   });
 
   it('falls back to raw message when no mapping exists', () => {

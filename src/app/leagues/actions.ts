@@ -25,6 +25,8 @@ import type {
   RegisterLeagueParticipantInput,
 } from '@/application/league/ports';
 import type { LeagueFormat, ScheduleCadence, ProposedRound, PointsScheme } from '@/domain/league/types';
+import { createSubscriptionRepository } from '@/infrastructure/supabase/subscription-repository';
+import { canAccessFeature } from '@/domain/entitlements/evaluator';
 
 export async function createLeagueAction(formData: FormData) {
   const supabase = createClient();
@@ -36,6 +38,13 @@ export async function createLeagueAction(formData: FormData) {
 
   if (!access.isApprovedOrganizer) {
     return { ok: false, error: 'Unauthorized: Organizer privileges required' };
+  }
+
+  const subRepo = createSubscriptionRepository(supabase);
+  const subscription = await subRepo.getSubscription(access.user.id);
+  const featureCheck = canAccessFeature(subscription, access.profile?.role, 'leagues_creation');
+  if (!featureCheck.allowed) {
+    return { ok: false, error: 'FEATURE_LOCKED' };
   }
 
   const user = access.user;

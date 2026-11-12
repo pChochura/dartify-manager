@@ -5,6 +5,7 @@ import * as serverAuth from '@/infrastructure/supabase/auth-guard';
 import * as serverClient from '@/lib/supabase/server';
 import * as clubRepos from '@/infrastructure/supabase/club-repositories';
 import * as storageRepos from '@/infrastructure/supabase/supabase-image-storage-repository';
+import * as subRepos from '@/infrastructure/supabase/subscription-repository';
 import * as imageUseCases from '@/application/image/image-use-cases';
 import { ok } from '@/lib/result';
 
@@ -12,6 +13,7 @@ vi.mock('@/lib/supabase/server');
 vi.mock('@/infrastructure/supabase/auth-guard');
 vi.mock('@/infrastructure/supabase/club-repositories');
 vi.mock('@/infrastructure/supabase/supabase-image-storage-repository');
+vi.mock('@/infrastructure/supabase/subscription-repository');
 vi.mock('@/application/image/image-use-cases');
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
@@ -20,10 +22,25 @@ vi.mock('next/cache', () => ({
 describe('club server actions with image storage', () => {
   let mockClubRepo: any;
   let mockStorageRepo: any;
+  let mockSubRepo: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(serverClient.createClient).mockReturnValue({} as any);
+
+    mockSubRepo = {
+      getSubscription: vi.fn().mockResolvedValue({
+        userId: 'user-1',
+        tier: 'starter',
+        status: 'active',
+        subscribedAt: '2026-01-01T00:00:00Z',
+        cycleAnchorDay: 1,
+      }),
+      getCycleStartsCount: vi.fn().mockResolvedValue(0),
+      getActiveTournamentsCount: vi.fn().mockResolvedValue(0),
+      startTournamentWithGuard: vi.fn(),
+    };
+    vi.mocked(subRepos.createSubscriptionRepository).mockReturnValue(mockSubRepo);
 
     mockClubRepo = {
       create: vi.fn().mockResolvedValue(ok({ id: 'club-1', slug: 'darts-club', name: 'Darts Club' })),

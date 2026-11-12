@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_subscriptions: {
+        Row: {
+          created_at: string
+          custom_overrides: Json | null
+          cycle_anchor_day: number
+          status: 'active' | 'past_due' | 'canceled' | 'trialing'
+          subscribed_at: string
+          tier: 'free' | 'starter' | 'pro' | 'enterprise'
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          custom_overrides?: Json | null
+          cycle_anchor_day?: number
+          status?: 'active' | 'past_due' | 'canceled' | 'trialing'
+          subscribed_at?: string
+          tier?: 'free' | 'starter' | 'pro' | 'enterprise'
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          custom_overrides?: Json | null
+          cycle_anchor_day?: number
+          status?: 'active' | 'past_due' | 'canceled' | 'trialing'
+          subscribed_at?: string
+          tier?: 'free' | 'starter' | 'pro' | 'enterprise'
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      tournament_start_events: {
+        Row: {
+          id: string
+          is_reopen_start: boolean
+          organizer_id: string
+          started_at: string
+          tournament_id: string
+        }
+        Insert: {
+          id?: string
+          is_reopen_start?: boolean
+          organizer_id: string
+          started_at?: string
+          tournament_id: string
+        }
+        Update: {
+          id?: string
+          is_reopen_start?: boolean
+          organizer_id?: string
+          started_at?: string
+          tournament_id?: string
+        }
+        Relationships: []
+      }
       feature_flags: {
         Row: {
           created_at: string
@@ -1062,6 +1119,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      start_tournament_with_quota_guard: {
+        Args: {
+          p_tournament_id: string
+          p_organizer_id: string
+          p_max_monthly_quota: number
+          p_max_concurrent: number
+          p_period_start: string
+          p_is_reopen?: boolean
+        }
+        Returns: Json
+      }
       submit_organizer_application: {
         Args: {
           p_venue_name: string

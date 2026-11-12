@@ -55,6 +55,11 @@ import { createDefaultTournamentPhases, serializeTournamentPhases, validateTourn
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard';
+import { createSubscriptionRepository } from '@/infrastructure/supabase/subscription-repository';
+import {
+  evaluateTournamentSettingsEntitlements,
+  canAccessFeature,
+} from '@/domain/entitlements/evaluator';
 import type { Database } from '@/types/database';
 import type { PlayerRow } from '@/types/rows';
 
@@ -205,6 +210,14 @@ export async function addTournamentDivisionAction(
   const { user, deps, supabase } = await organizerContext();
   if (!user) return { error: UNAUTHORIZED };
 
+  const access = await getAuthenticatedUserAccess(supabase);
+  const subRepo = createSubscriptionRepository(supabase);
+  const subscription = await subRepo.getSubscription(user.id);
+  const featureCheck = canAccessFeature(subscription, access.profile?.role, 'multi_division');
+  if (!featureCheck.allowed) {
+    return { error: 'FEATURE_LOCKED' };
+  }
+
   // Fetch parent tournament
   const { data: parent } = await supabase
     .from('tournaments')
@@ -324,6 +337,25 @@ export async function createTournamentAction(formData: FormData): Promise<Create
   const validated = validateTournamentSettings(settings);
   if (!validated.ok) return { error: validated.error.message };
 
+  const access = await getAuthenticatedUserAccess(supabase);
+  const subRepo = createSubscriptionRepository(supabase);
+  const subscription = await subRepo.getSubscription(user.id);
+
+  const entitlementRes = evaluateTournamentSettingsEntitlements(
+    subscription,
+    access.profile?.role,
+    {
+      parentTournamentId: settings.parentTournamentId || (divisionsJson || enableLuckyLoser ? 'has_divisions' : null),
+      registrationFieldsCount: validated.value.registrationFields.length,
+      hasGroupReferees: validated.value.hasGroupReferees,
+      requiresFee: validated.value.requiresFee,
+    }
+  );
+
+  if (!entitlementRes.allowed) {
+    return { error: entitlementRes.rejection?.code || 'FEATURE_LOCKED' };
+  }
+
   const clubError = await ownedClubError(supabase, user.id, validated.value.clubId);
   if (clubError) return { error: clubError };
 
@@ -433,9 +465,32 @@ export async function updateTournamentAction(
   const { user, deps, supabase } = await organizerContext();
   if (!user) return { error: 'You must be logged in as an organizer to update a tournament.' };
 
+  const divisionsJson = formData.get('divisions') as string | null;
+  const enableLuckyLoserRaw = formData.get('enable_lucky_loser');
+  const enableLuckyLoser = enableLuckyLoserRaw === 'true' || enableLuckyLoserRaw === 'on';
+
   const settings = settingsFromForm(formData);
   const validated = validateTournamentSettings(settings);
   if (!validated.ok) return { error: validated.error.message };
+
+  const access = await getAuthenticatedUserAccess(supabase);
+  const subRepo = createSubscriptionRepository(supabase);
+  const subscription = await subRepo.getSubscription(user.id);
+
+  const entitlementRes = evaluateTournamentSettingsEntitlements(
+    subscription,
+    access.profile?.role,
+    {
+      parentTournamentId: settings.parentTournamentId || (divisionsJson || enableLuckyLoser ? 'has_divisions' : null),
+      registrationFieldsCount: validated.value.registrationFields.length,
+      hasGroupReferees: validated.value.hasGroupReferees,
+      requiresFee: validated.value.requiresFee,
+    }
+  );
+
+  if (!entitlementRes.allowed) {
+    return { error: entitlementRes.rejection?.code || 'FEATURE_LOCKED' };
+  }
 
   const clubError = await ownedClubError(supabase, user.id, validated.value.clubId);
   if (clubError) return { error: clubError };
@@ -489,7 +544,6 @@ export async function updateTournamentAction(
   const rootTournamentId = currentTourn?.parent_tournament_id || tournamentId;
 
   // Process extra divisions if passed in formData
-  const divisionsJson = formData.get('divisions') as string | null;
   if (divisionsJson) {
     try {
       const extraDivisions = JSON.parse(divisionsJson);
@@ -526,7 +580,6 @@ export async function updateTournamentAction(
   }
 
   // Process Lucky Loser consolation bracket if toggled
-  const enableLuckyLoserRaw = formData.get('enable_lucky_loser');
   if (enableLuckyLoserRaw !== null) {
     const enableLuckyLoser = enableLuckyLoserRaw === 'true' || enableLuckyLoserRaw === 'on';
     const { data: existingConsolation } = await supabase
