@@ -429,6 +429,7 @@ export function EphemeralTournamentView({ id }: EphemeralTournamentViewProps) {
             players={syntheticPlayers}
             phases={configuredPhases}
             throws={ephemeralThrows}
+            tournamentStatus={isCompleted ? 'completed' : 'in_progress'}
           />
         ) : (
           <div className="flex flex-col gap-6">

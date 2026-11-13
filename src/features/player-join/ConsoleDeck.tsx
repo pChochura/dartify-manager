@@ -121,6 +121,7 @@ export function ConsoleDeck({
                 phases={phases}
                 highlightPlayerId={storedPlayer.id}
                 showSummaryTiles={false}
+                tournamentStatus={tournament.status}
               />
             )}
           </div>
@@ -131,6 +132,7 @@ export function ConsoleDeck({
             phases={phases}
             highlightPlayerId={storedPlayer.id}
             showSummaryTiles={false}
+            tournamentStatus={tournament.status}
           />
         )}
       </TabsContent>

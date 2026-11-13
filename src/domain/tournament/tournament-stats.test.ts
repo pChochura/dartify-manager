@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { computeTournamentPlayerStats } from './tournament-stats';
+import {
+  computeTournamentPlayerStats,
+  computeTournamentSummaryMetrics,
+} from './tournament-stats';
 import { playerRow, matchRow, throwRow } from './test-fixtures';
 import { createTournamentPhase } from './phases';
 
@@ -266,5 +269,175 @@ describe('computeTournamentPlayerStats', () => {
 
     expect(alice?.bestLegDarts).toBe(19);
     expect(bob?.bestLegDarts).toBe(20);
+  });
+
+  describe('computeTournamentSummaryMetrics', () => {
+    it('computes metrics matching player profile from throws', () => {
+      const p1 = playerRow('p1', { nickname: 'Alice' });
+      const p2 = playerRow('p2', { nickname: 'Bob' });
+
+      const m1 = matchRow({
+        id: 'm1',
+        player1_id: 'p1',
+        player2_id: 'p2',
+        winner_id: 'p1',
+        player1_legs_won: 3,
+        player2_legs_won: 1,
+        status: 'completed',
+      });
+
+      const throws = [
+        // Round 1 (First 9)
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 1, points_scored: 180, score_before: 501, score_after: 321 }),
+        throwRow({ match_id: 'm1', player_id: 'p2', leg_number: 1, round_number: 1, points_scored: 140, score_before: 501, score_after: 361 }),
+        // Round 2 (First 9)
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 2, points_scored: 100, score_before: 321, score_after: 221 }),
+        throwRow({ match_id: 'm1', player_id: 'p2', leg_number: 1, round_number: 2, points_scored: 60, score_before: 361, score_after: 301 }),
+        // Round 3 (First 9)
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 3, points_scored: 81, score_before: 221, score_after: 140 }),
+        throwRow({ match_id: 'm1', player_id: 'p2', leg_number: 1, round_number: 3, points_scored: 60, score_before: 301, score_after: 241 }),
+        // Round 4 (Beyond first 9) - Alice 140 checkout (3 darts)
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 4, points_scored: 140, score_before: 140, score_after: 0, darts_thrown: 3, darts_at_double: 1 }),
+      ];
+
+      const result = computeTournamentPlayerStats([m1], [p1, p2], [], throws);
+      const summary = result.summaryMetrics;
+
+      expect(summary.leader?.player.id).toBe('p1');
+      expect(summary.total180s).toBe(1);
+      expect(summary.total140Plus).toBe(2); // p2: 140, p1: 140
+      expect(summary.total100Plus).toBe(1); // p1: 100
+      expect(summary.totalHighVisits).toBe(4);
+      expect(summary.highestCheckout).toBe(140);
+      expect(summary.highestCheckoutPlayer?.id).toBe('p1');
+      expect(summary.doublePercentage).toBe(100);
+      expect(summary.totalDoublesHit).toBe(1);
+      expect(summary.totalDoublesAttempts).toBe(1);
+
+      // Total points: 180 + 140 + 100 + 60 + 81 + 60 + 140 = 761
+      // Total darts: 7 visits * 3 darts = 21 darts
+      // 3-Dart Avg: (761 / 21) * 3 = 108.7
+      expect(summary.threeDartAvg).toBe(108.7);
+
+      // First 9 points: 180 + 140 + 100 + 60 + 81 + 60 = 621
+      // First 9 darts: 6 visits * 3 darts = 18 darts
+      // F9 Avg: (621 / 18) * 3 = 103.5
+      expect(summary.firstNineAvg).toBe(103.5);
+    });
+
+    it('falls back gracefully when throws are missing', () => {
+      const p1 = playerRow('p1', { nickname: 'Alice' });
+      const p2 = playerRow('p2', { nickname: 'Bob' });
+
+      const m1 = matchRow({
+        id: 'm1',
+        player1_id: 'p1',
+        player2_id: 'p2',
+        winner_id: 'p1',
+        player1_legs_won: 3,
+        player2_legs_won: 1,
+        player1_average: 75.4,
+        player2_average: 65.2,
+        status: 'completed',
+      });
+
+      const result = computeTournamentPlayerStats([m1], [p1, p2], [], []);
+      const summary = result.summaryMetrics;
+
+      // 3-dart average should fall back to mean of player match averages (75.4 + 65.2) / 2 = 70.3
+      expect(summary.threeDartAvg).toBe(70.3);
+      // First 9 cannot be computed without throws
+      expect(summary.firstNineAvg).toBeNull();
+      // No checkouts recorded
+      expect(summary.highestCheckout).toBeNull();
+      expect(summary.highestCheckoutPlayer).toBeNull();
+      // Leader is Alice
+      expect(summary.leader?.player.id).toBe('p1');
+      // No double attempts recorded
+      expect(summary.doublePercentage).toBeNull();
+      expect(summary.total180s).toBe(0);
+      expect(summary.totalCompletedMatches).toBe(1);
+    });
+
+    it('handles bust visits properly by counting darts and ignoring points', () => {
+      const throws = [
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 1, points_scored: 100, is_bust: false }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 2, points_scored: 80, is_bust: true }), // Bust
+      ];
+
+      const summary = computeTournamentSummaryMetrics([], [], throws);
+
+      // Total points: 100 (bust ignored)
+      // Total darts: 3 + 3 = 6
+      // 3-Dart Avg: (100 / 6) * 3 = 50.0
+      expect(summary.threeDartAvg).toBe(50.0);
+      expect(summary.firstNineAvg).toBe(50.0);
+      // Bust does not count as 100+ or high throw
+      expect(summary.total100Plus).toBe(1);
+    });
+
+    it('returns nulls and zeros for completely empty tournament', () => {
+      const summary = computeTournamentSummaryMetrics([]);
+      expect(summary.threeDartAvg).toBeNull();
+      expect(summary.firstNineAvg).toBeNull();
+      expect(summary.doublePercentage).toBeNull();
+      expect(summary.total180s).toBe(0);
+      expect(summary.total171s).toBe(0);
+      expect(summary.highestCheckout).toBeNull();
+      expect(summary.bestLegDarts).toBeNull();
+      expect(summary.leader).toBeNull();
+      expect(summary.totalCompletedMatches).toBe(0);
+    });
+
+    it('correctly categorizes 171 as golden maximum separately from 180 and 140+', () => {
+      const throws = [
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, points_scored: 180 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, points_scored: 171 }), // Golden maximum (3x T19)
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, points_scored: 140 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, points_scored: 100 }),
+      ];
+
+      const summary = computeTournamentSummaryMetrics([], [], throws);
+      expect(summary.total180s).toBe(1);
+      expect(summary.total171s).toBe(1);
+      expect(summary.total140Plus).toBe(1);
+      expect(summary.total100Plus).toBe(1);
+      expect(summary.totalHighVisits).toBe(4);
+    });
+
+    it('enforces sub-21 dart threshold for bestLegDarts', () => {
+      const p1 = playerRow('p1', { nickname: 'FastDarter' });
+      const p2 = playerRow('p2', { nickname: 'Opponent' });
+      const m1 = matchRow({ id: 'm1', player1_id: 'p1', player2_id: 'p2', status: 'completed' });
+
+      // Leg 1: 5 visits of 100 + 1 checkout = 6 visits * 3 = 18 darts (checkout resolved) -> under 21 darts!
+      const fastThrows = [
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 1, points_scored: 100, score_before: 501, score_after: 401 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 2, points_scored: 100, score_before: 401, score_after: 301 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 3, points_scored: 100, score_before: 301, score_after: 201 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 4, points_scored: 100, score_before: 201, score_after: 101 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 5, points_scored: 101, score_before: 101, score_after: 0, darts_thrown: 3 }),
+      ];
+
+      const resultFast = computeTournamentPlayerStats([m1], [p1, p2], [], fastThrows);
+      expect(resultFast.allPlayerStats[0].bestLegDarts).toBe(15);
+      expect(resultFast.summaryMetrics.bestLegDarts).toBe(15);
+
+      // Leg 2: 7 visits of 60 + 1 visit of 81 = 8 visits = 24 darts (>= 21 darts) -> should be null
+      const slowThrows = [
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 1, points_scored: 60, score_before: 501, score_after: 441 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 2, points_scored: 60, score_before: 441, score_after: 381 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 3, points_scored: 60, score_before: 381, score_after: 321 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 4, points_scored: 60, score_before: 321, score_after: 261 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 5, points_scored: 60, score_before: 261, score_after: 201 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 6, points_scored: 60, score_before: 201, score_after: 141 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 7, score_before: 141, points_scored: 60, score_after: 81 }),
+        throwRow({ match_id: 'm1', player_id: 'p1', leg_number: 2, round_number: 8, score_before: 81, points_scored: 81, score_after: 0, darts_thrown: 3 }),
+      ];
+
+      const resultSlow = computeTournamentPlayerStats([m1], [p1, p2], [], slowThrows);
+      expect(resultSlow.allPlayerStats[0].bestLegDarts).toBeNull();
+      expect(resultSlow.summaryMetrics.bestLegDarts).toBeNull();
+    });
   });
 });

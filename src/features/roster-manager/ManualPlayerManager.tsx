@@ -174,6 +174,7 @@ export function ManualPlayerManager({
           players={roster.players}
           phases={phases}
           throws={throws}
+          tournamentStatus={tournamentStatus}
         />
       ) : (
         <div className="rounded-2xl border border-border/40 bg-card shadow-xs overflow-hidden flex flex-col max-h-[calc(100dvh-10rem)] sm:max-h-[calc(100vh-10.5rem)]">

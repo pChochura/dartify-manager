@@ -76,17 +76,6 @@ export async function loadTournamentLiveData(db: Db, tournament: TournamentRow):
     .order('match_order', { ascending: true });
 
   const matchesList = matches ?? [];
-  const hasUnfinishedMatches = matchesList.some(
-    (m) => !TERMINAL_MATCH_STATUSES.has(m.status)
-  );
-  if (tournament.status === 'completed' && hasUnfinishedMatches) {
-    tournament.status = 'in_progress';
-    await db
-      .from('tournaments')
-      .update({ status: 'in_progress', updated_at: new Date().toISOString() })
-      .eq('id', tournament.id);
-  }
-
   return { players: players ?? [], boards, matches: matchesList };
 }
 
@@ -220,14 +209,6 @@ export async function loadTournamentMatchesStatusSummary(
     (m) => !TERMINAL_MATCH_STATUSES.has(m.status)
   );
   const currentPhaseIndex = Math.max(...matches.map((m) => m.phase_index ?? 0));
-
-  if (typeof tournament !== 'string' && tournament.status === 'completed' && hasUnfinishedMatches) {
-    tournament.status = 'in_progress';
-    await db
-      .from('tournaments')
-      .update({ status: 'in_progress', updated_at: new Date().toISOString() })
-      .eq('id', tournament.id);
-  }
 
   return { hasPlayedMatches, hasUnfinishedMatches, currentPhaseIndex };
 }

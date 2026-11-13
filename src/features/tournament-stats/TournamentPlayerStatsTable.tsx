@@ -30,12 +30,57 @@ export function TournamentPlayerStatsTable({
   const t = useTranslations('Tournament.tournamentStats');
   const tCompleted = useTranslations('TV.completedStats');
 
-  const renderSortIndicator = (field: StatsSortField) => {
-    if (sortField !== field) return null;
-    return sortDirection === 'asc' ? (
-      <ChevronUp className="size-3.5 inline ml-1 text-primary shrink-0" />
-    ) : (
-      <ChevronDown className="size-3.5 inline ml-1 text-primary shrink-0" />
+  const hasFirstNine = React.useMemo(() => {
+    return stats.some((s) => s.firstNineAvg != null && s.firstNineAvg > 0);
+  }, [stats]);
+
+  const hasAnyCenturyCheckout = React.useMemo(() => {
+    return stats.some((s) => s.highCheckouts && s.highCheckouts.length > 0);
+  }, [stats]);
+
+  const renderTh = (
+    field: StatsSortField,
+    label: string,
+    align: 'left' | 'center' | 'right' = 'center',
+    widthClass = '',
+    title?: string,
+    stickyClass?: string
+  ) => {
+    const isSorted = sortField === field;
+    return (
+      <th
+        className={cn(
+          'py-2.5 px-2 cursor-pointer transition-colors select-none text-[11px] font-semibold uppercase tracking-wider',
+          align === 'left' && 'text-left',
+          align === 'center' && 'text-center',
+          align === 'right' && 'text-right',
+          widthClass,
+          stickyClass,
+          isSorted
+            ? 'text-foreground font-bold bg-muted/40 dark:bg-muted/30'
+            : 'text-muted-foreground hover:text-foreground hover:bg-muted/20'
+        )}
+        title={title || label}
+        onClick={() => onSort?.(field)}
+      >
+        <span
+          className={cn(
+            'inline-flex items-center gap-1',
+            align === 'left' && 'justify-start',
+            align === 'center' && 'justify-center',
+            align === 'right' && 'justify-end w-full'
+          )}
+        >
+          <span>{label}</span>
+          {isSorted && (
+            sortDirection === 'asc' ? (
+              <ChevronUp className="size-3.5 inline text-primary shrink-0" />
+            ) : (
+              <ChevronDown className="size-3.5 inline text-primary shrink-0" />
+            )
+          )}
+        </span>
+      </th>
     );
   };
 
@@ -46,115 +91,53 @@ export function TournamentPlayerStatsTable({
         className
       )}
     >
-      <table className="w-full text-left border-collapse text-xs select-none min-w-[620px] sm:min-w-[700px]">
+      <table className="w-full text-left border-collapse text-xs select-none min-w-[900px] lg:min-w-[1100px]">
         <thead>
-          <tr className="bg-muted/20 border-b border-border/40 text-muted-foreground font-semibold text-[11px] uppercase tracking-wider">
-            {/* Rank */}
-            <th
-              className={cn(
-                'py-2.5 px-3 text-center w-12 cursor-pointer hover:text-foreground transition-colors',
-                sortField === 'rank' && 'text-foreground font-bold'
-              )}
-              onClick={() => onSort?.('rank')}
-            >
-              <span className="inline-flex items-center justify-center">
-                {t('tableRank')}
-                {renderSortIndicator('rank')}
-              </span>
-            </th>
+          <tr className="bg-muted/25 border-b border-border/40">
+            {/* 1. Rank [Poz] */}
+            {renderTh('rank', t('tableRank'), 'center', 'w-12', t('tableRank'), 'sticky left-0 bg-muted/95 backdrop-blur-xs z-20')}
 
-            {/* Player */}
-            <th className="py-2.5 px-3 min-w-[150px]">{t('tablePlayer')}</th>
+            {/* 2. Player [GRACZ] */}
+            {renderTh('player', t('tablePlayer'), 'left', 'min-w-[160px]', t('tablePlayer'), 'sticky left-12 bg-muted/95 backdrop-blur-xs z-20 border-r border-border/40')}
 
-            {/* Matches: M */}
-            <th className="py-2.5 px-2 text-center w-10 text-muted-foreground" title={tCompleted('played')}>
-              {t('tableMatches')}
-            </th>
+            {/* 3. Matches [M] */}
+            {renderTh('matches', t('tableMatches'), 'center', 'w-10', t('tableMatches'))}
 
-            {/* Won: W */}
-            <th
-              className={cn(
-                'py-2.5 px-2 text-center w-10 cursor-pointer hover:text-foreground transition-colors',
-                sortField === 'wins' && 'text-foreground font-bold'
-              )}
-              title={tCompleted('won')}
-              onClick={() => onSort?.('wins')}
-            >
-              <span className="inline-flex items-center justify-center">
-                {t('tableWon')}
-                {renderSortIndicator('wins')}
-              </span>
-            </th>
+            {/* 4. Won [W] */}
+            {renderTh('wins', t('tableWon'), 'center', 'w-10', t('tableWon'))}
 
-            {/* Lost: L */}
-            <th className="py-2.5 px-2 text-center w-10 text-muted-foreground" title={tCompleted('lost')}>
-              {t('tableLost')}
-            </th>
+            {/* 5. Lost [P] */}
+            {renderTh('losses', t('tableLost'), 'center', 'w-10', t('tableLost'))}
 
-            {/* Win % */}
-            <th className="py-2.5 px-2 text-center w-14 text-muted-foreground" title={tCompleted('winRate')}>
-              {t('tableWinPct')}
-            </th>
+            {/* 6. Win % [%ZW] */}
+            {renderTh('winRate', t('tableWinPct'), 'center', 'w-14', t('winRate'))}
 
-            {/* Legs: Won : Lost */}
-            <th className="py-2.5 px-2.5 text-center w-16 text-muted-foreground" title={tCompleted('legs')}>
-              {t('tableLegs')}
-            </th>
+            {/* 7. Legs [LEGI] */}
+            {renderTh('legsWon', t('tableLegs'), 'center', 'w-16', t('tableLegs'))}
 
-            {/* Leg Diff */}
-            <th
-              className={cn(
-                'py-2.5 px-2.5 text-center w-12 cursor-pointer hover:text-foreground transition-colors',
-                sortField === 'legDiff' && 'text-foreground font-bold'
-              )}
-              title={tCompleted('legDiff')}
-              onClick={() => onSort?.('legDiff')}
-            >
-              <span className="inline-flex items-center justify-center">
-                {t('tableLegDiff')}
-                {renderSortIndicator('legDiff')}
-              </span>
-            </th>
+            {/* 8. Leg Diff [+-] */}
+            {renderTh('legDiff', t('tableLegDiff'), 'center', 'w-12', t('tableLegDiff'))}
 
-            {/* Double % (D%) */}
-            <th
-              className={cn(
-                'py-2.5 px-2.5 text-center w-14 cursor-pointer hover:text-foreground transition-colors',
-                sortField === 'doublePercentage' && 'text-foreground font-bold'
-              )}
-              title={tCompleted('doublePct')}
-              onClick={() => onSort?.('doublePercentage')}
-            >
-              <span className="inline-flex items-center justify-center">
-                {t('tableDoublePct')}
-                {renderSortIndicator('doublePercentage')}
-              </span>
-            </th>
+            {/* 9. Double % [% Podwójnych] */}
+            {renderTh('doublePercentage', t('tableDoublePct'), 'center', 'w-16', t('doublePct'))}
 
-            {/* 3-Dart Average */}
-            <th
-              className={cn(
-                'py-2.5 px-3 text-right w-20 cursor-pointer hover:text-foreground transition-colors',
-                sortField === 'average' && 'text-foreground font-bold'
-              )}
-              title={tCompleted('threeDartAvg')}
-              onClick={() => onSort?.('average')}
-            >
-              <span className="inline-flex items-center justify-end w-full">
-                {t('tableAvg')}
-                {renderSortIndicator('average')}
-              </span>
-            </th>
+            {/* 10. 3-Dart Avg [Śr. 3 lotek] */}
+            {renderTh('average', t('tableAvg'), 'right', 'w-20', t('threeDartAvg'))}
 
-            {/* Best Match Avg */}
-            <th className="py-2.5 px-3 text-right w-20 text-muted-foreground" title={tCompleted('bestAvg')}>
-              {t('tableBestAvg')}
-            </th>
+            {/* 11. First 9 Avg [Śr. pierwsze 9 lotek] */}
+            {hasFirstNine && renderTh('firstNineAvg', t('tableFirstNine'), 'right', 'w-20', t('firstNineAvg'))}
 
-            {/* High Visits (180s / 100+) */}
-            <th className="py-2.5 px-3 text-center min-w-[100px] text-muted-foreground" title={tCompleted('highThrows')}>
-              {t('tableHighThrows')}
-            </th>
+            {/* 12. Best Match [Najlepszy mecz] */}
+            {renderTh('highestAverage', t('tableBestAvg'), 'right', 'w-20', t('tableBestAvg'))}
+
+            {/* 13. Fastest Leg [Najszybszy leg] (< 21 darts) */}
+            {renderTh('bestLegDarts', t('tableFastestLeg'), 'center', 'w-24', t('fastestLegs'))}
+
+            {/* 14. 100+ Throws [Rzuty +100] */}
+            {renderTh('highThrows', t('tableHighThrows'), 'center', 'min-w-[140px]', t('tableHighThrows'))}
+
+            {/* 15. Century Checkouts [Wysokie zamknięcia] */}
+            {hasAnyCenturyCheckout && renderTh('highestCheckout', t('tableCenturyCheckouts'), 'center', 'min-w-[130px]', t('tableCenturyCheckouts'))}
           </tr>
         </thead>
 
@@ -170,22 +153,22 @@ export function TournamentPlayerStatsTable({
               <tr
                 key={row.player.id}
                 className={cn(
-                  'transition-colors hover:bg-muted/15',
+                  'group transition-colors hover:bg-muted/15',
                   isMe && 'bg-primary/[0.08] dark:bg-primary/[0.12] border-l-2 border-l-primary',
-                  !isMe && is1st && 'bg-amber-500/[0.03]',
+                  !isMe && is1st && 'bg-primary/[0.04]',
                   !isMe && is2nd && 'bg-muted/[0.04]',
-                  !isMe && is3rd && 'bg-amber-700/[0.03]'
+                  !isMe && is3rd && 'bg-muted/[0.02]'
                 )}
               >
-                {/* Rank */}
-                <td className="py-2.5 px-3 text-center font-mono font-bold">
+                {/* 1. Rank (Sticky) */}
+                <td className="py-2.5 px-3 text-center font-mono font-bold sticky left-0 bg-card group-hover:bg-muted/15 z-10">
                   {row.rank <= 3 ? (
                     <span
                       className={cn(
                         'inline-flex size-6 items-center justify-center rounded-full text-xs font-black',
-                        is1st && 'bg-amber-500/20 text-amber-900 dark:text-amber-400 border border-amber-500/40',
+                        is1st && 'bg-primary/20 text-primary border border-primary/40',
                         is2nd && 'bg-muted/40 text-foreground border border-border/70',
-                        is3rd && 'bg-amber-700/20 text-amber-800 dark:text-amber-500 border border-amber-700/40'
+                        is3rd && 'bg-muted/20 text-muted-foreground border border-border/50'
                       )}
                     >
                       {is1st ? (
@@ -201,8 +184,8 @@ export function TournamentPlayerStatsTable({
                   )}
                 </td>
 
-                {/* Player Name */}
-                <td className="py-2.5 px-3 font-semibold text-foreground">
+                {/* 2. Player Name (Sticky) */}
+                <td className="py-2.5 px-3 font-semibold text-foreground sticky left-12 bg-card group-hover:bg-muted/15 z-10 border-r border-border/40">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <PlayerNameLink
                       name={displayName}
@@ -241,39 +224,39 @@ export function TournamentPlayerStatsTable({
                   </div>
                 </td>
 
-                {/* Matches Played */}
+                {/* 3. Matches Played (M) */}
                 <td className="py-2.5 px-2 text-center font-mono text-muted-foreground">
                   {row.matchesPlayed}
                 </td>
 
-                {/* Won */}
+                {/* 4. Won (W) */}
                 <td className="py-2.5 px-2 text-center font-mono font-bold text-foreground">
                   {row.matchesWon}
                 </td>
 
-                {/* Lost */}
+                {/* 5. Lost (P) */}
                 <td className="py-2.5 px-2 text-center font-mono text-muted-foreground/70">
                   {row.matchesLost}
                 </td>
 
-                {/* Win Rate */}
+                {/* 6. Win % (%ZW) */}
                 <td className="py-2.5 px-2 text-center font-mono text-xs">
-                  <span className={row.winRate >= 50 && row.matchesPlayed > 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-muted-foreground'}>
+                  <span className={row.winRate >= 50 && row.matchesPlayed > 0 ? 'text-primary font-semibold' : 'text-muted-foreground'}>
                     {row.matchesPlayed > 0 ? `${row.winRate}%` : '—'}
                   </span>
                 </td>
 
-                {/* Legs Won:Lost */}
+                {/* 7. Legs Won:Lost (LEGI) */}
                 <td className="py-2.5 px-2.5 text-center font-mono text-[11px] text-muted-foreground">
                   {row.legsWon}:{row.legsLost}
                 </td>
 
-                {/* Leg Difference */}
+                {/* 8. Leg Difference (+-) */}
                 <td className="py-2.5 px-2.5 text-center font-mono font-semibold text-xs">
                   <span
                     className={
                       row.legDiff > 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-primary'
                         : row.legDiff < 0
                         ? 'text-destructive'
                         : 'text-muted-foreground'
@@ -283,7 +266,7 @@ export function TournamentPlayerStatsTable({
                   </span>
                 </td>
 
-                {/* Double % (D%) with tooltip breakdown */}
+                {/* 9. Double % (% Podwójnych) */}
                 <td className="py-2.5 px-2.5 text-center font-mono text-xs">
                   {row.doublePercentage != null ? (
                     <TooltipGuide
@@ -302,32 +285,74 @@ export function TournamentPlayerStatsTable({
                   )}
                 </td>
 
-                {/* 3-Dart Average */}
+                {/* 10. 3-Dart Average (Śr. 3 lotek) */}
                 <td className="py-2.5 px-3 text-right font-mono font-bold text-xs text-foreground">
                   {row.average != null ? row.average.toFixed(1) : '—'}
                 </td>
 
-                {/* Best Match Average */}
+                {/* 11. First 9 Average (Śr. pierwsze 9 lotek) */}
+                {hasFirstNine && (
+                  <td className="py-2.5 px-2.5 text-right font-mono text-xs text-muted-foreground">
+                    {row.firstNineAvg != null ? row.firstNineAvg.toFixed(1) : '—'}
+                  </td>
+                )}
+
+                {/* 12. Best Match Average (Najlepszy mecz) */}
                 <td className="py-2.5 px-3 text-right font-mono text-xs text-muted-foreground">
                   {row.highestAverage != null ? row.highestAverage.toFixed(1) : '—'}
                 </td>
 
-                {/* High Visits Breakdown */}
+                {/* 13. Fastest Leg (Najszybszy leg) (< 21 darts) */}
+                <td className="py-2.5 px-2.5 text-center font-mono text-xs">
+                  {row.bestLegDarts != null && row.bestLegDarts < 21 ? (
+                    <span className="font-bold text-primary">
+                      {t('fastestLegDarts', { count: row.bestLegDarts })}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground/50 text-xs">—</span>
+                  )}
+                </td>
+
+                {/* 14. 100+ Throws Breakdown (Rzuty +100: 180, 171 gold, 140-170, 100-139) */}
                 <td className="py-2.5 px-3 text-center font-mono text-[11px]">
-                  {row.maxes > 0 || row.highTons > 0 || row.tons > 0 ? (
+                  {row.maxes > 0 || row.ton71s > 0 || row.highTons > 0 || row.tons > 0 ? (
                     <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                      {/* 180 Maximum */}
                       {row.maxes > 0 && (
-                        <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/30">
+                        <span
+                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold border border-primary/30"
+                          title={t('ton180Label', { count: row.maxes })}
+                        >
                           {row.maxes}x 180
                         </span>
                       )}
+
+                      {/* 171 Golden Maximum (3x T19) */}
+                      {row.ton71s > 0 && (
+                        <span
+                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.2)]"
+                          title={t('ton171Label', { count: row.ton71s })}
+                        >
+                          {row.ton71s}x 171
+                        </span>
+                      )}
+
+                      {/* 140-170 High Tons */}
                       {row.highTons > 0 && (
-                        <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-muted/30 text-muted-foreground border border-border/40">
+                        <span
+                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/40"
+                          title={t('ton140Label', { count: row.highTons })}
+                        >
                           {row.highTons}x 140+
                         </span>
                       )}
-                      {row.tons > 0 && row.maxes === 0 && row.highTons === 0 && (
-                        <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-muted/20 text-muted-foreground">
+
+                      {/* 100-139 Tons */}
+                      {row.tons > 0 && row.maxes === 0 && row.ton71s === 0 && row.highTons === 0 && (
+                        <span
+                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted/20 text-muted-foreground border border-border/30"
+                          title={t('ton100Label', { count: row.tons })}
+                        >
                           {row.tons}x 100+
                         </span>
                       )}
@@ -338,6 +363,26 @@ export function TournamentPlayerStatsTable({
                     </span>
                   )}
                 </td>
+
+                {/* 15. Individual Century Checkouts (Wysokie zamknięcia >= 100) */}
+                {hasAnyCenturyCheckout && (
+                  <td className="py-2.5 px-3 text-center font-mono text-[11px]">
+                    {row.highCheckouts && row.highCheckouts.length > 0 ? (
+                      <div className="flex items-center justify-center gap-1 flex-wrap max-w-[200px] mx-auto">
+                        {row.highCheckouts.map((co, idx) => (
+                          <span
+                            key={`${row.player.id}_co_${co}_${idx}`}
+                            className="inline-flex items-center px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold text-[11px] border border-primary/25 shadow-2xs"
+                          >
+                            {co}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground/50 text-[10px]">—</span>
+                    )}
+                  </td>
+                )}
               </tr>
             );
           })}

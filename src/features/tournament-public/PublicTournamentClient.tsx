@@ -102,10 +102,17 @@ export function PublicTournamentClient({
     ? dateFormatter.format(new Date(tournament.starts_at))
     : null;
 
+  const isCompleted =
+    tournament.status === 'completed' ||
+    tournament.status === 'trashed' ||
+    tournament.status === 'cancelled';
+
   const { boards, matches } = useLiveBoardsAndMatches(
     tournament.id,
     initialBoards,
     initialMatches,
+    false,
+    !isCompleted
   );
 
   const [livePlayers, setLivePlayers] = useState<PlayerRow[]>(initialPlayers || []);
@@ -373,6 +380,7 @@ export function PublicTournamentClient({
             players={livePlayers}
             phases={configuredPhases}
             throws={tournamentThrows}
+            tournamentStatus={tournament.status}
           />
         ) : (
           <div className="flex flex-col gap-6">

@@ -821,19 +821,25 @@ export async function syncAllNakkaTournamentThrowsAction(tournamentId: string) {
   const supabase = createClient();
   const { data: matches } = await supabase
     .from('matches')
-    .select('id, active_station_name, player1_id, player2_id')
+    .select('id, active_station_name, player1_id, player2_id, status, player1_legs_won, player2_legs_won')
     .eq('tournament_id', tournamentId);
 
   if (!matches || matches.length === 0) {
     return { error: 'No matches found in the selected tournament.' };
   }
 
-  const nakkaMatches = matches.filter(
-    (m) => m.active_station_name?.startsWith('nakka:') && m.player1_id && m.player2_id
-  );
+  // Filter to matches that have active play (in progress or completed with legs played).
+  // Unplayed matches, byes, or walkovers with 0 legs have no throws on Nakka.
+  const nakkaMatches = matches.filter((m) => {
+    if (!m.active_station_name?.startsWith('nakka:') || !m.player1_id || !m.player2_id) {
+      return false;
+    }
+    const legsPlayed = (m.player1_legs_won ?? 0) + (m.player2_legs_won ?? 0);
+    return m.status === 'in_progress' || (m.status === 'completed' && legsPlayed > 0);
+  });
 
   if (nakkaMatches.length === 0) {
-    return { error: 'No Nakka-identified matches found in this tournament to download throws.' };
+    return { success: true, totalEligible: 0, syncedCount: 0, totalThrows: 0 };
   }
 
   let syncedCount = 0;
@@ -906,30 +912,50 @@ export async function getNakkaTournamentSyncStatusAction(
   const supabase = createClient();
   const { data: matches } = await supabase
     .from('matches')
-    .select('id, active_station_name, player1_id, player2_id')
+    .select('id, active_station_name, player1_id, player2_id, status, player1_legs_won, player2_legs_won')
     .eq('tournament_id', tournamentId);
 
-  const nakkaMatches = (matches || []).filter(
+  const allNakkaMatches = (matches || []).filter(
     (m) => m.active_station_name?.startsWith('nakka:') && m.player1_id && m.player2_id
   );
 
-  if (nakkaMatches.length === 0) {
+  if (allNakkaMatches.length === 0) {
     return { total: 0, downloaded: 0, pendingMatchIds: [], isComplete: true };
   }
 
-  const nakkaMatchIds = nakkaMatches.map((m) => m.id);
+  const allNakkaMatchIds = allNakkaMatches.map((m) => m.id);
 
   // Check which matches have throws in the database
   const { data: recordedThrows } = await supabase
     .from('throws')
     .select('match_id')
-    .in('match_id', nakkaMatchIds);
+    .in('match_id', allNakkaMatchIds);
 
   const downloadedMatchIds = new Set((recordedThrows || []).map((t) => t.match_id));
-  const pendingMatchIds = nakkaMatchIds.filter((id) => !downloadedMatchIds.has(id));
+
+  // Eligible matches for throws download:
+  // Must be in downloadedMatchIds, OR currently in progress, OR completed with at least 1 leg won.
+  // Unplayed matches (0 legs won, pending/scheduled/walkover/bye) never have throws on Nakka.
+  const eligibleMatches = allNakkaMatches.filter((m) => {
+    if (downloadedMatchIds.has(m.id)) {
+      return true;
+    }
+    const legsPlayed = (m.player1_legs_won ?? 0) + (m.player2_legs_won ?? 0);
+    if (m.status === 'in_progress') {
+      return true;
+    }
+    if (m.status === 'completed' && legsPlayed > 0) {
+      return true;
+    }
+    return false;
+  });
+
+  const pendingMatchIds = eligibleMatches
+    .map((m) => m.id)
+    .filter((id) => !downloadedMatchIds.has(id));
 
   return {
-    total: nakkaMatches.length,
+    total: eligibleMatches.length,
     downloaded: downloadedMatchIds.size,
     pendingMatchIds,
     isComplete: pendingMatchIds.length === 0,
