@@ -57,8 +57,8 @@ export function TournamentPlayerStatsTable({
           widthClass,
           stickyClass,
           isSorted
-            ? 'text-foreground font-bold bg-muted/40 dark:bg-muted/30'
-            : 'text-muted-foreground hover:text-foreground hover:bg-muted/20'
+            ? 'text-foreground font-bold'
+            : 'text-muted-foreground hover:text-foreground hover:bg-muted/15'
         )}
         title={title || label}
         onClick={() => onSort?.(field)}
@@ -93,12 +93,12 @@ export function TournamentPlayerStatsTable({
     >
       <table className="w-full text-left border-collapse text-xs select-none min-w-[900px] lg:min-w-[1100px]">
         <thead>
-          <tr className="bg-muted/25 border-b border-border/40">
+          <tr className="border-b border-border/40 bg-card">
             {/* 1. Rank [Poz] */}
-            {renderTh('rank', t('tableRank'), 'center', 'w-12', t('tableRank'), 'sticky left-0 bg-muted/95 backdrop-blur-xs z-20')}
+            {renderTh('rank', t('tableRank'), 'center', 'w-12', t('tableRank'), 'sticky left-0 bg-card z-20')}
 
             {/* 2. Player [GRACZ] */}
-            {renderTh('player', t('tablePlayer'), 'left', 'min-w-[160px]', t('tablePlayer'), 'sticky left-12 bg-muted/95 backdrop-blur-xs z-20 border-r border-border/40')}
+            {renderTh('player', t('tablePlayer'), 'left', 'min-w-[160px]', t('tablePlayer'), 'sticky left-12 bg-card z-20 border-r border-border/40')}
 
             {/* 3. Matches [M] */}
             {renderTh('matches', t('tableMatches'), 'center', 'w-10', t('tableMatches'))}
