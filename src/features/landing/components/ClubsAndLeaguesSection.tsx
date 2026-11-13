@@ -32,14 +32,16 @@ export function ClubsAndLeaguesSection() {
       </div>
 
       {/* Grid: 3 Pillars with Authentic Components & Live Standings Visual */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 items-stretch">
         {/* Pillar 1: Club Venue Spaces (Authentic Club Entity Preview) */}
-        <div className="p-6 rounded-2xl border border-border/50 bg-card/40 flex flex-col justify-between gap-6 hover:border-border/80 transition-colors shadow-xs">
-          <div className="space-y-3">
-            <Target className="size-6 text-primary" />
-            <h3 className="text-lg font-bold text-foreground">
-              {t("clubSpacesTitle")}
-            </h3>
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/50 bg-card/40 flex flex-col justify-between gap-5 sm:gap-6 hover:border-border/80 transition-colors shadow-xs">
+          <div className="space-y-2 sm:space-y-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Target className="size-5 text-primary shrink-0" />
+              <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight leading-tight">
+                {t("clubSpacesTitle")}
+              </h3>
+            </div>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {t("clubSpacesDesc")}
             </p>
@@ -72,12 +74,14 @@ export function ClubsAndLeaguesSection() {
         </div>
 
         {/* Pillar 2: Multi-Week League Engine with Live Standings Table */}
-        <div className="p-6 rounded-2xl border border-border/50 bg-card/40 flex flex-col justify-between gap-6 hover:border-border/80 transition-colors shadow-xs">
-          <div className="space-y-3">
-            <Trophy className="size-6 text-primary" />
-            <h3 className="text-lg font-bold text-foreground">
-              {t("leagueEngineTitle")}
-            </h3>
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/50 bg-card/40 flex flex-col justify-between gap-5 sm:gap-6 hover:border-border/80 transition-colors shadow-xs">
+          <div className="space-y-2 sm:space-y-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Trophy className="size-5 text-primary shrink-0" />
+              <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight leading-tight">
+                {t("leagueEngineTitle")}
+              </h3>
+            </div>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {t("leagueEngineDesc")}
             </p>
@@ -114,12 +118,14 @@ export function ClubsAndLeaguesSection() {
         </div>
 
         {/* Pillar 3: Public Club Profile (Authentic League Entity Preview, without subpage link) */}
-        <div className="p-6 rounded-2xl border border-border/50 bg-card/40 flex flex-col justify-between gap-6 hover:border-border/80 transition-colors shadow-xs">
-          <div className="space-y-3">
-            <Users className="size-6 text-primary" />
-            <h3 className="text-lg font-bold text-foreground">
-              {t("publicProfileTitle")}
-            </h3>
+        <div className="p-5 sm:p-6 rounded-2xl border border-border/50 bg-card/40 flex flex-col justify-between gap-5 sm:gap-6 hover:border-border/80 transition-colors shadow-xs">
+          <div className="space-y-2 sm:space-y-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Users className="size-5 text-primary shrink-0" />
+              <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight leading-tight">
+                {t("publicProfileTitle")}
+              </h3>
+            </div>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {t("publicProfileDesc")}
             </p>

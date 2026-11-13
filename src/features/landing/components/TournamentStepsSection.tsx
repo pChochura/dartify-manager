@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
+  ArrowRight,
   ShieldCheck,
   Trophy,
   QrCode,
@@ -68,12 +69,19 @@ export function TournamentStepsSection() {
           const Icon = step.icon;
           const isBottom = index % 2 === 1;
           const hasNext = index < steps.length - 1;
+          const isLeftOnMobile = index % 2 === 0;
 
           return (
             <React.Fragment key={step.num}>
               <div
                 className={cn(
-                  "p-4 xl:p-5 rounded-2xl border border-border/50 bg-card/60 backdrop-blur-xs flex flex-col justify-between gap-3.5 hover:border-border/80 transition-colors shadow-xs relative w-full h-full min-h-[195px]",
+                  "p-4 xl:p-5 rounded-2xl border border-border/50 bg-card/60 backdrop-blur-xs flex flex-col justify-between gap-3.5 hover:border-border/80 transition-all shadow-xs relative h-full min-h-[185px] sm:min-h-[195px]",
+                  // Mobile: alternating left and right staggered cards
+                  isLeftOnMobile
+                    ? "self-start w-[88%] sm:w-[80%] max-w-[340px]"
+                    : "self-end w-[88%] sm:w-[80%] max-w-[340px]",
+                  // Desktop: 5-column alternating two-lines pattern
+                  "lg:w-full lg:max-w-none lg:self-auto",
                   isBottom ? "lg:translate-y-16" : "lg:translate-y-0"
                 )}
               >
@@ -147,21 +155,21 @@ export function TournamentStepsSection() {
                 </div>
               </div>
 
-              {/* Mobile SVG Downward Arrow Between Cards */}
+              {/* Mobile Diagonal Transition Arrow Between Left & Right Cards */}
               {hasNext && (
                 <div
                   aria-hidden="true"
-                  className="lg:hidden flex items-center justify-center py-0.5 text-primary/60"
+                  className={cn(
+                    "lg:hidden flex items-center justify-center py-1 text-primary/60",
+                    isLeftOnMobile ? "self-center" : "self-center"
+                  )}
                 >
-                  <svg className="w-4 h-5" viewBox="0 0 16 20" fill="none">
-                    <path
-                      d="M 8 0 V 14 M 4 10 L 8 14 L 12 10"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ArrowRight
+                    className={cn(
+                      "size-4 transition-transform",
+                      isLeftOnMobile ? "rotate-45" : "rotate-[135deg]"
+                    )}
+                  />
                 </div>
               )}
             </React.Fragment>

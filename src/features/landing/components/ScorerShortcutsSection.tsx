@@ -165,48 +165,48 @@ export function ScorerShortcutsSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 pt-2">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-5 lg:gap-6 pt-2">
           {/* Shortcut 1: Direct Remaining */}
-          <div className="flex flex-col gap-3 p-5 rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xs hover:border-border/60 transition-colors shadow-xs">
-            <div className="flex items-center gap-2.5">
-              <kbd className="h-8 min-w-8 px-2 rounded-lg border border-border/60 bg-muted/30 font-mono text-sm font-bold text-primary flex items-center justify-center shadow-xs">
+          <div className="flex flex-col justify-between gap-1.5 sm:gap-3 p-2.5 sm:p-4 md:p-5 rounded-xl sm:rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xs hover:border-border/60 transition-colors shadow-xs min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <kbd className="h-6 sm:h-8 min-w-6 sm:min-w-8 px-1.5 sm:px-2 rounded-md sm:rounded-lg border border-border/60 bg-muted/30 font-mono text-xs sm:text-sm font-bold text-primary flex items-center justify-center shadow-xs shrink-0 self-start sm:self-auto">
                 =
               </kbd>
-              <span className="font-bold text-sm text-foreground">
+              <span className="font-bold text-[11px] sm:text-sm text-foreground leading-tight truncate">
                 {t("directRemainingTitle")}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-[10px] sm:text-xs text-muted-foreground leading-tight line-clamp-2 sm:line-clamp-none">
               {t("shortcutToGo")}
             </p>
           </div>
 
           {/* Shortcut 2: Math Expressions */}
-          <div className="flex flex-col gap-3 p-5 rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xs hover:border-border/60 transition-colors shadow-xs">
-            <div className="flex items-center gap-2.5">
-              <kbd className="h-8 min-w-8 px-2 rounded-lg border border-border/60 bg-muted/30 font-mono text-sm font-bold text-primary flex items-center justify-center shadow-xs">
+          <div className="flex flex-col justify-between gap-1.5 sm:gap-3 p-2.5 sm:p-4 md:p-5 rounded-xl sm:rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xs hover:border-border/60 transition-colors shadow-xs min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <kbd className="h-6 sm:h-8 min-w-6 sm:min-w-8 px-1.5 sm:px-2 rounded-md sm:rounded-lg border border-border/60 bg-muted/30 font-mono text-xs sm:text-sm font-bold text-primary flex items-center justify-center shadow-xs shrink-0 self-start sm:self-auto">
                 +
               </kbd>
-              <span className="font-bold text-sm text-foreground">
+              <span className="font-bold text-[11px] sm:text-sm text-foreground leading-tight truncate">
                 {t("mathExpressionsTitle")}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-[10px] sm:text-xs text-muted-foreground leading-tight line-clamp-2 sm:line-clamp-none">
               {t("shortcutExpressions")}
             </p>
           </div>
 
           {/* Shortcut 3: Compound Multiplier Arithmetic */}
-          <div className="flex flex-col gap-3 p-5 rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xs hover:border-border/60 transition-colors shadow-xs">
-            <div className="flex items-center gap-2.5">
-              <kbd className="h-8 px-2 rounded-lg border border-border/60 bg-muted/30 font-mono text-xs font-bold text-primary flex items-center justify-center shadow-xs">
+          <div className="flex flex-col justify-between gap-1.5 sm:gap-3 p-2.5 sm:p-4 md:p-5 rounded-xl sm:rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xs hover:border-border/60 transition-colors shadow-xs min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <kbd className="h-6 sm:h-8 px-1 sm:px-2 rounded-md sm:rounded-lg border border-border/60 bg-muted/30 font-mono text-[9px] sm:text-xs font-bold text-primary flex items-center justify-center shadow-xs shrink-0 self-start sm:self-auto">
                 60+T17+D12
               </kbd>
-              <span className="font-bold text-sm text-foreground">
+              <span className="font-bold text-[11px] sm:text-sm text-foreground leading-tight truncate">
                 {t("instantHotkeysTitle")}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-[10px] sm:text-xs text-muted-foreground leading-tight line-clamp-2 sm:line-clamp-none">
               {t("shortcutHotkeys")}
             </p>
           </div>

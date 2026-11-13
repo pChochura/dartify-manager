@@ -274,6 +274,48 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
             </Link>
           </Button>
         </div>
+
+        {/* Mobile Components Showcase (Visible on mobile/tablet below CTAs) */}
+        <div className="xl:hidden w-full max-w-sm sm:max-w-md mx-auto mt-8 sm:mt-12 flex flex-col gap-3.5 sm:gap-4 px-1 pointer-events-auto text-left">
+          {/* Mobile Component 1: Live TV Scoreboard */}
+          <div className="-rotate-1 hover:rotate-0 transition-transform duration-300 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50">
+            <TVBoardCard
+              board={mockBoard2}
+              match={mockMatch2}
+              p1={mockPlayer3}
+              p2={mockPlayer4}
+              roundTitle={tHero("qfRound")}
+              variant="compact"
+              t={tTv}
+            />
+          </div>
+
+          {/* Mobile Component 2: Live Tournament Card */}
+          <div className="rotate-1 hover:rotate-0 transition-transform duration-300 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50">
+            <TournamentCard
+              className="rounded-2xl"
+              title={tHero("tournamentCardTitle")}
+              status={<StatusBadge tone="brand">{tHero("liveStatus")}</StatusBadge>}
+              venueName={tHero("venueName")}
+              venueAddress={tHero("venueCity")}
+              metadata={tHero("tournamentMeta")}
+              identifier="#WPC-26"
+            />
+          </div>
+
+          {/* Mobile Component 3: Bracket Match Card */}
+          <div className="-rotate-1 hover:rotate-0 transition-transform duration-300 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50">
+            <BracketMatchCard
+              match={mockMatch1}
+              playerMap={playerMap}
+              boardMap={boardMap}
+              activePhaseIndex={0}
+              t={tBracket}
+              onSelect={() => {}}
+              mode="public"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Right 1 (Top-Right of Section): TVBoardCard Board 2 Active */}
