@@ -25,6 +25,8 @@ interface ChalkboardBottomScoreboardProps {
   p2ActiveThrower?: string;
   p1NextThrower?: string;
   p2NextThrower?: string;
+  variant?: 'default' | 'compact';
+  className?: string;
 }
 
 export function ChalkboardBottomScoreboard({
@@ -46,10 +48,19 @@ export function ChalkboardBottomScoreboard({
   p2ActiveThrower,
   p1NextThrower,
   p2NextThrower,
+  variant = 'default',
+  className,
 }: ChalkboardBottomScoreboardProps) {
   const t = useTranslations('MatchScorer');
+  const isCompact = variant === 'compact';
+
   return (
-    <footer className="w-full border-t border-border/60 grid grid-cols-2 shrink-0 select-none bg-background/70 backdrop-blur-md">
+    <footer
+      className={cn(
+        'w-full grid grid-cols-2 shrink-0 select-none bg-background/70 backdrop-blur-md',
+        className || 'border-t border-border/60'
+      )}
+    >
       {/* Player 1 Half */}
       <div
         onClick={() => {
@@ -58,24 +69,31 @@ export function ChalkboardBottomScoreboard({
           }
         }}
         className={cn(
-          'p-3 sm:p-5 lg:p-6 border-r border-border/40 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
+          isCompact ? 'p-3 sm:p-4' : 'p-3 sm:p-5 lg:p-6',
+          'border-r border-border/40 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
           isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent',
           canChangeStarter && !isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
         )}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary shrink-0 inline-block"
+                className={cn(
+                  isCompact ? 'size-2.5' : 'size-3.5 sm:size-4 lg:size-5',
+                  'rounded-full bg-primary shrink-0 inline-block'
+                )}
                 title="Current thrower"
               />
             )}
             <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <span
                   className={cn(
-                    'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black truncate transition-colors leading-tight tracking-tight',
+                    isCompact
+                      ? 'text-sm sm:text-base'
+                      : 'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl',
+                    'font-black truncate transition-colors leading-tight tracking-tight',
                     isP1Active ? 'text-foreground' : 'text-foreground/90'
                   )}
                 >
@@ -83,7 +101,7 @@ export function ChalkboardBottomScoreboard({
                 </span>
               </div>
               {isDoubles && (
-                <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5">
+                <span className="text-[10px] sm:text-xs font-semibold truncate text-muted-foreground mt-0.5">
                   {isP1Active && p1ActiveThrower
                     ? t('activeThrower', { name: p1ActiveThrower })
                     : p1NextThrower
@@ -93,15 +111,25 @@ export function ChalkboardBottomScoreboard({
               )}
             </div>
           </div>
-          <span className="text-3xl sm:text-4xl lg:text-5xl font-mono font-black text-foreground shrink-0">
+          <span
+            className={cn(
+              isCompact
+                ? 'text-lg sm:text-xl'
+                : 'text-3xl sm:text-4xl lg:text-5xl',
+              'font-mono font-black text-foreground shrink-0'
+            )}
+          >
             {p1LegsWon}
           </span>
         </div>
 
-        <div className="py-1 sm:py-2 text-center relative flex items-center justify-center">
+        <div className="py-1 text-center relative flex items-center justify-center">
           <div
             className={cn(
-              'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
+              'font-mono font-black leading-none tracking-tight transition-all',
+              isCompact
+                ? 'text-4xl sm:text-5xl py-1'
+                : 'text-7xl sm:text-8xl lg:text-9xl py-1 sm:py-2',
               isP1Active ? 'text-foreground' : 'text-foreground/85'
             )}
           >
@@ -116,21 +144,43 @@ export function ChalkboardBottomScoreboard({
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-1 sm:pt-2">
-          <div className="flex items-baseline gap-1.5 sm:gap-2 font-mono">
-            <span className="text-xs sm:text-sm lg:text-base font-bold text-muted-foreground uppercase tracking-wider">
+        <div className="flex items-center justify-between pt-1 gap-1 flex-wrap">
+          <div className="flex items-baseline gap-1 font-mono">
+            <span
+              className={cn(
+                isCompact ? 'text-[10px]' : 'text-xs sm:text-sm lg:text-base',
+                'font-bold text-muted-foreground uppercase tracking-wider'
+              )}
+            >
               {t('avgShort')}:
             </span>
-            <span className="text-lg sm:text-xl lg:text-2xl font-black text-foreground tracking-tight">
+            <span
+              className={cn(
+                isCompact ? 'text-xs font-bold' : 'text-lg sm:text-xl lg:text-2xl font-black',
+                'text-foreground tracking-tight'
+              )}
+            >
               {p1Stats?.threeDartAvg.toFixed(1) ?? '0.0'}
             </span>
           </div>
           {p1Checkout && (
-            <div className="flex items-center gap-2 font-mono px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg bg-card border border-border/80 shadow-xs">
-              <span className="text-xs sm:text-sm text-muted-foreground uppercase font-bold tracking-wider">
+            <div
+              className={cn(
+                isCompact
+                  ? 'px-2 py-0.5 rounded-md text-[10px]'
+                  : 'px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg text-xs sm:text-sm',
+                'flex items-center gap-1.5 font-mono bg-card border border-border/80 shadow-xs'
+              )}
+            >
+              <span className="text-muted-foreground uppercase font-bold tracking-wider">
                 {t('checkout')}:
               </span>
-              <span className="font-black text-primary text-base sm:text-lg lg:text-xl tracking-wide">
+              <span
+                className={cn(
+                  isCompact ? 'text-xs' : 'text-base sm:text-lg lg:text-xl',
+                  'font-black text-primary tracking-wide'
+                )}
+              >
                 {p1Checkout}
               </span>
             </div>
@@ -146,21 +196,32 @@ export function ChalkboardBottomScoreboard({
           }
         }}
         className={cn(
-          'p-3 sm:p-5 lg:p-6 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
+          isCompact ? 'p-3 sm:p-4' : 'p-3 sm:p-5 lg:p-6',
+          'border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
           !isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent',
           canChangeStarter && isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
         )}
       >
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-3xl sm:text-4xl lg:text-5xl font-mono font-black text-foreground shrink-0">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span
+            className={cn(
+              isCompact
+                ? 'text-lg sm:text-xl'
+                : 'text-3xl sm:text-4xl lg:text-5xl',
+              'font-mono font-black text-foreground shrink-0'
+            )}
+          >
             {p2LegsWon}
           </span>
-          <div className="flex items-center gap-3 min-w-0 justify-end">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 justify-end">
             <div className="flex flex-col items-end min-w-0">
-              <div className="flex items-center gap-2 justify-end">
+              <div className="flex items-center gap-1.5 justify-end min-w-0">
                 <span
                   className={cn(
-                    'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-right truncate transition-colors leading-tight tracking-tight',
+                    isCompact
+                      ? 'text-sm sm:text-base'
+                      : 'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl',
+                    'font-black text-right truncate transition-colors leading-tight tracking-tight',
                     !isP1Active ? 'text-foreground' : 'text-foreground/90'
                   )}
                 >
@@ -168,7 +229,7 @@ export function ChalkboardBottomScoreboard({
                 </span>
               </div>
               {isDoubles && (
-                <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5 text-right">
+                <span className="text-[10px] sm:text-xs font-semibold truncate text-muted-foreground mt-0.5 text-right">
                   {!isP1Active && p2ActiveThrower
                     ? t('activeThrower', { name: p2ActiveThrower })
                     : p2NextThrower
@@ -179,17 +240,23 @@ export function ChalkboardBottomScoreboard({
             </div>
             {!isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary shrink-0 inline-block"
+                className={cn(
+                  isCompact ? 'size-2.5' : 'size-3.5 sm:size-4 lg:size-5',
+                  'rounded-full bg-primary shrink-0 inline-block'
+                )}
                 title="Current thrower"
               />
             )}
           </div>
         </div>
 
-        <div className="py-1 sm:py-2 text-center relative flex items-center justify-center">
+        <div className="py-1 text-center relative flex items-center justify-center">
           <div
             className={cn(
-              'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
+              'font-mono font-black leading-none tracking-tight transition-all',
+              isCompact
+                ? 'text-4xl sm:text-5xl py-1'
+                : 'text-7xl sm:text-8xl lg:text-9xl py-1 sm:py-2',
               !isP1Active ? 'text-foreground' : 'text-foreground/85'
             )}
           >
@@ -204,24 +271,46 @@ export function ChalkboardBottomScoreboard({
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-1 sm:pt-2">
+        <div className="flex items-center justify-between pt-1 gap-1 flex-wrap">
           {p2Checkout ? (
-            <div className="flex items-center gap-2 font-mono px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg bg-card border border-border/80 shadow-xs">
-              <span className="text-xs sm:text-sm text-muted-foreground uppercase font-bold tracking-wider">
+            <div
+              className={cn(
+                isCompact
+                  ? 'px-2 py-0.5 rounded-md text-[10px]'
+                  : 'px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg text-xs sm:text-sm',
+                'flex items-center gap-1.5 font-mono bg-card border border-border/80 shadow-xs'
+              )}
+            >
+              <span className="text-muted-foreground uppercase font-bold tracking-wider">
                 {t('checkout')}:
               </span>
-              <span className="font-black text-primary text-base sm:text-lg lg:text-xl tracking-wide">
+              <span
+                className={cn(
+                  isCompact ? 'text-xs' : 'text-base sm:text-lg lg:text-xl',
+                  'font-black text-primary tracking-wide'
+                )}
+              >
                 {p2Checkout}
               </span>
             </div>
           ) : (
             <span />
           )}
-          <div className="flex items-baseline gap-1.5 sm:gap-2 font-mono">
-            <span className="text-xs sm:text-sm lg:text-base font-bold text-muted-foreground uppercase tracking-wider">
+          <div className="flex items-baseline gap-1 font-mono">
+            <span
+              className={cn(
+                isCompact ? 'text-[10px]' : 'text-xs sm:text-sm lg:text-base',
+                'font-bold text-muted-foreground uppercase tracking-wider'
+              )}
+            >
               {t('avgShort')}:
             </span>
-            <span className="text-lg sm:text-xl lg:text-2xl font-black text-foreground tracking-tight">
+            <span
+              className={cn(
+                isCompact ? 'text-xs font-bold' : 'text-lg sm:text-xl lg:text-2xl font-black',
+                'text-foreground tracking-tight'
+              )}
+            >
               {p2Stats?.threeDartAvg.toFixed(1) ?? '0.0'}
             </span>
           </div>

@@ -49,6 +49,14 @@ export async function fetchNakkaTournamentAction(urlOrId: string) {
   return { success: true, data: result.value };
 }
 
+export async function fetchLiveNakkaTournamentsAction(count = 6) {
+  const result = await client.fetchLiveTournaments(count);
+  if (!result.ok) {
+    return { error: result.error.message, data: [] };
+  }
+  return { success: true, data: result.value };
+}
+
 export async function importNakkaPlayersAction(tournamentId: string, urlOrId: string) {
   const supabase = createClient();
   const {

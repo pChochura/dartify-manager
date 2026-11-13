@@ -5,12 +5,14 @@ export interface DartifyLogoProps {
   size?: number;
   className?: string;
   priority?: boolean;
+  forceDark?: boolean;
 }
 
 export function DartifyLogo({
   size = 32,
   className,
   priority = true,
+  forceDark = false,
 }: DartifyLogoProps) {
   return (
     <span
@@ -26,7 +28,7 @@ export function DartifyLogo({
         width={size}
         height={size}
         priority={priority}
-        className="hidden dark:block object-contain"
+        className={cn(forceDark ? "block" : "hidden dark:block", "object-contain")}
       />
       <Image
         src="/logo-light.png"
@@ -34,7 +36,7 @@ export function DartifyLogo({
         width={size}
         height={size}
         priority={priority}
-        className="block dark:hidden object-contain"
+        className={cn(forceDark ? "hidden" : "block dark:hidden", "object-contain")}
       />
     </span>
   );

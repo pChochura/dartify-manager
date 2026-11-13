@@ -109,6 +109,16 @@ export interface NakkaPublicTournamentItem {
   lgid?: string;
 }
 
+export interface NakkaLiveTournamentFeedItem {
+  id: string;
+  title: string;
+  status: number;
+  currentMatch?: string;
+  totalScore?: number;
+  totalDarts?: number;
+  date?: number;
+}
+
 export interface NakkaPublicLeagueItem {
   lgid: string;
   title: string;

@@ -14,6 +14,7 @@ import type {
   NakkaPublicLeagueItem,
   NakkaTournamentMatchSummary,
   NakkaMatchDetailDto,
+  NakkaLiveTournamentFeedItem,
 } from '@/domain/integrations/nakka/types';
 import type { NakkaRawOnlineMatch } from '@/domain/player/extended-stats';
 
@@ -461,6 +462,93 @@ export class NakkaHttpClient {
       }
 
       return ok(json as NakkaMatchDetailDto);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
+    }
+  }
+
+  /**
+   * Fetches the latest live/active tournaments directly from the Nakka tournament portal (https://n01darts.com/n01/tournament/).
+   */
+  async fetchLiveTournaments(count = 6): Promise<Result<NakkaLiveTournamentFeedItem[]>> {
+    try {
+      const endpoint = 'https://lbc.n01darts.com/n01/tournament/n01_tournament.php?cmd=get_list&skip=0&count=20&keyword=';
+      const timeoutSignal =
+        typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(6000)
+          : undefined;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          status: [30, 25, 20, 10, 40],
+          sort: 0,
+        }),
+        signal: timeoutSignal,
+        next: { revalidate: 60 },
+      });
+
+      if (!res.ok) {
+        return err('unexpected', `Failed to fetch Nakka live list: HTTP ${res.status}`);
+      }
+
+      const list = await res.json();
+      if (!Array.isArray(list)) {
+        return ok([]);
+      }
+
+      // Prioritize active (status 30 = in session, 25 = bracket created, 20 = entries open)
+      const sorted = [...list].sort((a, b) => {
+        const aActive = a.status === 30 ? 3 : a.status === 25 ? 2 : a.status === 20 ? 1 : 0;
+        const bActive = b.status === 30 ? 3 : b.status === 25 ? 2 : b.status === 20 ? 1 : 0;
+        if (aActive !== bActive) return bActive - aActive;
+        return (b.createTime || 0) - (a.createTime || 0);
+      });
+
+      const top = sorted.slice(0, count);
+
+      // Attempt to enrich active tournaments with live match telemetry
+      const enriched: NakkaLiveTournamentFeedItem[] = await Promise.all(
+        top.map(async (item) => {
+          let currentMatch: string | undefined;
+          if (item.status === 30 && item.tdid) {
+            try {
+              const matchUrl = `https://lbc.n01darts.com/n01/tournament/n01_history.php?cmd=get_t_list&tdid=${encodeURIComponent(item.tdid)}&skip=0&count=1`;
+              const matchRes = await fetch(matchUrl, {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(2000) : undefined,
+              });
+              if (matchRes.ok) {
+                const matchData = await matchRes.json();
+                const m = matchData?.list?.[0];
+                if (m && m.p1name && m.p2name) {
+                  currentMatch = `${m.p1name} (${m.p1winLegs ?? 0}) vs (${m.p2winLegs ?? 0}) ${m.p2name}`;
+                }
+              }
+            } catch {
+              // ignore enrichment failure
+            }
+          }
+
+          return {
+            id: item.tdid,
+            title: item.title || item.tdid,
+            status: item.status,
+            currentMatch,
+            totalScore: item.s,
+            totalDarts: item.d,
+            date: item.t_date || item.createTime,
+          };
+        })
+      );
+
+      return ok(enriched);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Unknown network error';
       return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
