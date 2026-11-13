@@ -200,13 +200,13 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
   const tTv = useTranslations("TV");
 
   return (
-    <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-20 sm:pb-32 select-none flex flex-col items-center justify-center">
+    <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-20 sm:pb-32 select-none flex flex-col items-center justify-center overflow-x-clip">
       {/* Background Soft Glow Radial Gradient */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-primary/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
-      {/* Floating Elements (Distributed across the whole section, framing the hero) */}
+      {/* Floating Elements (Subtly behind the hero on mobile, fully interactive framing cards on desktop) */}
       {/* Left 1 (Top-Left of Section): BracketMatchCard */}
-      <div className="hidden xl:block absolute left-2 2xl:-left-10 top-8 2xl:top-12 w-64 2xl:w-72 -rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300 opacity-40 hover:opacity-100 z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-auto cursor-default">
+      <div className="absolute -left-10 sm:-left-4 md:left-0 xl:left-2 2xl:-left-10 top-2 sm:top-6 xl:top-8 2xl:top-12 w-60 sm:w-64 2xl:w-72 -rotate-6 xl:-rotate-3 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
         <BracketMatchCard
           match={mockMatch1}
           playerMap={playerMap}
@@ -219,7 +219,7 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
       </div>
 
       {/* Left 2 (Bottom-Left of Section): TournamentCard */}
-      <div className="hidden xl:block absolute left-2 2xl:-left-10 bottom-8 2xl:bottom-12 w-64 2xl:w-72 rotate-2 hover:rotate-0 hover:scale-105 transition-all duration-300 opacity-40 hover:opacity-100 z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-auto cursor-default">
+      <div className="absolute -left-10 sm:-left-4 md:left-0 xl:left-2 2xl:-left-10 bottom-4 sm:bottom-6 xl:bottom-8 2xl:bottom-12 w-60 sm:w-64 2xl:w-72 rotate-4 xl:rotate-2 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
         <TournamentCard
           className="rounded-2xl"
           title={tHero("tournamentCardTitle")}
@@ -274,52 +274,10 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
             </Link>
           </Button>
         </div>
-
-        {/* Mobile Components Showcase (Visible on mobile/tablet below CTAs) */}
-        <div className="xl:hidden w-full max-w-sm sm:max-w-md mx-auto mt-8 sm:mt-12 flex flex-col gap-3.5 sm:gap-4 px-1 pointer-events-auto text-left">
-          {/* Mobile Component 1: Live TV Scoreboard */}
-          <div className="-rotate-1 hover:rotate-0 transition-transform duration-300 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50">
-            <TVBoardCard
-              board={mockBoard2}
-              match={mockMatch2}
-              p1={mockPlayer3}
-              p2={mockPlayer4}
-              roundTitle={tHero("qfRound")}
-              variant="compact"
-              t={tTv}
-            />
-          </div>
-
-          {/* Mobile Component 2: Live Tournament Card */}
-          <div className="rotate-1 hover:rotate-0 transition-transform duration-300 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50">
-            <TournamentCard
-              className="rounded-2xl"
-              title={tHero("tournamentCardTitle")}
-              status={<StatusBadge tone="brand">{tHero("liveStatus")}</StatusBadge>}
-              venueName={tHero("venueName")}
-              venueAddress={tHero("venueCity")}
-              metadata={tHero("tournamentMeta")}
-              identifier="#WPC-26"
-            />
-          </div>
-
-          {/* Mobile Component 3: Bracket Match Card */}
-          <div className="-rotate-1 hover:rotate-0 transition-transform duration-300 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50">
-            <BracketMatchCard
-              match={mockMatch1}
-              playerMap={playerMap}
-              boardMap={boardMap}
-              activePhaseIndex={0}
-              t={tBracket}
-              onSelect={() => {}}
-              mode="public"
-            />
-          </div>
-        </div>
       </div>
 
       {/* Right 1 (Top-Right of Section): TVBoardCard Board 2 Active */}
-      <div className="hidden xl:block absolute right-2 2xl:-right-10 top-8 2xl:top-12 w-64 2xl:w-72 rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300 opacity-40 hover:opacity-100 z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-auto cursor-default">
+      <div className="absolute -right-10 sm:-right-4 md:right-0 xl:right-2 2xl:-right-10 top-2 sm:top-6 xl:top-8 2xl:top-12 w-60 sm:w-64 2xl:w-72 rotate-6 xl:rotate-3 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
         <TVBoardCard
           board={mockBoard2}
           match={mockMatch2}
@@ -332,7 +290,7 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
       </div>
 
       {/* Right 2 (Bottom-Right of Section): TVBoardCard Board 3 Calling */}
-      <div className="hidden xl:block absolute right-2 2xl:-right-10 bottom-8 2xl:bottom-12 w-64 2xl:w-72 -rotate-2 hover:rotate-0 hover:scale-105 transition-all duration-300 opacity-40 hover:opacity-100 z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-auto cursor-default">
+      <div className="absolute -right-10 sm:-right-4 md:right-0 xl:right-2 2xl:-right-10 bottom-4 sm:bottom-6 xl:bottom-8 2xl:bottom-12 w-60 sm:w-64 2xl:w-72 -rotate-4 xl:-rotate-2 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
         <TVBoardCard
           board={mockBoard3Calling}
           match={mockMatch3Calling}
