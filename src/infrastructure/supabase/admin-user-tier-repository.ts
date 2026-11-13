@@ -74,18 +74,37 @@ export function createSupabaseAdminUserTierRepository(db: Db): AdminUserTierRepo
 
     async setUserTier(input: SetUserTierInput): Promise<Result<true>> {
       const now = new Date();
-      const { error } = await db.from('account_subscriptions').upsert(
-        {
-          user_id: input.userId,
-          tier: input.tier,
-          status: 'active',
-          current_period_end: input.periodEnd,
-          subscribed_at: now.toISOString(),
-          cycle_anchor_day: now.getUTCDate(),
-          updated_at: now.toISOString(),
-        },
+      const payload: Database['public']['Tables']['account_subscriptions']['Insert'] = {
+        user_id: input.userId,
+        tier: input.tier,
+        status: 'active',
+        current_period_end: input.periodEnd,
+        subscribed_at: now.toISOString(),
+        cycle_anchor_day: now.getUTCDate(),
+        updated_at: now.toISOString(),
+      };
+
+      let { error } = await db.from('account_subscriptions').upsert(
+        payload,
         { onConflict: 'user_id' }
       );
+
+      // Graceful fallback: If current_period_end column is not yet present in PostgREST schema cache
+      // and periodEnd is null (permanent tier), retry without current_period_end
+      if (
+        error &&
+        input.periodEnd === null &&
+        typeof error.message === 'string' &&
+        error.message.includes('current_period_end')
+      ) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.current_period_end;
+        const retryResult = await db.from('account_subscriptions').upsert(
+          fallbackPayload,
+          { onConflict: 'user_id' }
+        );
+        error = retryResult.error;
+      }
 
       if (error) {
         console.error('Error updating user tier:', error);
