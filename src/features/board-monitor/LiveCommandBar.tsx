@@ -448,12 +448,23 @@ export function LiveCommandBar({
             </DropdownMenuItem>
 
             {/* Edit Tournament Settings */}
-            <DropdownMenuItem asChild className="cursor-pointer">
-              <Link href={`/dashboard/tournaments/${tournamentId}/edit`} className="flex items-center gap-2.5">
+            {status === 'completed' || status === 'cancelled' ? (
+              <DropdownMenuItem
+                disabled
+                className="cursor-not-allowed opacity-50 flex items-center gap-2.5"
+                title={tMonitor('liveNavSettingsLocked')}
+              >
                 <Settings className="size-4 text-muted-foreground shrink-0" />
                 <span>{t('editTournament')}</span>
-              </Link>
-            </DropdownMenuItem>
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link href={`/dashboard/tournaments/${tournamentId}/edit`} className="flex items-center gap-2.5">
+                  <Settings className="size-4 text-muted-foreground shrink-0" />
+                  <span>{t('editTournament')}</span>
+                </Link>
+              </DropdownMenuItem>
+            )}
 
             <DropdownMenuSeparator className="my-1 bg-border/40" />
 

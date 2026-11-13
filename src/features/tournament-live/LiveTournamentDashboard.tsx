@@ -450,6 +450,7 @@ function LiveTournamentDashboardInner({
           onSelectTab={setCurrentTab}
           tournamentId={tournament.id}
           unconfirmedCount={isOpen ? unconfirmedCount : undefined}
+          isSettingsLocked={tournament.status === 'completed' || tournament.status === 'cancelled'}
         />
 
         {/* Tab Content Canvas */}

@@ -17,6 +17,7 @@ export interface LiveSideNavProps {
   tournamentId: string;
   unconfirmedCount?: number;
   className?: string;
+  isSettingsLocked?: boolean;
 }
 
 export function LiveSideNav({
@@ -25,6 +26,7 @@ export function LiveSideNav({
   tournamentId,
   unconfirmedCount = 0,
   className,
+  isSettingsLocked = false,
 }: LiveSideNavProps) {
   const t = useTranslations('Tournament.boardMonitor');
   const [isPinned, setIsPinned] = useState(false);
@@ -142,7 +144,31 @@ export function LiveSideNav({
 
         {/* Bottom: Settings / Edit Link & Pin/Hover Toggle */}
         <div className="flex flex-col items-stretch gap-2 w-full px-2.5">
-          {isPinned ? (
+          {isSettingsLocked ? (
+            <TooltipGuide content={t('liveNavSettingsLocked')} side="right">
+              <span className="w-full block cursor-not-allowed">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled
+                  aria-disabled="true"
+                  className="w-full h-10 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground opacity-50 cursor-not-allowed overflow-hidden pointer-events-none"
+                >
+                  <Settings className="size-5 shrink-0" />
+                  <span
+                    className={cn(
+                      'truncate text-xs font-semibold whitespace-nowrap',
+                      isPinned
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200'
+                    )}
+                  >
+                    {t('liveNavSettings')}
+                  </span>
+                </Button>
+              </span>
+            </TooltipGuide>
+          ) : isPinned ? (
             <Button
               asChild
               variant="ghost"
@@ -240,13 +266,26 @@ export function LiveSideNav({
         })}
 
         {/* Settings link */}
-        <Link
-          href={`/dashboard/tournaments/${tournamentId}/edit`}
-          className="flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <Settings className="size-5" />
-          <span className="mt-0.5">{t('liveNavSettings')}</span>
-        </Link>
+        {isSettingsLocked ? (
+          <TooltipGuide content={t('liveNavSettingsLocked')} side="top">
+            <span
+              role="button"
+              aria-disabled="true"
+              className="flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold text-muted-foreground opacity-50 cursor-not-allowed select-none"
+            >
+              <Settings className="size-5" />
+              <span className="mt-0.5">{t('liveNavSettings')}</span>
+            </span>
+          </TooltipGuide>
+        ) : (
+          <Link
+            href={`/dashboard/tournaments/${tournamentId}/edit`}
+            className="flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Settings className="size-5" />
+            <span className="mt-0.5">{t('liveNavSettings')}</span>
+          </Link>
+        )}
       </nav>
     </>
   );

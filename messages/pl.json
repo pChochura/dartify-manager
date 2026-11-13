@@ -1689,6 +1689,7 @@
       "liveNavBracket": "Drabinka",
       "liveNavRoster": "Zawodnicy",
       "liveNavSettings": "Ustawienia",
+      "liveNavSettingsLocked": "Ustawienia są zablokowane, ponieważ turniej został zakończony.",
       "liveNavCollapse": "Zwiń panel",
       "liveNavExpand": "Przypnij panel",
       "boardDrawerTitle": "Tarcza #{number}",

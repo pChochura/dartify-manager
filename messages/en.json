@@ -1689,6 +1689,7 @@
       "liveNavBracket": "Bracket",
       "liveNavRoster": "Roster",
       "liveNavSettings": "Settings",
+      "liveNavSettingsLocked": "Settings are locked because the tournament has ended.",
       "liveNavCollapse": "Collapse sidebar",
       "liveNavExpand": "Pin sidebar",
       "boardDrawerTitle": "Board #{number}",
