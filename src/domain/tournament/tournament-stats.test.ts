@@ -177,6 +177,40 @@ describe('computeTournamentPlayerStats', () => {
     expect(bob?.doublePercentage).toBe(0);
   });
 
+  it('respects explicit darts_at_double when present on tournament throws', () => {
+    const p1 = playerRow('p1', { nickname: 'Alice' });
+    const p2 = playerRow('p2', { nickname: 'Bob' });
+    const m1 = matchRow({
+      id: 'm1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      winner_id: 'p1',
+      player1_legs_won: 1,
+      player2_legs_won: 0,
+      status: 'completed',
+    });
+
+    const throws = [
+      // Alice: 2 missed darts at double before checking out on 3rd dart (darts_at_double = 3, hit = 1)
+      throwRow({ player_id: 'p1', score_before: 40, score_after: 0, points_scored: 40, darts_at_double: 3 }),
+      // Bob: Visit with score_before 40, but player explicitly set up with 0 darts at double
+      throwRow({ player_id: 'p2', score_before: 40, score_after: 20, points_scored: 20, darts_at_double: 0 }),
+    ];
+
+    const result = computeTournamentPlayerStats([m1], [p1, p2], [], throws);
+    const alice = result.allPlayerStats.find((s) => s.player.id === 'p1');
+    const bob = result.allPlayerStats.find((s) => s.player.id === 'p2');
+
+    expect(alice?.doublesHit).toBe(1);
+    expect(alice?.doublesAttempts).toBe(3);
+    expect(alice?.doublePercentage).toBe(33.3);
+
+    // Bob had 0 double attempts because darts_at_double was explicitly 0
+    expect(bob?.doublesHit).toBe(0);
+    expect(bob?.doublesAttempts).toBe(0);
+    expect(bob?.doublePercentage).toBeNull();
+  });
+
   it('returns null double percentage when a player had zero double attempts', () => {
     const p1 = playerRow('p1', { nickname: 'Alice' });
     const result = computeTournamentPlayerStats([], [p1], [], []);

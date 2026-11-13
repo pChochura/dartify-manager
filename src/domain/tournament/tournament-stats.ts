@@ -120,12 +120,20 @@ export function computeTournamentPlayerStats(
       const pts = Number(th.points_scored ?? 0);
       const scoreAfter = th.score_after != null ? Number(th.score_after) : null;
       const scoreBefore = th.score_before != null ? Number(th.score_before) : null;
+      const dartsAtDouble =
+        th.darts_at_double != null && !isNaN(Number(th.darts_at_double))
+          ? Number(th.darts_at_double)
+          : null;
       const matchLegKey = `${th.match_id}_${th.leg_number ?? 1}`;
 
       // Checkout attempt & hit detection
       if (scoreAfter === 0 && !isBust) {
         doublesHit += 1;
-        doublesAttempts += 1;
+        if (dartsAtDouble != null && dartsAtDouble > 0) {
+          doublesAttempts += dartsAtDouble;
+        } else {
+          doublesAttempts += 1;
+        }
         if (highestCheckout === null || pts > highestCheckout) {
           highestCheckout = pts;
         }
@@ -144,7 +152,9 @@ export function computeTournamentPlayerStats(
           const totalLegDarts = legThrows.reduce((sum, t) => sum + resolveVisitDarts(t), 0);
           legDartsWon[matchLegKey] = totalLegDarts;
         }
-      } else if (scoreBefore !== null && scoreBefore <= 50) {
+      } else if (dartsAtDouble != null && dartsAtDouble > 0) {
+        doublesAttempts += dartsAtDouble;
+      } else if (dartsAtDouble === null && scoreBefore !== null && scoreBefore <= 50) {
         doublesAttempts += 1;
       }
 
