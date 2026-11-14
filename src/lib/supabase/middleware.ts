@@ -1,4 +1,4 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 import { Database } from '@/types/database';
 
@@ -41,75 +41,50 @@ export async function updateSession(request: NextRequest) {
     });
   }
 
+  function redirectWithCookies(url: URL) {
+    const redirect = NextResponse.redirect(url);
+    for (const cookie of response.cookies.getAll()) {
+      redirect.cookies.set(cookie);
+    }
+    for (const header of ['cache-control', 'expires', 'pragma']) {
+      const value = response.headers.get(header);
+      if (value) redirect.headers.set(header, value);
+    }
+    return redirect;
+  }
+
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value;
+        getAll() {
+          return request.cookies.getAll();
         },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value,
-            ...options,
-          });
-          response = NextResponse.next({
+        setAll(cookiesToSet, headers) {
+          for (const { name, value } of cookiesToSet) {
+            request.cookies.set(name, value);
+          }
+          requestHeaders.set('cookie', request.headers.get('cookie') ?? '');
+          const nextResponse = NextResponse.next({
             request: {
               headers: requestHeaders,
             },
           });
-          response.cookies.set({
-            name,
-            value,
-            ...options,
-          });
-          if (chosenLocale) {
-            response.cookies.set('NEXT_LOCALE', chosenLocale, {
-              path: '/',
-              maxAge: 60 * 60 * 24 * 365,
-              sameSite: 'lax',
-            });
+          for (const cookie of response.cookies.getAll()) {
+            nextResponse.cookies.set(cookie);
           }
-          if (themeParam === 'dark' || themeParam === 'light') {
-            response.cookies.set('theme', themeParam, {
-              path: '/',
-              maxAge: 60 * 60 * 24 * 365,
-              sameSite: 'lax',
-            });
+          for (const header of ['cache-control', 'expires', 'pragma']) {
+            const value = response.headers.get(header);
+            if (value) nextResponse.headers.set(header, value);
           }
-        },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value: '',
-            ...options,
-          });
-          response = NextResponse.next({
-            request: {
-              headers: requestHeaders,
-            },
-          });
-          response.cookies.set({
-            name,
-            value: '',
-            ...options,
-          });
-          if (chosenLocale) {
-            response.cookies.set('NEXT_LOCALE', chosenLocale, {
-              path: '/',
-              maxAge: 60 * 60 * 24 * 365,
-              sameSite: 'lax',
-            });
+          for (const { name, value, options } of cookiesToSet) {
+            nextResponse.cookies.set(name, value, options);
           }
-          if (themeParam === 'dark' || themeParam === 'light') {
-            response.cookies.set('theme', themeParam, {
-              path: '/',
-              maxAge: 60 * 60 * 24 * 365,
-              sameSite: 'lax',
-            });
+          for (const [name, value] of Object.entries(headers)) {
+            nextResponse.headers.set(name, value);
           }
+          response = nextResponse;
         },
       },
     }
@@ -126,7 +101,7 @@ export async function updateSession(request: NextRequest) {
   if (isProtectedPath && !user) {
     const loginUrl = new URL('/auth/login', request.url);
     loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
+    return redirectWithCookies(loginUrl);
   }
 
   // Multi-Device Session Verification & Activity Heartbeat
@@ -143,7 +118,7 @@ export async function updateSession(request: NextRequest) {
       // If this session was remotely revoked or terminated, sign out
       if (activeSession && activeSession.is_active === false) {
         await supabase.auth.signOut();
-        const responseRedirect = NextResponse.redirect(new URL('/auth/login?reason=session_revoked', request.url));
+        const responseRedirect = redirectWithCookies(new URL('/auth/login?reason=session_revoked', request.url));
         responseRedirect.cookies.delete('dartify_session_token');
         return responseRedirect;
       }
@@ -168,7 +143,7 @@ export async function updateSession(request: NextRequest) {
   // If already logged in, redirect away from login/register to dashboard
   const isAuthPage = request.nextUrl.pathname === '/auth/login' || request.nextUrl.pathname === '/auth/register';
   if (isAuthPage && user) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return redirectWithCookies(new URL('/dashboard', request.url));
   }
 
   return response;
