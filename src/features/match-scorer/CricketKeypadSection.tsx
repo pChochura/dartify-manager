@@ -10,56 +10,49 @@ import {
   type CricketMultiplier,
   type CricketDart,
   type CricketTurnResult,
+  calculateMinimumDartsForCricketHits,
+  canAddCricketDart,
 } from '@/domain/match/cricket-engine';
 
 interface CricketKeypadSectionProps {
   activeDarts: CricketDart[];
-  selectedSlotIndex: number;
-  selectedMultiplier: CricketMultiplier;
+  selectedSlotIndex?: number;
+  selectedMultiplier?: CricketMultiplier;
   previewResult: CricketTurnResult | null;
   isSubmitting?: boolean;
   canUndoDart?: boolean;
   canUndoTurn?: boolean;
-  onSelectSlot: (index: number) => void;
-  onSelectMultiplier: (multiplier: CricketMultiplier) => void;
+  onSelectSlot?: (index: number) => void;
+  onSelectMultiplier?: (multiplier: CricketMultiplier) => void;
   onTargetPress?: (target: CricketTarget) => void;
   onMissPress: () => void;
   onBackspace?: () => void;
   onClear?: () => void;
+  onRemoveDart?: (index: number) => void;
   onUndoDart: () => void;
   onSubmitTurn: () => void;
   deadTargets?: Set<CricketTarget>;
   className?: string;
 }
 
-function formatDartLabel(dart: CricketDart | undefined, tBull: string, tMiss: string): string {
-  if (!dart) return '—';
-  if (dart === 'miss') return tMiss;
-
-  const prefix = dart.multiplier === 3 ? 'T' : dart.multiplier === 2 ? 'D' : 'S';
-  const targetLabel = dart.target === 25 ? tBull : String(dart.target);
-  return `${prefix}${targetLabel}`;
-}
-
 export function CricketKeypadSection({
   activeDarts,
-  selectedSlotIndex,
-  selectedMultiplier,
   previewResult,
   isSubmitting = false,
   canUndoDart = false,
   canUndoTurn = false,
-  onSelectSlot,
-  onSelectMultiplier,
   onMissPress,
+  onClear,
+  onRemoveDart,
   onUndoDart,
   onSubmitTurn,
   className,
 }: CricketKeypadSectionProps) {
   const t = useTranslations('MatchScorer.cricket');
 
-  const dartSlots = [0, 1, 2];
   const isTurnReady = activeDarts.length > 0;
+  const dartsUsed = calculateMinimumDartsForCricketHits(activeDarts);
+  const canMiss = canAddCricketDart(activeDarts, 'miss');
   const pointsScored = previewResult?.pointsScoredByThrower ?? 0;
   const marksAdded = previewResult?.marksAddedThisTurn ?? 0;
 
@@ -70,71 +63,76 @@ export function CricketKeypadSection({
         className
       )}
     >
-      {/* Tray: 3 Dart Slots + Multiplier Switcher (All in one unified row) */}
-      <div className="grid grid-cols-[1fr_auto] items-stretch gap-2 md:gap-3">
-        {/* 3 Dart Slots */}
-        <div className="grid grid-cols-3 gap-1.5 md:gap-2.5">
-          {dartSlots.map((slotIndex) => {
-            const dart = activeDarts[slotIndex];
-            const isCurrent = selectedSlotIndex === slotIndex;
-            const isFilled = dart !== undefined;
-
-            return (
-              <Button
-                key={slotIndex}
-                type="button"
-                variant="outline"
-                static
-                onClick={() => onSelectSlot(slotIndex)}
-                className={cn(
-                  'h-10 sm:h-11 md:h-13 lg:h-14 px-2 md:px-4 flex items-center justify-center gap-1.5 md:gap-2 rounded-lg md:rounded-xl border font-mono transition-none text-xs md:text-sm lg:text-base shadow-none cursor-pointer',
-                  isCurrent
-                    ? 'border-primary bg-primary/10 text-primary hover:bg-primary/15'
-                    : isFilled
-                    ? 'border-border/60 bg-card text-foreground font-bold hover:bg-muted/40 hover:border-border'
-                    : 'border-dashed border-border/40 bg-muted/10 text-muted-foreground/50 hover:bg-muted/30 hover:border-border/60'
-                )}
-              >
-                <span className="text-[10px] md:text-xs text-muted-foreground font-semibold">
-                  D{slotIndex + 1}:
-                </span>
-                <span className="font-bold truncate">
-                  {formatDartLabel(dart, t('bull'), t('miss'))}
-                </span>
-              </Button>
-            );
-          })}
+      {/* Tray: Hits In Progress (Up to 9 clicks, ignoring throw multipliers) */}
+      <div className="w-full flex items-center justify-between gap-2 px-3 py-2 md:py-2.5 rounded-lg md:rounded-xl border border-border/40 bg-card/60 backdrop-blur-xs min-h-[44px] md:min-h-[50px]">
+        {/* Left: Hits chip strip or prompt */}
+        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-0.5">
+          {activeDarts.length === 0 ? (
+            <span className="text-xs md:text-sm text-muted-foreground/70 font-medium truncate select-none">
+              {t('tapTargetPrompt')}
+            </span>
+          ) : (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {activeDarts.map((dart, idx) => {
+                const isMiss = dart === 'miss';
+                const label = isMiss ? t('miss') : dart.target === 25 ? t('bull') : String(dart.target);
+                return (
+                  <Button
+                    key={idx}
+                    type="button"
+                    variant="ghost"
+                    static
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onRemoveDart) {
+                        onRemoveDart(idx);
+                      } else {
+                        onUndoDart();
+                      }
+                    }}
+                    title={t('removeHit')}
+                    className={cn(
+                      'h-7 sm:h-8 px-2 sm:px-2.5 rounded-md flex items-center gap-1 text-xs sm:text-sm font-mono font-bold select-none cursor-pointer border transition-colors shadow-none group',
+                      isMiss
+                        ? 'border-border/60 bg-muted/30 text-muted-foreground hover:bg-destructive/15 hover:border-destructive/40 hover:text-destructive'
+                        : 'border-primary/50 bg-primary/10 text-primary hover:bg-destructive/15 hover:border-destructive/40 hover:text-destructive'
+                    )}
+                  >
+                    <span>{label}</span>
+                    <span className="text-[10px] opacity-40 group-hover:opacity-100 group-hover:text-destructive font-sans">
+                      ×
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Multiplier Modifier Buttons (Segmented group: outer rounded container, contiguous inner buttons) */}
-        <div className="flex items-stretch border border-border/40 divide-x divide-border/40 shrink-0 rounded-lg md:rounded-xl overflow-hidden bg-muted/15">
-          {(
-            [
-              { value: 1 as CricketMultiplier, label: '1x', title: t('single') },
-              { value: 2 as CricketMultiplier, label: '2x', title: t('double') },
-              { value: 3 as CricketMultiplier, label: '3x', title: t('triple') },
-            ] as const
-          ).map(({ value, label, title }) => {
-            const isActive = selectedMultiplier === value;
-            return (
-              <Button
-                key={value}
-                type="button"
-                variant="ghost"
-                static
-                onClick={() => onSelectMultiplier(value)}
-                className={cn(
-                  'h-10 sm:h-11 md:h-13 lg:h-14 px-3 sm:px-4 md:px-6 rounded-none text-xs md:text-sm lg:text-base font-mono font-black transition-none shadow-none cursor-pointer border-0',
-                  isActive
-                    ? 'bg-card text-foreground font-black'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
-                )}
-                title={title}
-              >
-                {label}
-              </Button>
-            );
-          })}
+        {/* Right: Counter badge & optional Clear button */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {activeDarts.length > 0 && onClear && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              static
+              onClick={onClear}
+              className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive font-medium border-0 shadow-none cursor-pointer"
+            >
+              {t('clearTurn')}
+            </Button>
+          )}
+          <span
+            className={cn(
+              'px-2 py-0.5 rounded-full text-xs font-mono font-bold border select-none',
+              activeDarts.length > 0
+                ? 'border-primary/40 bg-primary/10 text-primary'
+                : 'border-border/40 bg-muted/20 text-muted-foreground/60'
+            )}
+          >
+            {t('turnProgress', { darts: dartsUsed, hits: activeDarts.length })}
+          </span>
         </div>
       </div>
 
@@ -146,8 +144,9 @@ export function CricketKeypadSection({
           variant="outline"
           size="lg"
           static
+          disabled={!canMiss}
           onClick={onMissPress}
-          className="h-11 sm:h-12 md:h-14 lg:h-16 px-4 sm:px-6 md:px-8 lg:px-10 rounded-lg md:rounded-xl border border-border/60 bg-card hover:bg-muted/45 hover:border-border text-foreground/80 hover:text-foreground font-bold text-xs sm:text-sm md:text-base tracking-wide shadow-none cursor-pointer transition-none"
+          className="h-11 sm:h-12 md:h-14 lg:h-16 px-4 sm:px-6 md:px-8 lg:px-10 rounded-lg md:rounded-xl border border-border/60 bg-card hover:bg-muted/45 hover:border-border text-foreground/80 hover:text-foreground font-bold text-xs sm:text-sm md:text-base tracking-wide shadow-none cursor-pointer transition-none disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {t('miss')}
         </Button>

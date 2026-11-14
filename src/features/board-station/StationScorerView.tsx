@@ -20,6 +20,7 @@ import {
   type CricketTarget,
   type CricketMultiplier,
   type CricketDart,
+  canAddCricketDart,
 } from '@/domain/match/cricket-engine';
 import {
   addCricketDart,
@@ -389,25 +390,40 @@ export function StationScorerView({
   const handleCricketTargetPress = useCallback((target: CricketTarget) => {
     const dart: CricketDart = {
       target,
-      multiplier: target === 25 ? (Math.min(cricketMultiplier, 2) as 1 | 2) : cricketMultiplier,
+      multiplier: 1,
     };
-    const res = addCricketDart(cricketDarts, dart, cricketSlotIndex);
-    setCricketDarts(res.nextDarts);
-    setCricketSlotIndex(res.nextSlotIndex);
-    setCricketMultiplier(1);
-  }, [cricketMultiplier, cricketDarts, cricketSlotIndex]);
+    setCricketDarts((prev) => {
+      if (!canAddCricketDart(prev, dart)) return prev;
+      const res = addCricketDart(prev, dart);
+      setCricketSlotIndex(res.nextSlotIndex);
+      return res.nextDarts;
+    });
+  }, []);
 
   const handleCricketMissPress = useCallback(() => {
-    const res = addCricketDart(cricketDarts, 'miss', cricketSlotIndex);
-    setCricketDarts(res.nextDarts);
-    setCricketSlotIndex(res.nextSlotIndex);
-  }, [cricketDarts, cricketSlotIndex]);
+    setCricketDarts((prev) => {
+      if (!canAddCricketDart(prev, 'miss')) return prev;
+      const res = addCricketDart(prev, 'miss');
+      setCricketSlotIndex(res.nextSlotIndex);
+      return res.nextDarts;
+    });
+  }, []);
 
   const handleCricketBackspace = useCallback(() => {
-    const res = removeCricketDart(cricketDarts, cricketSlotIndex);
-    setCricketDarts(res.nextDarts);
-    setCricketSlotIndex(res.nextSlotIndex);
-  }, [cricketDarts, cricketSlotIndex]);
+    setCricketDarts((prev) => {
+      const res = removeCricketDart(prev);
+      setCricketSlotIndex(res.nextSlotIndex);
+      return res.nextDarts;
+    });
+  }, []);
+
+  const handleCricketRemoveDart = useCallback((index: number) => {
+    setCricketDarts((prev) => {
+      const res = removeCricketDart(prev, index);
+      setCricketSlotIndex(res.nextSlotIndex);
+      return res.nextDarts;
+    });
+  }, []);
 
   const handleCricketClear = useCallback(() => {
     setCricketDarts([]);
@@ -544,6 +560,7 @@ export function StationScorerView({
               cricketPreviewResult ? cricketPreviewResult.updatedState.player2Score : undefined
             }
             previewResult={cricketPreviewResult}
+            activeDarts={cricketDarts}
             canChangeStarter={controller.canChangeStarter}
             onSelectStarter={controller.setStarter}
             onTargetPress={handleCricketTargetPress}
@@ -568,6 +585,7 @@ export function StationScorerView({
             onMissPress={handleCricketMissPress}
             onBackspace={handleCricketBackspace}
             onClear={handleCricketClear}
+            onRemoveDart={handleCricketRemoveDart}
             onUndoDart={handleCricketUndoDart}
             onSubmitTurn={handleCricketSubmitTurn}
             className="mt-auto"

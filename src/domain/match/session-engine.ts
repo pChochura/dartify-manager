@@ -12,6 +12,7 @@ import {
   processCricketTurn,
   isCricketMode,
   resolveCricketVariant,
+  calculateMinimumDartsForCricketHits,
 } from './cricket-engine';
 import type { Match, MatchConfig, Throw } from './types';
 import type { MatchRow, ThrowRow } from '@/types/rows';
@@ -502,6 +503,9 @@ export function reduceMatchSession(
         throwerSlot: isP1 ? 1 : 2,
         createdAt: throwTimestamp,
         cricketDarts: action.darts,
+        dartsThrown: turnResult.isLegWon
+          ? Math.max(1, Math.min(3, calculateMinimumDartsForCricketHits(action.darts)))
+          : 3,
       };
 
       const baseNextState: MatchSessionState = {

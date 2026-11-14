@@ -1,4 +1,5 @@
 export const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 25] as const;
+export const MAX_CRICKET_DARTS_PER_TURN = 9;
 
 export type CricketTarget = (typeof CRICKET_TARGETS)[number];
 
@@ -234,6 +235,72 @@ export function calculateMPR(totalMarks: number, totalDarts: number): number {
   return Math.round(mpr * 100) / 100;
 }
 
+/**
+ * Calculates the minimum physical darts required to produce the hits in this turn,
+ * assuming maximum possible multipliers (triples on 15-20, doubles on Bull).
+ */
+export function calculateMinimumDartsForCricketHits(darts: CricketDart[]): number {
+  let misses = 0;
+  const targetMarks: Partial<Record<CricketTarget, number>> = {};
+
+  for (const d of darts) {
+    if (d === 'miss') {
+      misses += 1;
+    } else {
+      targetMarks[d.target] = (targetMarks[d.target] ?? 0) + (d.multiplier ?? 1);
+    }
+  }
+
+  let dartsRequired = misses;
+
+  for (const [targetStr, marks] of Object.entries(targetMarks)) {
+    if (!marks || marks <= 0) continue;
+    const target = Number(targetStr) as CricketTarget;
+    // Bull max per dart is 2 (Double Bull = 50 pts, 2 marks)
+    // Non-bull targets (15-20) max per dart is 3 (Triple = 3 marks)
+    const maxMarksPerDart = target === 25 ? 2 : 3;
+    dartsRequired += Math.ceil(marks / maxMarksPerDart);
+  }
+
+  return dartsRequired;
+}
+
+/**
+ * Returns the set of distinct non-miss target sectors hit in this turn.
+ */
+export function getDistinctCricketSectors(darts: CricketDart[]): Set<CricketTarget> {
+  const sectors = new Set<CricketTarget>();
+  for (const d of darts) {
+    if (d !== 'miss') {
+      sectors.add(d.target);
+    }
+  }
+  return sectors;
+}
+
+/**
+ * Validates whether a candidate dart or miss can physically be added to this turn:
+ * 1. Total hits cannot exceed MAX_CRICKET_DARTS_PER_TURN (9).
+ * 2. Cannot throw on more than 3 distinct target sectors.
+ * 3. Cannot exceed a physical budget of 3 darts (accounting for multipliers).
+ */
+export function canAddCricketDart(currentDarts: CricketDart[], candidate: CricketDart): boolean {
+  if (currentDarts.length >= MAX_CRICKET_DARTS_PER_TURN) {
+    return false;
+  }
+
+  const nextDarts = [...currentDarts, candidate];
+
+  // Distinct non-miss sectors cannot exceed 3
+  const distinctSectors = getDistinctCricketSectors(nextDarts);
+  if (distinctSectors.size > 3) {
+    return false;
+  }
+
+  // Minimum darts requirement cannot exceed 3 physical darts
+  return calculateMinimumDartsForCricketHits(nextDarts) <= 3;
+}
+
 export function reconstructCricketLegState(
   chronologicalThrows: Array<{
     playerId: string;
@@ -272,6 +339,7 @@ export function calculatePlayerMPR(
   throws: Array<{
     playerId: string;
     cricketDarts?: CricketDart[];
+    dartsThrown?: number | null;
   }>,
   targetPlayerId: string
 ): number {
@@ -282,11 +350,12 @@ export function calculatePlayerMPR(
     if (th.playerId !== targetPlayerId) continue;
     if (th.cricketDarts && th.cricketDarts.length > 0) {
       for (const d of th.cricketDarts) {
-        totalDarts += 1;
         if (d !== 'miss') {
           totalMarks += d.target === 25 ? Math.min(d.multiplier, 2) : d.multiplier;
         }
       }
+      const dartsForThrow = th.dartsThrown ?? 3;
+      totalDarts += dartsForThrow;
     }
   }
 

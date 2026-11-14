@@ -8,9 +8,11 @@ import { cn } from '@/lib/utils';
 import {
   CRICKET_TARGETS,
   type CricketTarget,
+  type CricketDart,
   type CricketPlayerMarks,
   type CricketTurnResult,
   getCricketTargetStatus,
+  canAddCricketDart,
 } from '@/domain/match/cricket-engine';
 
 interface CricketScoreboardProps {
@@ -32,6 +34,7 @@ interface CricketScoreboardProps {
   previewScoreP1?: number;
   previewScoreP2?: number;
   previewResult?: CricketTurnResult | null;
+  activeDarts?: CricketDart[];
   onTargetPress?: (target: CricketTarget) => void;
   canChangeStarter?: boolean;
   onSelectStarter?: (playerId: string) => void;
@@ -130,6 +133,7 @@ export function CricketScoreboard({
   previewScoreP1,
   previewScoreP2,
   previewResult,
+  activeDarts,
   onTargetPress,
   canChangeStarter = false,
   onSelectStarter,
@@ -344,16 +348,24 @@ export function CricketScoreboard({
           const p1MarksCount = displayP1Marks[target] ?? 0;
           const p2MarksCount = displayP2Marks[target] ?? 0;
 
-          const p1IsPending =
-            previewMarksP1 && previewMarksP1[target] !== player1Marks[target];
-          const p2IsPending =
-            previewMarksP2 && previewMarksP2[target] !== player2Marks[target];
-
           const pendingPoints = pendingPointsByTarget.get(target) ?? 0;
           const p1PendingPoints = activeThrowerSlot === 1 && pendingPoints > 0 ? pendingPoints : 0;
           const p2PendingPoints = activeThrowerSlot === 2 && pendingPoints > 0 ? pendingPoints : 0;
 
+          const p1IsPending =
+            (previewMarksP1 && previewMarksP1[target] !== player1Marks[target]) ||
+            p1PendingPoints > 0;
+          const p2IsPending =
+            (previewMarksP2 && previewMarksP2[target] !== player2Marks[target]) ||
+            p2PendingPoints > 0;
+
+          const hitsThisTurn = activeDarts
+            ? activeDarts.filter((d) => d !== 'miss' && d.target === target).length
+            : 0;
+          const isPendingTarget = activeThrowerSlot === 1 ? p1IsPending : p2IsPending;
+
           const targetLabel = target === 25 ? tCricket('bull') : String(target);
+          const canClickTarget = !isDead && canAddCricketDart(activeDarts ?? [], { target, multiplier: 1 });
 
           return (
             <Button
@@ -361,15 +373,22 @@ export function CricketScoreboard({
               type="button"
               variant="ghost"
               static
-              onClick={() => onTargetPress?.(target)}
+              disabled={!canClickTarget}
+              onClick={() => canClickTarget && onTargetPress?.(target)}
               className={cn(
                 'w-full flex-1 min-h-0 px-3 sm:px-6 md:px-8 lg:px-12 grid grid-cols-[1fr_80px_1fr] sm:grid-cols-[1fr_100px_1fr] md:grid-cols-[1fr_130px_1fr] lg:grid-cols-[1fr_160px_1fr] items-center hover:bg-muted/35 active:bg-muted/50 transition-none select-none cursor-pointer rounded-none border-0 shadow-none group',
-                isDead && 'opacity-40 bg-muted/5'
+                isDead && 'opacity-40 bg-muted/5 cursor-not-allowed hover:bg-muted/5',
+                !isDead && !canClickTarget && 'opacity-35 cursor-not-allowed hover:bg-transparent'
               )}
             >
               {/* P1 Column Cell */}
               <div className="flex items-center justify-center gap-2 md:gap-4 lg:gap-6 min-w-0">
                 <CricketMark marks={p1MarksCount} isPending={p1IsPending} />
+                {activeThrowerSlot === 1 && hitsThisTurn > 0 && (
+                  <span className="text-[10px] sm:text-xs font-mono font-bold text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 shrink-0">
+                    ×{hitsThisTurn}
+                  </span>
+                )}
                 {p1PendingPoints > 0 && (
                   <span className="text-xs sm:text-sm md:text-base lg:text-lg font-mono font-black text-primary animate-pulse">
                     +{p1PendingPoints}
@@ -383,6 +402,10 @@ export function CricketScoreboard({
                   'h-8 sm:h-9 md:h-11 lg:h-12 px-2 sm:px-4 md:px-6 flex items-center justify-center gap-1.5 font-mono font-black text-base sm:text-lg md:text-xl lg:text-2xl border border-border/40 select-none rounded-lg md:rounded-xl group-hover:border-border/80 group-hover:bg-muted/40 transition-colors',
                   isDead
                     ? 'border-border/20 bg-muted/10 text-muted-foreground line-through'
+                    : isPendingTarget
+                    ? 'border-primary/60 bg-primary/10 text-primary shadow-xs'
+                    : !canClickTarget
+                    ? 'border-border/20 bg-muted/10 text-muted-foreground/60'
                     : 'bg-muted/20 text-foreground'
                 )}
               >
@@ -395,6 +418,11 @@ export function CricketScoreboard({
                 {p2PendingPoints > 0 && (
                   <span className="text-xs sm:text-sm md:text-base lg:text-lg font-mono font-black text-primary animate-pulse">
                     +{p2PendingPoints}
+                  </span>
+                )}
+                {activeThrowerSlot === 2 && hitsThisTurn > 0 && (
+                  <span className="text-[10px] sm:text-xs font-mono font-bold text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 shrink-0">
+                    ×{hitsThisTurn}
                   </span>
                 )}
                 <CricketMark marks={p2MarksCount} isPending={p2IsPending} />
