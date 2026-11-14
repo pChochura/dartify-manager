@@ -93,7 +93,11 @@ function LoginForm() {
     }
   };
 
-  const registerHref = `/auth/register${nextUrl ? `?next=${encodeURIComponent(nextUrl)}` : ''}`;
+  const roleParam = searchParams.get('role');
+  const registerParams = new URLSearchParams();
+  if (roleParam) registerParams.set('role', roleParam);
+  if (nextUrl) registerParams.set('next', nextUrl);
+  const registerHref = `/auth/register${registerParams.toString() ? `?${registerParams.toString()}` : ''}`;
 
   return (
     <AuthLayout

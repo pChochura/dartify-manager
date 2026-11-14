@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { CheckboxField } from '@/components/ui/checkbox';
 import { AuthLayout } from '@/components/AuthLayout';
 import { InlineNotice } from '@/components/InlineNotice';
 import { 
@@ -22,19 +24,37 @@ import {
   Loader2, 
   Check, 
   X,
+  Building2,
+  MapPin,
+  Phone,
 } from '@/components/icons';
 
 function RegisterForm() {
   const t = useTranslations('Auth');
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next') || '';
+  const roleParam = searchParams.get('role');
+
+  const initialRequestOrganizer =
+    roleParam === 'organizer' || nextUrl.includes('/dashboard');
+
+  const [requestOrganizer, setRequestOrganizer] = useState(initialRequestOrganizer);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // Organizer application fields
+  const [venueName, setVenueName] = useState('');
+  const [city, setCity] = useState('');
+  const [phone, setPhone] = useState('');
+  const [notes, setNotes] = useState('');
   
+  const [fullNameError, setFullNameError] = useState('');
+  const [venueNameError, setVenueNameError] = useState('');
+  const [cityError, setCityError] = useState('');
   const [emailError, setEmailError] = useState('');
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -46,24 +66,40 @@ function RegisterForm() {
     e.preventDefault();
     setServerError('');
     setEmailError('');
+    setFullNameError('');
+    setVenueNameError('');
+    setCityError('');
+
+    let hasClientError = false;
+
+    if (requestOrganizer) {
+      if (!venueName.trim()) {
+        setVenueNameError(t('venueNameRequired'));
+        hasClientError = true;
+      }
+      if (!city.trim()) {
+        setCityError(t('cityRequired'));
+        hasClientError = true;
+      }
+    }
 
     if (!email) {
       setEmailError(t('emailRequired'));
-      return;
-    }
-
-    if (!validateEmail(email)) {
+      hasClientError = true;
+    } else if (!validateEmail(email)) {
       setEmailError(t('emailInvalid'));
-      return;
+      hasClientError = true;
     }
 
     if (!strength.hasMinLength) {
       setServerError(t('passwordMinLength'));
-      return;
+      hasClientError = true;
+    } else if (password !== confirmPassword) {
+      setServerError(t('passwordsDoNotMatch'));
+      hasClientError = true;
     }
 
-    if (password !== confirmPassword) {
-      setServerError(t('passwordsDoNotMatch'));
+    if (hasClientError) {
       return;
     }
 
@@ -73,7 +109,14 @@ function RegisterForm() {
     formData.append('email', email);
     formData.append('password', password);
     formData.append('confirmPassword', confirmPassword);
-    formData.append('role', 'player');
+    formData.append('role', requestOrganizer ? 'organizer' : 'player');
+    formData.append('requestOrganizer', requestOrganizer ? 'true' : 'false');
+    if (requestOrganizer) {
+      formData.append('venueName', venueName);
+      formData.append('city', city);
+      formData.append('phone', phone);
+      formData.append('notes', notes);
+    }
     if (nextUrl) {
       formData.append('next', nextUrl);
     }
@@ -88,6 +131,12 @@ function RegisterForm() {
           return t('passwordMinLength');
         case 'passwordsDoNotMatch':
           return t('passwordsDoNotMatch');
+        case 'fullNameRequired':
+          return t('fullNameRequired');
+        case 'venueNameRequired':
+          return t('venueNameRequired');
+        case 'cityRequired':
+          return t('cityRequired');
         default:
           if (errKey.toLowerCase().includes('already') || errKey.toLowerCase().includes('exists')) {
             return t('userAlreadyExists');
@@ -119,7 +168,10 @@ function RegisterForm() {
     return 'bg-emerald-500';
   };
 
-  const loginHref = `/auth/login${nextUrl ? `?next=${encodeURIComponent(nextUrl)}` : ''}`;
+  const loginParams = new URLSearchParams();
+  if (requestOrganizer) loginParams.set('role', 'organizer');
+  if (nextUrl) loginParams.set('next', nextUrl);
+  const loginHref = `/auth/login${loginParams.toString() ? `?${loginParams.toString()}` : ''}`;
 
   return (
     <AuthLayout
@@ -133,12 +185,203 @@ function RegisterForm() {
           </Link>
         </span>
       }
+      secondaryCard={
+        requestOrganizer ? (
+          <>
+            {/* Editorial Heading */}
+            <div className="flex flex-col gap-1.5 px-6 pt-7 pb-2 sm:px-8 sm:pt-8 sm:pb-2">
+              <div className="flex items-center gap-2">
+                <Building2 className="size-5 text-primary shrink-0" />
+                <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
+                  {t('organizerSectionTitle')}
+                </h2>
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {t('roleOrganizerDesc')}
+              </p>
+            </div>
+
+            {/* Form Body */}
+            <div className="flex flex-col gap-4 p-6 pt-3 sm:px-8 sm:pb-8">
+              <InlineNotice tone="information">
+                {t('organizerApprovalNotice')}
+              </InlineNotice>
+
+              {/* Club / Venue Name (Required) */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="venueName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('venueName')} <span className="text-destructive">*</span>
+                </Label>
+                <div className="relative">
+                  <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="venueName"
+                    name="venueName"
+                    form="register-form"
+                    type="text"
+                    value={venueName}
+                    onChange={(e) => {
+                      setVenueName(e.target.value);
+                      if (venueNameError) setVenueNameError('');
+                    }}
+                    placeholder={t('venueNamePlaceholder')}
+                    className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-xs sm:text-sm ${
+                      venueNameError ? 'border-destructive focus-visible:ring-destructive/30' : ''
+                    }`}
+                  />
+                </div>
+                {venueNameError ? (
+                  <span className="text-xs font-medium text-destructive">{venueNameError}</span>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground leading-normal">
+                    {t('venueNameHint')}
+                  </p>
+                )}
+              </div>
+
+              {/* City / Region (Required) */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="city" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('city')} <span className="text-destructive">*</span>
+                </Label>
+                <div className="relative">
+                  <MapPin className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="city"
+                    name="city"
+                    form="register-form"
+                    type="text"
+                    value={city}
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      if (cityError) setCityError('');
+                    }}
+                    placeholder={t('cityPlaceholder')}
+                    className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-xs sm:text-sm ${
+                      cityError ? 'border-destructive focus-visible:ring-destructive/30' : ''
+                    }`}
+                  />
+                </div>
+                {cityError ? (
+                  <span className="text-xs font-medium text-destructive">{cityError}</span>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground leading-normal">
+                    {t('cityHint')}
+                  </p>
+                )}
+              </div>
+
+              {/* Contact Phone (Optional) */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {t('phone')}
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground font-normal">
+                    {t('optional')}
+                  </span>
+                </div>
+                <div className="relative">
+                  <Phone className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="phone"
+                    name="phone"
+                    form="register-form"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder={t('phonePlaceholder')}
+                    className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 font-mono text-xs sm:text-sm"
+                  />
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-normal">
+                  {t('phoneHint')}
+                </p>
+              </div>
+
+              {/* Notes / Message to Administrator (Optional) */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="notes" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {t('notes')}
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground font-normal">
+                    {t('optional')}
+                  </span>
+                </div>
+                <Textarea
+                  id="notes"
+                  name="notes"
+                  form="register-form"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder={t('notesPlaceholder')}
+                  rows={3}
+                  className="min-h-[80px] rounded-xl bg-background/35 border-border/70 text-xs sm:text-sm"
+                />
+                <p className="text-[11px] text-muted-foreground leading-normal">
+                  {t('notesHint')}
+                </p>
+              </div>
+
+              {/* Submit CTA */}
+              <Button
+                type="submit"
+                form="register-form"
+                size="default"
+                disabled={loading}
+                className="w-full mt-2 h-11 rounded-xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>{t('creatingAccount')}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{t('registerAsOrganizer')}</span>
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
+              </Button>
+
+              {/* Legal Consent Notice */}
+              <p className="text-center text-xs text-muted-foreground/80 leading-relaxed px-1 pt-1">
+                {t.rich('termsNotice', {
+                  terms: (chunks) => (
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-primary hover:underline"
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                  privacy: (chunks) => (
+                    <Link
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-primary hover:underline"
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                })}
+              </p>
+            </div>
+          </>
+        ) : undefined
+      }
     >
       {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <input type="hidden" name="role" value="player" />
-        {/* Full Name / Nickname */}
+      <form id="register-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <input type="hidden" name="role" value={requestOrganizer ? 'organizer' : 'player'} />
+        <input type="hidden" name="requestOrganizer" value={requestOrganizer ? 'true' : 'false'} />
+
+        {/* Player Nickname */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('fullNamePlayer')}
@@ -147,17 +390,27 @@ function RegisterForm() {
             <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="fullName"
+              name="fullName"
               type="text"
               autoComplete="name"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                if (fullNameError) setFullNameError('');
+              }}
               placeholder={t('fullNamePlayerPlaceholder')}
-              className="pl-10 h-11 rounded-xl bg-background/35 border-border/70"
+              className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 ${
+                fullNameError ? 'border-destructive focus-visible:ring-destructive/30' : ''
+              }`}
             />
           </div>
-          <p className="text-[11px] text-muted-foreground leading-normal">
-            {t('fullNamePlayerHint')}
-          </p>
+          {fullNameError ? (
+            <span className="text-xs font-medium text-destructive">{fullNameError}</span>
+          ) : (
+            <p className="text-[11px] text-muted-foreground leading-normal">
+              {t('fullNamePlayerHint')}
+            </p>
+          )}
         </div>
 
         {/* Email */}
@@ -169,6 +422,7 @@ function RegisterForm() {
             <Mail className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="email"
+              name="email"
               type="email"
               autoComplete="email"
               value={email}
@@ -200,6 +454,7 @@ function RegisterForm() {
             <Lock className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="password"
+              name="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               value={password}
@@ -280,6 +535,7 @@ function RegisterForm() {
             <Lock className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="confirmPassword"
+              name="confirmPassword"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               value={confirmPassword}
@@ -297,51 +553,82 @@ function RegisterForm() {
           )}
         </div>
 
-        {/* Submit CTA */}
-        <Button
-          type="submit"
-          size="default"
-          disabled={loading}
-          className="w-full mt-2 h-11 rounded-xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              <span>{t('creatingAccount')}</span>
-            </>
-          ) : (
-            <>
-              <span>{t('registerAsPlayer')}</span>
-              <ArrowRight className="size-4" />
-            </>
-          )}
-        </Button>
+        {/* Organizer Request Checkbox */}
+        <div className="pt-1">
+          <CheckboxField
+            id="requestOrganizerCheckbox"
+            checked={requestOrganizer}
+            onCheckedChange={(checked) => {
+              const isChecked = checked === true;
+              setRequestOrganizer(isChecked);
+              if (!isChecked) {
+                setVenueNameError('');
+                setCityError('');
+              }
+            }}
+            label={t('includeOrganizerRequest')}
+            description={t('includeOrganizerRequestHint')}
+          />
+        </div>
 
-        {/* Legal Consent Notice */}
-        <p className="text-center text-xs text-muted-foreground/80 leading-relaxed px-1 pt-1">
-          {t.rich('termsNotice', {
-            terms: (chunks) => (
-              <Link
-                href="/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-primary hover:underline"
-              >
-                {chunks}
-              </Link>
-            ),
-            privacy: (chunks) => (
-              <Link
-                href="/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-primary hover:underline"
-              >
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
+        {/* Callout hint when organizer checkbox is checked */}
+        {requestOrganizer ? (
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 flex items-start gap-2.5 text-xs text-muted-foreground mt-1 animate-in fade-in-0 duration-200">
+            <Building2 className="size-4 text-primary shrink-0 mt-0.5" />
+            <div className="flex flex-col gap-0.5">
+              <span className="font-semibold text-foreground">{t('organizerSectionTitle')}</span>
+              <p className="leading-relaxed">{t('organizerContinueHint')}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4 animate-in fade-in-0 duration-200">
+            {/* Submit CTA (Player account) */}
+            <Button
+              type="submit"
+              size="default"
+              disabled={loading}
+              className="w-full mt-2 h-11 rounded-xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('creatingAccount')}</span>
+                </>
+              ) : (
+                <>
+                  <span>{t('registerAsPlayer')}</span>
+                  <ArrowRight className="size-4" />
+                </>
+              )}
+            </Button>
+
+            {/* Legal Consent Notice */}
+            <p className="text-center text-xs text-muted-foreground/80 leading-relaxed px-1 pt-1">
+              {t.rich('termsNotice', {
+                terms: (chunks) => (
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+                privacy: (chunks) => (
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          </div>
+        )}
       </form>
     </AuthLayout>
   );

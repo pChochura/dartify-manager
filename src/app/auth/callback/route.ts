@@ -37,6 +37,27 @@ export async function GET(request: Request) {
 
       if (profile && (profile.role === 'admin' || (profile.role === 'organizer' && profile.organizer_status === 'approved'))) {
         defaultTarget = '/dashboard';
+      } else if (data.user.user_metadata?.request_organizer) {
+        defaultTarget = '/player?tab=settings';
+      }
+
+      // If user requested organizer access during registration, ensure application exists
+      if (data.user.user_metadata?.request_organizer) {
+        const { data: existingApp } = await supabase
+          .from('organizer_applications')
+          .select('id')
+          .eq('user_id', data.user.id)
+          .maybeSingle();
+
+        if (!existingApp) {
+          const meta = data.user.user_metadata;
+          await supabase.rpc('submit_organizer_application', {
+            p_venue_name: (meta.venue_name as string) || '',
+            p_city: (meta.city as string) || undefined,
+            p_phone: (meta.phone as string) || undefined,
+            p_notes: (meta.notes as string) || undefined,
+          });
+        }
       }
     }
   }

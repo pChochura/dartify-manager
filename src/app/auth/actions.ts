@@ -19,6 +19,26 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
   const confirmPassword = formData.get('confirmPassword') as string;
   const fullName = (formData.get('fullName') as string)?.trim();
   const next = (formData.get('next') as string)?.trim();
+
+  // Organizer request fields
+  const requestOrganizer =
+    formData.get('requestOrganizer') === 'true' ||
+    formData.get('role') === 'organizer';
+  const venueName = (formData.get('venueName') as string)?.trim() || '';
+  const city = (formData.get('city') as string)?.trim() || '';
+  const phone = (formData.get('phone') as string)?.trim() || '';
+  const notes = (formData.get('notes') as string)?.trim() || '';
+
+  // Validation
+  if (requestOrganizer) {
+    if (!venueName) {
+      return { error: 'venueNameRequired' };
+    }
+    if (!city) {
+      return { error: 'cityRequired' };
+    }
+  }
+
   // Role is always player for new registrations; organizer role requires manual admin confirmation
   const role = 'player';
 
@@ -38,11 +58,11 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
 
   const supabase = createClient();
   const origin = headers().get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  const defaultTarget = '/player';
+  const defaultTarget = requestOrganizer ? '/player?tab=settings' : '/player';
   const redirectTarget = next && next.startsWith('/') && !next.startsWith('//') ? next : defaultTarget;
   const callbackUrl = `${origin}/auth/callback?next=${encodeURIComponent(redirectTarget)}`;
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -51,6 +71,11 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
         full_name: fullName || '',
         nickname: fullName || '',
         role,
+        request_organizer: requestOrganizer,
+        venue_name: venueName,
+        city,
+        phone,
+        notes,
       },
     },
   });
@@ -61,6 +86,52 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
       return { error: 'userAlreadyExists' };
     }
     return { error: 'unexpectedError' };
+  }
+
+  // If auto-authenticated session returned (e.g. email confirmation disabled)
+  if (data?.session && data?.user) {
+    const newSessionToken = crypto.randomUUID();
+    const reqHeaders = headers();
+    const userAgent = reqHeaders.get('user-agent') || 'Unknown device';
+    const clientIp = reqHeaders.get('x-forwarded-for')?.split(',')[0] || reqHeaders.get('x-real-ip') || 'Unknown IP';
+    const parsed = parseUserAgent(userAgent);
+
+    await supabase.rpc('register_active_session', {
+      p_user_id: data.user.id,
+      p_session_token: newSessionToken,
+      p_device_info: userAgent.substring(0, 255),
+      p_ip_address: clientIp.substring(0, 45),
+      p_device_type: parsed.deviceType,
+      p_os_name: parsed.osName,
+      p_browser_name: parsed.browserName,
+    });
+
+    cookies().set('dartify_session_token', newSessionToken, {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+
+    if (requestOrganizer) {
+      const { data: app } = await supabase
+        .from('organizer_applications')
+        .select('id')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+
+      if (!app) {
+        await supabase.rpc('submit_organizer_application', {
+          p_venue_name: venueName,
+          p_city: city || undefined,
+          p_phone: phone || undefined,
+          p_notes: notes || undefined,
+        });
+      }
+    }
+
+    redirect(redirectTarget, RedirectType.replace);
   }
 
   redirect('/auth/check-email', RedirectType.replace);
@@ -131,6 +202,25 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
+
+    // Ensure pending organizer application exists if requested during registration
+    if (data.user.user_metadata?.request_organizer) {
+      const { data: existingApp } = await supabase
+        .from('organizer_applications')
+        .select('id')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+
+      if (!existingApp) {
+        const meta = data.user.user_metadata;
+        await supabase.rpc('submit_organizer_application', {
+          p_venue_name: (meta.venue_name as string) || '',
+          p_city: (meta.city as string) || undefined,
+          p_phone: (meta.phone as string) || undefined,
+          p_notes: (meta.notes as string) || undefined,
+        });
+      }
+    }
   }
 
   // Redirect target resolution: only approved organizers/admins can default to /dashboard
