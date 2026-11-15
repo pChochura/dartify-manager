@@ -200,36 +200,37 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
   const tTv = useTranslations("TV");
 
   return (
-    <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-20 sm:pb-32 select-none flex flex-col items-center justify-center overflow-x-clip">
-      {/* Background Soft Glow Radial Gradient */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-primary/10 blur-[150px] rounded-full pointer-events-none -z-10" />
+    <section className="relative w-full overflow-x-clip">
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-20 sm:pb-32 select-none flex flex-col items-center justify-center overflow-visible">
+        {/* Background Soft Glow Radial Gradient */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-primary/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
-      {/* Floating Elements (Subtly behind the hero on mobile, fully interactive framing cards on desktop) */}
-      {/* Left 1 (Top-Left of Section): BracketMatchCard */}
-      <div className="absolute -left-10 sm:-left-4 md:left-0 xl:left-2 2xl:-left-10 top-2 sm:top-6 xl:top-8 2xl:top-12 w-60 sm:w-64 2xl:w-72 -rotate-6 xl:-rotate-3 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
-        <BracketMatchCard
-          match={mockMatch1}
-          playerMap={playerMap}
-          boardMap={boardMap}
-          activePhaseIndex={0}
-          t={tBracket}
-          onSelect={() => {}}
-          mode="public"
-        />
-      </div>
+        {/* Floating Elements (Subtly behind the hero on mobile, fully interactive framing cards on desktop) */}
+        {/* Left 1 (Top-Left of Section): BracketMatchCard */}
+        <div className="absolute left-3 sm:left-4 md:left-4 xl:left-4 2xl:-left-4 top-2 sm:top-6 xl:top-8 2xl:top-12 w-60 sm:w-64 2xl:w-72 -rotate-6 xl:-rotate-3 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
+          <BracketMatchCard
+            match={mockMatch1}
+            playerMap={playerMap}
+            boardMap={boardMap}
+            activePhaseIndex={0}
+            t={tBracket}
+            onSelect={() => {}}
+            mode="public"
+          />
+        </div>
 
-      {/* Left 2 (Bottom-Left of Section): TournamentCard */}
-      <div className="absolute -left-10 sm:-left-4 md:left-0 xl:left-2 2xl:-left-10 bottom-4 sm:bottom-6 xl:bottom-8 2xl:bottom-12 w-60 sm:w-64 2xl:w-72 rotate-4 xl:rotate-2 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
-        <TournamentCard
-          className="rounded-2xl"
-          title={tHero("tournamentCardTitle")}
-          status={<StatusBadge tone="brand">{tHero("liveStatus")}</StatusBadge>}
-          venueName={tHero("venueName")}
-          venueAddress={tHero("venueCity")}
-          metadata={tHero("tournamentMeta")}
-          identifier="#WPC-26"
-        />
-      </div>
+        {/* Left 2 (Bottom-Left of Section): TournamentCard */}
+        <div className="absolute left-3 sm:left-4 md:left-4 xl:left-4 2xl:-left-4 bottom-4 sm:bottom-6 xl:bottom-8 2xl:bottom-12 w-60 sm:w-64 2xl:w-72 rotate-4 xl:rotate-2 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
+          <TournamentCard
+            className="rounded-2xl"
+            title={tHero("tournamentCardTitle")}
+            status={<StatusBadge tone="brand">{tHero("liveStatus")}</StatusBadge>}
+            venueName={tHero("venueName")}
+            venueAddress={tHero("venueCity")}
+            metadata={tHero("tournamentMeta")}
+            identifier="#WPC-26"
+          />
+        </div>
 
       {/* Central Value Proposition */}
       <div className="relative z-20 max-w-3xl mx-auto flex flex-col items-center text-center gap-6 pointer-events-auto px-4">
@@ -277,7 +278,7 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
       </div>
 
       {/* Right 1 (Top-Right of Section): TVBoardCard Board 2 Active */}
-      <div className="absolute -right-10 sm:-right-4 md:right-0 xl:right-2 2xl:-right-10 top-2 sm:top-6 xl:top-8 2xl:top-12 w-60 sm:w-64 2xl:w-72 rotate-6 xl:rotate-3 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
+      <div className="absolute right-3 sm:right-4 md:right-4 xl:right-4 2xl:-right-4 top-2 sm:top-6 xl:top-8 2xl:top-12 w-60 sm:w-64 2xl:w-72 rotate-6 xl:rotate-3 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
         <TVBoardCard
           board={mockBoard2}
           match={mockMatch2}
@@ -290,7 +291,7 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
       </div>
 
       {/* Right 2 (Bottom-Right of Section): TVBoardCard Board 3 Calling */}
-      <div className="absolute -right-10 sm:-right-4 md:right-0 xl:right-2 2xl:-right-10 bottom-4 sm:bottom-6 xl:bottom-8 2xl:bottom-12 w-60 sm:w-64 2xl:w-72 -rotate-4 xl:-rotate-2 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
+      <div className="absolute right-3 sm:right-4 md:right-4 xl:right-4 2xl:-right-4 bottom-4 sm:bottom-6 xl:bottom-8 2xl:bottom-12 w-60 sm:w-64 2xl:w-72 -rotate-4 xl:-rotate-2 hover:rotate-0 scale-75 sm:scale-85 md:scale-95 xl:scale-100 xl:hover:scale-105 transition-all duration-300 opacity-20 dark:opacity-15 xl:opacity-40 xl:hover:opacity-100 z-0 xl:z-10 rounded-2xl shadow-xl shadow-black/20 dark:shadow-black/50 hover:shadow-2xl hover:shadow-black/35 pointer-events-none xl:pointer-events-auto cursor-default">
         <TVBoardCard
           board={mockBoard3Calling}
           match={mockMatch3Calling}
@@ -302,5 +303,6 @@ export function HeroScatteredCanvas({ user }: HeroScatteredCanvasProps) {
         />
       </div>
     </div>
+  </section>
   );
 }
