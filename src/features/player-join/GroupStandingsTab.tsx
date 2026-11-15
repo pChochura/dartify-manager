@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Users, BarChart2, Target } from '@/components/icons';
+import { Users, BarChart2, Target, Swords } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlayerNameLink } from '@/components/PlayerNameLink';
@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { InlineNotice } from '@/components/InlineNotice';
 import { getGroupAdvancementHint, detectGroupTieBreaks } from '@/domain/tournament/group-advancement';
+import { GroupTieBreakerModal } from '@/features/group-stage/GroupTieBreakerModal';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { PlayerGroupContext, GroupOverview } from '@/domain/tournament/player-in-play';
@@ -41,6 +42,7 @@ export function GroupStandingsTab({
   const tPlay = useTranslations('PlayerInPlay');
   const tGroup = useTranslations('GroupStage');
   const [viewMode, setViewMode] = useState<'table' | 'matches'>('table');
+  const [showTieBreakModal, setShowTieBreakModal] = useState(false);
 
   if (!groupContext) {
     return (
@@ -152,14 +154,49 @@ export function GroupStandingsTab({
 
       {tieInfo && (
         <InlineNotice
-          tone={tieInfo.completedGoldenLegWinnerId ? 'information' : 'error'}
+          tone={
+            tieInfo.status === 'resolved'
+              ? 'success'
+              : tieInfo.status === 'pending'
+              ? 'information'
+              : 'error'
+          }
           className="text-xs"
         >
-          {tieInfo.completedGoldenLegWinnerId
-            ? tPlay('goldenLegDecidedHint')
-            : tieInfo.hasPendingGoldenLeg
-            ? tPlay('goldenLegPendingHint')
-            : tPlay('goldenLegNeededHint')}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
+            <span>
+              {tieInfo.status === 'resolved'
+                ? tPlay('goldenLegDecidedHint')
+                : tieInfo.status === 'pending'
+                ? tieInfo.selectedForm
+                  ? `${tGroup('tieBreakPendingBadge')} (${
+                      tieInfo.selectedForm === 'nine_darts'
+                        ? tGroup('formNineDarts')
+                        : tieInfo.selectedForm === 'bull_off'
+                        ? tGroup('formBullOff')
+                        : tGroup('formGoldenLeg')
+                    })`
+                  : tPlay('goldenLegPendingHint')
+                : tPlay('goldenLegNeededHint')}
+            </span>
+
+            {tieInfo.status === 'pending' && tieInfo.tiebreakMatch && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setShowTieBreakModal(true)}
+                className="h-7 px-2.5 text-[11px] font-bold shrink-0 gap-1 border-primary/40 text-primary hover:bg-primary/10 self-start sm:self-auto"
+              >
+                <Swords className="size-3" />
+                <span>
+                  {!tieInfo.selectedForm
+                    ? tGroup('chooseResolutionTitle')
+                    : tGroup('playTieBreakBtn')}
+                </span>
+              </Button>
+            )}
+          </div>
         </InlineNotice>
       )}
 
@@ -415,6 +452,18 @@ export function GroupStandingsTab({
             })
           )}
         </div>
+      )}
+
+      {showTieBreakModal && tieInfo?.tiebreakMatch && (
+        <GroupTieBreakerModal
+          open={showTieBreakModal}
+          onOpenChange={setShowTieBreakModal}
+          tournamentId={tournament.id}
+          match={tieInfo.tiebreakMatch}
+          tiedPlayers={tieInfo.tiedPlayers}
+          allowedForms={tieInfo.allowedForms}
+          initialSelectedForm={tieInfo.selectedForm}
+        />
       )}
     </div>
   );

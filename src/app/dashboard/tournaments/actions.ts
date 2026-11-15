@@ -11,6 +11,10 @@ import {
   isValidTournamentPassword,
 } from '@/domain/tournament/password';
 import {
+  ALL_TIEBREAK_RESOLUTIONS,
+  type GroupTieBreakResolution,
+} from '@/domain/tournament/group-advancement';
+import {
   addPlayer,
   bulkAddPlayers,
   cloneTournament,
@@ -1990,6 +1994,209 @@ export async function updateLiveTournamentComprehensiveAction(
       }
     }
   }
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
+export async function allowGroupTieBreakerAction(
+  tournamentId: string,
+  groupNumber: number,
+  player1Id: string,
+  player2Id: string,
+  allowedForms?: GroupTieBreakResolution[]
+) {
+  const { user, supabase, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+  if (!(await deps.tournaments.findOwned(tournamentId, user.id))) return { error: UNAUTHORIZED };
+
+  const { data: tournament, error: tErr } = await supabase
+    .from('tournaments')
+    .select('id, game_mode')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tErr || !tournament) return { error: 'Tournament not found.' };
+
+  const validForms: GroupTieBreakResolution[] =
+    Array.isArray(allowedForms) && allowedForms.length > 0
+      ? (allowedForms.filter((f) => ALL_TIEBREAK_RESOLUTIONS.includes(f)) as GroupTieBreakResolution[])
+      : [...ALL_TIEBREAK_RESOLUTIONS];
+
+  if (validForms.length === 0) {
+    return { error: 'At least one resolution form must be selected.' };
+  }
+
+  const { data: matches, error: mErr } = await supabase
+    .from('matches')
+    .select('id, phase_index, round, match_order, status, group_number, player1_id, player2_id, is_tiebreaker, legs_to_win, selected_tiebreaker_form')
+    .eq('tournament_id', tournamentId);
+
+  if (mErr || !matches) return { error: 'Failed to load tournament matches.' };
+
+  // Check if an existing tiebreaker match exists between these players in this group
+  const existing = matches.find(
+    (m) =>
+      m.group_number === groupNumber &&
+      (Boolean(m.is_tiebreaker) || m.legs_to_win === 1) &&
+      ((m.player1_id === player1Id && m.player2_id === player2Id) ||
+       (m.player1_id === player2Id && m.player2_id === player1Id)) &&
+      m.status !== 'cancelled'
+  );
+
+  if (existing) {
+    if (existing.status === 'completed' || existing.status === 'walkover') {
+      return { error: 'Tie-breaker has already been resolved.' };
+    }
+    await supabase
+      .from('matches')
+      .update({
+        tiebreaker_forms: validForms,
+        selected_tiebreaker_form: validForms.length === 1 ? validForms[0] : existing.selected_tiebreaker_form,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', existing.id);
+
+    revalidateTournament(tournamentId, true);
+    return { success: true, matchId: existing.id };
+  }
+
+  const groupMatches = matches.filter((m) => m.group_number === groupNumber);
+  const maxRound = Math.max(0, ...groupMatches.map((m) => m.round || 0));
+  const maxOrder = Math.max(0, ...matches.map((m) => m.match_order || 0));
+  const currentPhaseIndex = Math.max(0, ...matches.map((m) => m.phase_index || 0));
+
+  const initialSelectedForm = validForms.length === 1 ? validForms[0] : null;
+  const now = new Date().toISOString();
+
+  const { data: newMatch, error: insertErr } = await supabase
+    .from('matches')
+    .insert({
+      tournament_id: tournamentId,
+      phase_index: currentPhaseIndex,
+      group_number: groupNumber,
+      round: maxRound + 1,
+      match_order: maxOrder + 1,
+      player1_id: player1Id,
+      player2_id: player2Id,
+      starter_player_id: player1Id,
+      current_turn_player_id: player1Id,
+      game_mode: tournament.game_mode || '501',
+      legs_to_win: 1,
+      status: 'pending',
+      is_tiebreaker: true,
+      tiebreaker_forms: validForms,
+      selected_tiebreaker_form: initialSelectedForm,
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+      player1_score: 501,
+      player2_score: 501,
+      updated_at: now,
+    })
+    .select('id')
+    .single();
+
+  if (insertErr || !newMatch) {
+    return { error: insertErr?.message || 'Failed to create tie-breaker match.' };
+  }
+
+  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  revalidateTournament(tournamentId, true);
+  return { success: true, matchId: newMatch.id };
+}
+
+export async function selectTieBreakerFormAction(
+  tournamentId: string,
+  matchId: string,
+  form: GroupTieBreakResolution
+) {
+  if (!ALL_TIEBREAK_RESOLUTIONS.includes(form)) {
+    return { error: 'Invalid tie-breaker form.' };
+  }
+
+  const supabase = createClient();
+  const { data: match, error: mErr } = await supabase
+    .from('matches')
+    .select('id, tournament_id, status, is_tiebreaker, tiebreaker_forms')
+    .eq('id', matchId)
+    .single();
+
+  if (mErr || !match) return { error: 'Match not found.' };
+  if (match.status === 'completed' || match.status === 'walkover') {
+    return { error: 'Match is already completed.' };
+  }
+
+  const allowedForms: string[] =
+    Array.isArray(match.tiebreaker_forms) && match.tiebreaker_forms.length > 0
+      ? match.tiebreaker_forms
+      : [...ALL_TIEBREAK_RESOLUTIONS];
+
+  if (!allowedForms.includes(form)) {
+    return { error: 'Selected form is not allowed for this tie-breaker.' };
+  }
+
+  const { error: updateErr } = await supabase
+    .from('matches')
+    .update({
+      selected_tiebreaker_form: form,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', matchId);
+
+  if (updateErr) return { error: updateErr.message };
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
+export async function resolveTieBreakerResultAction(
+  tournamentId: string,
+  matchId: string,
+  winnerId: string,
+  details?: {
+    form?: GroupTieBreakResolution;
+    p1Score?: number;
+    p2Score?: number;
+  }
+) {
+  const supabase = createClient();
+  const { data: match, error: mErr } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('id', matchId)
+    .single();
+
+  if (mErr || !match) return { error: 'Match not found.' };
+  if (match.status === 'completed' || match.status === 'walkover') {
+    return { error: 'Match is already completed.' };
+  }
+
+  if (winnerId !== match.player1_id && winnerId !== match.player2_id) {
+    return { error: 'Winner must be one of the match participants.' };
+  }
+
+  const form = details?.form || (match.selected_tiebreaker_form as GroupTieBreakResolution) || 'golden_leg';
+  const now = new Date().toISOString();
+  const p1LegsWon = winnerId === match.player1_id ? 1 : 0;
+  const p2LegsWon = winnerId === match.player2_id ? 1 : 0;
+
+  const res = await completeMatchAndAdvance(supabase, tournamentId, matchId, winnerId, {
+    status: 'completed',
+    player1LegsWon: p1LegsWon,
+    player2LegsWon: p2LegsWon,
+  });
+
+  if (res.error) return { error: res.error };
+
+  await supabase
+    .from('matches')
+    .update({
+      selected_tiebreaker_form: form,
+      player1_score: details?.p1Score ?? match.player1_score,
+      player2_score: details?.p2Score ?? match.player2_score,
+      updated_at: now,
+    })
+    .eq('id', matchId);
 
   revalidateTournament(tournamentId, true);
   return { success: true };

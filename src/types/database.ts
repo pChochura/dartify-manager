@@ -518,6 +518,9 @@ export type Database = {
           station_lease_epoch?: number
           active_station_name?: string | null
           lease_updated_at?: string | null
+          is_tiebreaker?: boolean | null
+          tiebreaker_forms?: string[] | null
+          selected_tiebreaker_form?: string | null
         }
         Insert: {
           board_id?: string | null
@@ -557,6 +560,9 @@ export type Database = {
           station_lease_epoch?: number
           active_station_name?: string | null
           lease_updated_at?: string | null
+          is_tiebreaker?: boolean | null
+          tiebreaker_forms?: string[] | null
+          selected_tiebreaker_form?: string | null
         }
         Update: {
           board_id?: string | null
@@ -596,6 +602,9 @@ export type Database = {
           station_lease_epoch?: number
           active_station_name?: string | null
           lease_updated_at?: string | null
+          is_tiebreaker?: boolean | null
+          tiebreaker_forms?: string[] | null
+          selected_tiebreaker_form?: string | null
         }
         Relationships: [
           {

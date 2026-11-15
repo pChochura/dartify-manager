@@ -6,6 +6,7 @@ import {
   rankGroupPlayers,
   rankWildcardCandidates,
   resolveWildcardPlayerIds,
+  type MatchStandingRecord,
 } from './phase-engine';
 import { createTournamentPhase } from './phases';
 import { playerRow } from './test-fixtures';
@@ -542,6 +543,34 @@ describe('rankWildcardCandidates and wildcards integration', () => {
     expect(p3Standing.wins).toBe(1);
     expect(p3Standing.legsFor).toBe(5);
     expect(p3Standing.legsAgainst).toBe(4);
+  });
+
+  it('breaks tie in getGroupStandings using tiebreaker match without corrupting regular stats', () => {
+    const pl = players(3);
+    const matches: MatchStandingRecord[] = [
+      // p1 beats p2 (2-0), p2 beats p3 (2-0), p3 beats p1 (2-0): 3-way tie
+      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed', legs_to_win: 2 },
+      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 0, status: 'completed', legs_to_win: 2 },
+      { group_number: 1, player1_id: 'p3', player2_id: 'p1', winner_id: 'p3', player1_legs_won: 2, player2_legs_won: 0, status: 'completed', legs_to_win: 2 },
+      // Shootout tiebreaker between p1 and p2: p2 wins shootout
+      {
+        group_number: 1,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        winner_id: 'p2',
+        player1_legs_won: 0,
+        player2_legs_won: 0,
+        status: 'completed',
+        legs_to_win: 1,
+      },
+    ];
+
+    const [group1] = getGroupStandings(matches, pl, 1);
+    const p1Index = group1.findIndex((s) => s.player.id === 'p1');
+    const p2Index = group1.findIndex((s) => s.player.id === 'p2');
+    expect(p2Index).toBeLessThan(p1Index);
+    expect(group1.find((s) => s.player.id === 'p1')!.played).toBe(2);
+    expect(group1.find((s) => s.player.id === 'p2')!.played).toBe(2);
   });
 
   it('breaks tie in rankWildcardCandidates using head-to-head match and does not flag as unresolved tie', () => {

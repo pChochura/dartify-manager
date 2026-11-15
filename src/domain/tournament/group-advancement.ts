@@ -122,16 +122,29 @@ export function getGroupAdvancementHint(
   };
 }
 
+export type GroupTieBreakResolution = 'nine_darts' | 'bull_off' | 'golden_leg';
+
+export const ALL_TIEBREAK_RESOLUTIONS: readonly GroupTieBreakResolution[] = [
+  'nine_darts',
+  'bull_off',
+  'golden_leg',
+] as const;
+
 export interface TiedCutoffInfo {
   groupNumber: number;
   tiedPlayers: PlayerRow[];
   hasPendingGoldenLeg: boolean;
   completedGoldenLegWinnerId?: string | null;
+  tiebreakMatch?: MatchRow | null;
+  status: 'needed' | 'pending' | 'resolved';
+  allowedForms: GroupTieBreakResolution[];
+  selectedForm?: GroupTieBreakResolution | null;
+  winnerId?: string | null;
 }
 
 /**
  * Detects whether players are tied across all ranking criteria at the qualification boundary,
- * requiring a Golden Leg tiebreak match to decide who advances.
+ * requiring a tiebreak resolution (9 darts shootout, bull shootout, or golden leg) to decide who advances.
  */
 export function detectGroupTieBreaks(
   groupNumber: number,
@@ -142,7 +155,10 @@ export function detectGroupTieBreaks(
   if (standings.length <= qualifiersPerGroup || qualifiersPerGroup <= 0) return null;
 
   // Check if all regular group matches are completed
-  const regularMatches = groupMatches.filter((m) => (m.legs_to_win ?? 2) > 1);
+  const hasMultipleLegMatches = groupMatches.some((m) => (m.legs_to_win ?? 2) > 1);
+  const regularMatches = groupMatches.filter(
+    (m) => !m.is_tiebreaker && (hasMultipleLegMatches ? (m.legs_to_win ?? 2) > 1 : true)
+  );
   const allRegularCompleted =
     regularMatches.length > 0 &&
     regularMatches.every((m) => SETTLED_STATUSES.has(m.status));
@@ -180,27 +196,49 @@ export function detectGroupTieBreaks(
   const tiedPlayerIds = new Set(tiedStandings.map((s) => s.player.id));
   const tiedPlayers = tiedStandings.map((s) => s.player);
 
-  // Check if a Golden Leg (legs_to_win = 1) tiebreak match exists for these players
-  const goldenLegMatches = groupMatches.filter(
+  // Check if a tiebreak match exists for these players
+  const tiebreakMatches = groupMatches.filter(
     (m) =>
-      m.legs_to_win === 1 &&
+      (Boolean(m.is_tiebreaker) || (m.legs_to_win === 1 && hasMultipleLegMatches)) &&
       m.player1_id &&
       m.player2_id &&
       tiedPlayerIds.has(m.player1_id) &&
       tiedPlayerIds.has(m.player2_id)
   );
 
-  const pendingGoldenLeg = goldenLegMatches.find(
+  const pendingTiebreak = tiebreakMatches.find(
     (m) => m.status === 'pending' || m.status === 'calling' || m.status === 'in_progress'
   );
-  const completedGoldenLeg = goldenLegMatches.find(
+  const completedTiebreak = tiebreakMatches.find(
     (m) => (m.status === 'completed' || m.status === 'walkover') && m.winner_id
   );
+  const activeTiebreak = completedTiebreak || pendingTiebreak || null;
+
+  const rawForms = activeTiebreak?.tiebreaker_forms;
+  const allowedForms: GroupTieBreakResolution[] =
+    Array.isArray(rawForms) && rawForms.length > 0
+      ? (rawForms as GroupTieBreakResolution[])
+      : [...ALL_TIEBREAK_RESOLUTIONS];
+
+  const selectedForm =
+    (activeTiebreak?.selected_tiebreaker_form as GroupTieBreakResolution) ||
+    (allowedForms.length === 1 ? allowedForms[0] : null);
+
+  const status: 'needed' | 'pending' | 'resolved' = completedTiebreak
+    ? 'resolved'
+    : pendingTiebreak
+    ? 'pending'
+    : 'needed';
 
   return {
     groupNumber,
     tiedPlayers,
-    hasPendingGoldenLeg: Boolean(pendingGoldenLeg),
-    completedGoldenLegWinnerId: completedGoldenLeg?.winner_id ?? null,
+    hasPendingGoldenLeg: Boolean(pendingTiebreak),
+    completedGoldenLegWinnerId: completedTiebreak?.winner_id ?? null,
+    tiebreakMatch: activeTiebreak,
+    status,
+    allowedForms,
+    selectedForm,
+    winnerId: completedTiebreak?.winner_id ?? null,
   };
 }

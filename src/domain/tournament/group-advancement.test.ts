@@ -140,6 +140,40 @@ describe('detectGroupTieBreaks', () => {
     expect(tie).not.toBeNull();
     expect(tie?.tiedPlayers).toHaveLength(2);
     expect(tie?.hasPendingGoldenLeg).toBe(false);
+    expect(tie?.status).toBe('needed');
+    expect(tie?.allowedForms).toEqual(['nine_darts', 'bull_off', 'golden_leg']);
+    expect(tie?.selectedForm).toBeNull();
+  });
+
+  it('recognizes when a tiebreak is pending with organizer allowed forms and player choice', () => {
+    const standings: GroupStanding[] = [
+      createStanding(p1, 2, 6, 1),
+      createStanding(p2, 1, 4, 4),
+      createStanding(p3, 1, 4, 4),
+    ];
+    const matches = [
+      matchRow({ id: 'm1', legs_to_win: 3, status: 'completed' }),
+      matchRow({ id: 'm2', legs_to_win: 3, status: 'completed' }),
+      matchRow({ id: 'm3', legs_to_win: 3, status: 'completed' }),
+      matchRow({
+        id: 'tb1',
+        is_tiebreaker: true,
+        legs_to_win: 1,
+        player1_id: 'p2',
+        player2_id: 'p3',
+        status: 'pending',
+        tiebreaker_forms: ['nine_darts', 'bull_off'],
+        selected_tiebreaker_form: 'nine_darts',
+      }),
+    ];
+
+    const tie = detectGroupTieBreaks(1, standings, 2, matches);
+    expect(tie).not.toBeNull();
+    expect(tie?.status).toBe('pending');
+    expect(tie?.hasPendingGoldenLeg).toBe(true);
+    expect(tie?.allowedForms).toEqual(['nine_darts', 'bull_off']);
+    expect(tie?.selectedForm).toBe('nine_darts');
+    expect(tie?.completedGoldenLegWinnerId).toBeNull();
   });
 
   it('recognizes when a golden leg tiebreak is already pending or completed', () => {
@@ -164,6 +198,8 @@ describe('detectGroupTieBreaks', () => {
 
     const tie = detectGroupTieBreaks(1, standings, 2, matches);
     expect(tie).not.toBeNull();
+    expect(tie?.status).toBe('resolved');
     expect(tie?.completedGoldenLegWinnerId).toBe('p2');
+    expect(tie?.winnerId).toBe('p2');
   });
 });

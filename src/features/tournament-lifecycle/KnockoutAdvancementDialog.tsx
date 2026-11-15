@@ -9,6 +9,7 @@ import {
   Loader2,
   Play,
   Sparkles,
+  Swords,
   Trophy,
   UserCheck,
 } from '@/components/icons';
@@ -31,6 +32,11 @@ import { evaluatePhaseProgress } from '@/domain/tournament/phase-progression';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import { partitionGroupStandings } from '@/domain/tournament/referee-scheduler';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
+import {
+  detectGroupTieBreaks,
+  type TiedCutoffInfo,
+} from '@/domain/tournament/group-advancement';
+import { AllowGroupTieBreakerDialog } from '@/features/group-stage/AllowGroupTieBreakerDialog';
 import { advanceTournamentPhaseAction } from '@/app/dashboard/tournaments/actions';
 import type { MatchRow, PlayerRow } from '@/types/rows';
 import type { RosterPlayer } from '@/features/roster-manager/model';
@@ -60,6 +66,7 @@ export function KnockoutAdvancementDialog({
   const tGroup = useTranslations('GroupStage');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [selectedTieForModal, setSelectedTieForModal] = useState<TiedCutoffInfo | null>(null);
 
   const resolvePhaseName = (
     phase?: TournamentPhase,
@@ -116,6 +123,24 @@ export function KnockoutAdvancementDialog({
     }, [progress, phases, players]);
 
   const nextPhase = phases[currentPhaseIndex + 1];
+
+  const unresolvedGroupTies = useMemo(() => {
+    if (progress.status !== 'advance') return [];
+    const pIndex = progress.currentPhaseIndex;
+    const prior = phases[pIndex];
+    if (prior?.format !== 'groups' && prior?.format !== 'round_robin') return [];
+    const groupCount = prior?.format === 'round_robin' ? 1 : (prior?.groupCount ?? 1);
+    const groupStandings = getGroupStandings(progress.currentPhaseMatches, players as PlayerRow[], groupCount);
+    const ties: TiedCutoffInfo[] = [];
+    for (let g = 1; g <= groupCount; g++) {
+      const gStandings = groupStandings[g - 1] ?? [];
+      const tie = detectGroupTieBreaks(g, gStandings, prior.qualifiersPerGroup, progress.currentPhaseMatches);
+      if (tie && tie.status === 'needed') {
+        ties.push(tie);
+      }
+    }
+    return ties;
+  }, [progress, phases, players]);
 
   // Default pre-selection: all direct qualifiers + top N wildcards from phase rule
   const initialSelectedIds = useMemo(() => {
@@ -183,7 +208,8 @@ export function KnockoutAdvancementDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg">
         <DialogHeader
           icon={<Trophy className="size-5 text-muted-foreground shrink-0" />}
@@ -202,6 +228,35 @@ export function KnockoutAdvancementDialog({
         />
 
         <DialogBody className="gap-6">
+          {/* Unresolved Cutline Ties Alert */}
+          {unresolvedGroupTies.map((tie) => (
+            <div
+              key={tie.groupNumber}
+              className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs text-amber-300"
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0 text-amber-400" />
+                <span>
+                  {tGroup('tieAtCutlineAlert', {
+                    letter: formatGroupLetter(tie.groupNumber),
+                    p1: tie.tiedPlayers[0]?.nickname || '',
+                    p2: tie.tiedPlayers[1]?.nickname || '',
+                  })}
+                </span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setSelectedTieForModal(tie)}
+                className="h-7 px-2.5 text-[11px] font-bold border-amber-500/40 text-amber-300 hover:bg-amber-500/10 gap-1 shrink-0 self-end sm:self-auto"
+              >
+                <Swords className="size-3" />
+                <span>{tGroup('allowTieBreakBtn')}</span>
+              </Button>
+            </div>
+          ))}
+
           {/* Sizing & BYE Metrics Divided Strip */}
           <div className="flex items-stretch divide-x divide-border/40 rounded-2xl border border-border/40 bg-card/40 text-center min-w-0 w-full shadow-2xs overflow-x-auto stylized-scrollbar">
             <div className="flex-1 py-2.5 px-3 min-w-[120px] flex flex-col items-center justify-center gap-0.5">
@@ -423,5 +478,21 @@ export function KnockoutAdvancementDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    {selectedTieForModal && (
+      <AllowGroupTieBreakerDialog
+        open={Boolean(selectedTieForModal)}
+        onOpenChange={(op) => !op && setSelectedTieForModal(null)}
+        tournamentId={tournamentId}
+        groupNumber={selectedTieForModal.groupNumber}
+        tiedPlayers={selectedTieForModal.tiedPlayers}
+        onSuccess={() => {
+          setSelectedTieForModal(null);
+          onOpenChange(false);
+          if (onSuccess) onSuccess();
+        }}
+      />
+    )}
+  </>
   );
 }

@@ -592,7 +592,7 @@ export interface GroupStanding {
 export type MatchStandingRecord = Pick<
   Database['public']['Tables']['matches']['Row'],
   'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'
-> & { legs_to_win?: number | null };
+> & { legs_to_win?: number | null; is_tiebreaker?: boolean | null };
 
 /**
  * Returns head-to-head record (wins and leg difference) between a player and a set of tied opponents.
@@ -672,6 +672,9 @@ export function getGroupStandings(
     const standings = new Map<string, { played: number; wins: number; legsFor: number; legsAgainst: number; points: number }>();
     for (const match of matches) {
       if (match.group_number !== groupNumber || !match.player1_id || !match.player2_id) continue;
+      // Exclude playoff tiebreak matches from regular standings table statistics
+      const isTiebreak = Boolean(match.is_tiebreaker) || (Boolean(match.legs_to_win === 1) && matches.some((m) => (m.legs_to_win ?? 0) > 1));
+      if (isTiebreak) continue;
       for (const playerId of [match.player1_id, match.player2_id]) {
         if (!standings.has(playerId)) standings.set(playerId, { played: 0, wins: 0, legsFor: 0, legsAgainst: 0, points: 0 });
       }
@@ -731,18 +734,18 @@ export function getGroupStandings(
       // 4. Most legs won (legsFor)
       if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
 
-      // 5. Golden Leg tiebreak match between tied players (winner higher)
-      const goldenLeg = matches.find(
+      // 5. Tiebreak match between tied players (winner higher)
+      const tiebreak = matches.find(
         (m) =>
           m.group_number === groupNumber &&
-          m.legs_to_win === 1 &&
+          (Boolean(m.is_tiebreaker) || m.legs_to_win === 1) &&
           (m.status === 'completed' || m.status === 'walkover') &&
           ((m.player1_id === a.player.id && m.player2_id === b.player.id) ||
            (m.player1_id === b.player.id && m.player2_id === a.player.id))
       );
-      if (goldenLeg && goldenLeg.winner_id) {
-        if (goldenLeg.winner_id === a.player.id) return -1;
-        if (goldenLeg.winner_id === b.player.id) return 1;
+      if (tiebreak && tiebreak.winner_id) {
+        if (tiebreak.winner_id === a.player.id) return -1;
+        if (tiebreak.winner_id === b.player.id) return 1;
       }
 
       // 6. Seed number (lower seed wins)

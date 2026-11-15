@@ -2,12 +2,15 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Trophy, Tv } from '@/components/icons';
+import { Check, Play, Swords, Trophy, Tv } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { buildGroupMatrix, type GroupMatrixModel } from '@/domain/tournament/group-matrix';
+import { detectGroupTieBreaks } from '@/domain/tournament/group-advancement';
+import { AllowGroupTieBreakerDialog } from './AllowGroupTieBreakerDialog';
+import { GroupTieBreakerModal } from './GroupTieBreakerModal';
 import type { GroupStanding } from '@/domain/tournament/phase-engine';
 import type { BoardRow, MatchRow } from '@/types/rows';
 import { cn } from '@/lib/utils';
@@ -16,6 +19,7 @@ import { PlayerNameLink } from '@/components/PlayerNameLink';
 interface GroupMatrixTableProps {
   standings: GroupStanding[];
   matches: MatchRow[];
+  tournamentId?: string;
   qualifiersPerGroup?: number;
   wildcardPlayerIds?: Set<string>;
   highlightPlayerId?: string | null;
@@ -27,6 +31,7 @@ interface GroupMatrixTableProps {
 export function GroupMatrixTable({
   standings,
   matches,
+  tournamentId,
   qualifiersPerGroup = 2,
   wildcardPlayerIds,
   highlightPlayerId,
@@ -37,9 +42,16 @@ export function GroupMatrixTable({
   const t = useTranslations('GroupStage');
   const tBracket = useTranslations('Tournament.bracket');
 
+  const [showAllowTieBreakDialog, setShowAllowTieBreakDialog] = React.useState(false);
+  const [showPlayTieBreakModal, setShowPlayTieBreakModal] = React.useState(false);
+
   const matrix: GroupMatrixModel = React.useMemo(() => {
     return buildGroupMatrix(standings, matches, qualifiersPerGroup, wildcardPlayerIds);
   }, [standings, matches, qualifiersPerGroup, wildcardPlayerIds]);
+
+  const tieInfo = React.useMemo(() => {
+    return detectGroupTieBreaks(matrix.groupNumber, standings, qualifiersPerGroup, matches);
+  }, [matrix.groupNumber, standings, qualifiersPerGroup, matches]);
 
   if (matrix.players.length === 0) {
     return null;
@@ -65,6 +77,93 @@ export function GroupMatrixTable({
           <span>{t('advancementCutoff', { count: qualifiersPerGroup })}</span>
         </div>
       </div>
+
+      {/* Group Tie-Breaker Notice Banner */}
+      {tieInfo && (
+        <div
+          className={cn(
+            'px-3.5 py-2.5 sm:px-4 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs',
+            tieInfo.status === 'resolved'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : tieInfo.status === 'pending'
+              ? 'bg-primary/10 border-primary/30 text-primary'
+              : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+          )}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {tieInfo.status === 'resolved' ? (
+              <Check className="size-4 shrink-0 text-emerald-400" />
+            ) : (
+              <Swords className="size-4 shrink-0 text-amber-400" />
+            )}
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span className="font-bold">
+                {tieInfo.status === 'resolved'
+                  ? t('tieBreakResolvedBadge')
+                  : tieInfo.status === 'pending'
+                  ? t('tieBreakPendingBadge')
+                  : t('tieBreakNeededTitle')}
+                :
+              </span>
+              <span className="text-muted-foreground text-[11px] truncate">
+                {tieInfo.status === 'resolved'
+                  ? t('tieBreakResolvedDesc', {
+                      winner:
+                        standings.find((s) => s.player.id === tieInfo.winnerId)?.player.nickname || '',
+                      form:
+                        tieInfo.selectedForm === 'nine_darts'
+                          ? t('formNineDarts')
+                          : tieInfo.selectedForm === 'bull_off'
+                          ? t('formBullOff')
+                          : t('formGoldenLeg'),
+                    })
+                  : tieInfo.status === 'pending'
+                  ? tieInfo.selectedForm
+                    ? `${t('tieBreakPendingBadge')} (${
+                        tieInfo.selectedForm === 'nine_darts'
+                          ? t('formNineDarts')
+                          : tieInfo.selectedForm === 'bull_off'
+                          ? t('formBullOff')
+                          : t('formGoldenLeg')
+                      })`
+                    : t('chooseResolutionTitle')
+                  : t('tieBreakNeededDesc', {
+                      player1: tieInfo.tiedPlayers[0]?.nickname || '',
+                      player2: tieInfo.tiedPlayers[1]?.nickname || '',
+                    })}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+            {tieInfo.status === 'needed' && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setShowAllowTieBreakDialog(true)}
+                className="h-7 px-2.5 text-[11px] font-bold border-amber-500/40 text-amber-300 hover:bg-amber-500/10 gap-1"
+              >
+                <Swords className="size-3" />
+                <span>{t('allowTieBreakBtn')}</span>
+              </Button>
+            )}
+
+            {tieInfo.status === 'pending' && tieInfo.tiebreakMatch && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setShowPlayTieBreakModal(true)}
+                className="h-7 px-2.5 text-[11px] font-bold border-primary/40 text-primary hover:bg-primary/10 gap-1"
+              >
+                <Play className="size-3" />
+                <span>{t('playTieBreakBtn')}</span>
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Crosstable Matrix Scrollable Area */}
       <div className="w-full max-w-full min-w-0 overflow-x-auto stylized-scrollbar">
@@ -428,6 +527,28 @@ export function GroupMatrixTable({
           </tbody>
         </table>
       </div>
+
+      {showAllowTieBreakDialog && tieInfo && (
+        <AllowGroupTieBreakerDialog
+          open={showAllowTieBreakDialog}
+          onOpenChange={setShowAllowTieBreakDialog}
+          tournamentId={tournamentId || matches[0]?.tournament_id || ''}
+          groupNumber={matrix.groupNumber}
+          tiedPlayers={tieInfo.tiedPlayers}
+        />
+      )}
+
+      {showPlayTieBreakModal && tieInfo?.tiebreakMatch && (
+        <GroupTieBreakerModal
+          open={showPlayTieBreakModal}
+          onOpenChange={setShowPlayTieBreakModal}
+          tournamentId={tournamentId || matches[0]?.tournament_id || ''}
+          match={tieInfo.tiebreakMatch}
+          tiedPlayers={tieInfo.tiedPlayers}
+          allowedForms={tieInfo.allowedForms}
+          initialSelectedForm={tieInfo.selectedForm}
+        />
+      )}
     </div>
   );
 }
