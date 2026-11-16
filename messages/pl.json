@@ -678,8 +678,12 @@
       "advancing": "{count, plural, one {Awansuje: 1 gracz} few {Awansuje: # graczy} many {Awansuje: # graczy} other {Awansuje: # graczy}}",
       "playerHeader": "Gracz",
       "legsHeader": "Legi",
+      "positionHeader": "Poz.",
       "pointsHeader": "Pkt",
       "groupMatches": "Mecze w grupie",
+      "orderOfMatches": "Kolejność meczów",
+      "boardLabel": "Tarcza {number}",
+      "boardsLabel": "Tarcze: {numbers}",
       "tbd": "TBD"
     },
     "printableScorecard": {

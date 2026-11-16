@@ -120,29 +120,41 @@ export function PrintBracketClient({
     return (
       <div className="border-2 border-black bg-white p-1.5 text-xs font-sans print-avoid-break rounded-xs min-w-44 shadow-2xs">
         <div className="flex items-center justify-between text-[9px] font-bold text-neutral-600 print:text-black border-b border-neutral-300 pb-0.5 mb-1">
-          <span>M{match.match_order || '—'}</span>
+          <span>{match.match_order ? `M${match.match_order}` : ''}</span>
           {board && <span>{t('bracketOptions.boardLabel', { number: board.board_number })}</span>}
         </div>
 
         {/* Player 1 Row */}
-        <div className={`flex items-center justify-between py-0.5 px-1 border-b border-neutral-200 ${match.winner_id === match.player1_id ? 'font-bold bg-neutral-100 print:bg-neutral-200' : ''}`}>
-          <div className="truncate flex items-center gap-1">
-            {p1?.seed_number && <span className="text-[10px] text-neutral-500 print:text-black">#{p1.seed_number}</span>}
-            <span className="truncate">{p1?.nickname || (match.player1_id ? t('bracketOptions.playerFallback') : t('bracketOptions.byeOrTbd'))}</span>
+        <div
+          className={`flex items-center justify-between py-0.5 px-1 border-b border-neutral-200 min-h-6 ${
+            match.winner_id && match.winner_id === match.player1_id ? 'font-bold bg-neutral-100 print:bg-neutral-200' : ''
+          }`}
+        >
+          <div className="truncate flex items-center gap-1 min-w-0 pr-1">
+            {p1?.seed_number && (
+              <span className="text-[10px] text-neutral-500 print:text-black shrink-0">#{p1.seed_number}</span>
+            )}
+            <span className="truncate">{p1?.nickname || '\u00A0'}</span>
           </div>
-          <span className="font-mono font-bold border border-black px-1.5 min-w-5 text-center">
-            {typeof p1Score === 'number' ? p1Score : ' '}
+          <span className="font-mono font-bold border border-black w-5 h-5 flex items-center justify-center text-[11px] shrink-0 bg-white">
+            {typeof p1Score === 'number' ? p1Score : ''}
           </span>
         </div>
 
         {/* Player 2 Row */}
-        <div className={`flex items-center justify-between py-0.5 px-1 ${match.winner_id === match.player2_id ? 'font-bold bg-neutral-100 print:bg-neutral-200' : ''}`}>
-          <div className="truncate flex items-center gap-1">
-            {p2?.seed_number && <span className="text-[10px] text-neutral-500 print:text-black">#{p2.seed_number}</span>}
-            <span className="truncate">{p2?.nickname || (match.player2_id ? t('bracketOptions.playerFallback') : t('bracketOptions.byeOrTbd'))}</span>
+        <div
+          className={`flex items-center justify-between py-0.5 px-1 min-h-6 ${
+            match.winner_id && match.winner_id === match.player2_id ? 'font-bold bg-neutral-100 print:bg-neutral-200' : ''
+          }`}
+        >
+          <div className="truncate flex items-center gap-1 min-w-0 pr-1">
+            {p2?.seed_number && (
+              <span className="text-[10px] text-neutral-500 print:text-black shrink-0">#{p2.seed_number}</span>
+            )}
+            <span className="truncate">{p2?.nickname || '\u00A0'}</span>
           </div>
-          <span className="font-mono font-bold border border-black px-1.5 min-w-5 text-center">
-            {typeof p2Score === 'number' ? p2Score : ' '}
+          <span className="font-mono font-bold border border-black w-5 h-5 flex items-center justify-center text-[11px] shrink-0 bg-white">
+            {typeof p2Score === 'number' ? p2Score : ''}
           </span>
         </div>
       </div>

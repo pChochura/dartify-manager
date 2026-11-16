@@ -10,19 +10,21 @@ import { getGroupStandings } from '@/domain/tournament/phase-engine';
 import { projectGroupStandingsPreStart } from '@/domain/tournament/bracket-view';
 import { buildGroupMatrix } from '@/domain/tournament/group-matrix';
 import { parseTournamentPhases } from '@/domain/tournament/phases';
+import { isBoardNumberAssignedToGroup } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface PrintGroupsClientProps {
   tournament: TournamentRow;
   matches: MatchRow[];
   players: PlayerRow[];
-  boards: BoardRow[];
+  boards?: BoardRow[];
 }
 
 export function PrintGroupsClient({
   tournament,
   matches,
   players,
+  boards = [],
 }: PrintGroupsClientProps) {
   const t = useTranslations('Tournament');
 
@@ -44,6 +46,24 @@ export function PrintGroupsClient({
     }
     return getGroupStandings(matches, players, groupCount);
   }, [matches, players, groupCount]);
+
+  const groupAssignedBoards = useMemo(() => {
+    const map = new Map<number, number[]>();
+    for (let g = 1; g <= groupCount; g++) {
+      const list = boards
+        .filter((b) =>
+          isBoardNumberAssignedToGroup(b.board_number, g, groupCount, {
+            allBoardNumbers: boards.map((x) => x.board_number),
+            totalBoardsCount: boards.length,
+            customGroupAssignments: (tournament.board_group_assignments ?? {}) as Record<number, number>,
+          })
+        )
+        .map((b) => b.board_number)
+        .sort((a, b) => a - b);
+      map.set(g, list);
+    }
+    return map;
+  }, [boards, groupCount, tournament.board_group_assignments]);
 
   const groupMatchesMap = useMemo(() => {
     const map = new Map<number, MatchRow[]>();
@@ -131,19 +151,130 @@ export function PrintGroupsClient({
               const gMatches = groupMatchesMap.get(groupNum) || [];
               const matrix = buildGroupMatrix(standings, gMatches, groupPhase?.qualifiersPerGroup || 2);
 
+              const assignedBoardNums = groupAssignedBoards.get(groupNum) || [];
+              const assignedBoardText =
+                assignedBoardNums.length === 1
+                  ? t('groupsOptions.boardLabel', { number: assignedBoardNums[0] })
+                  : assignedBoardNums.length > 1
+                  ? t('groupsOptions.boardsLabel', { numbers: assignedBoardNums.join(', ') })
+                  : null;
+
+              const playerNumMap = new Map(matrix.players.map((p, pIdx) => [p.id, pIdx + 1]));
+
+              interface GroupMatchPlayItem {
+                key: string;
+                order: number;
+                p1Num: number;
+                p2Num: number;
+                p1Name: string;
+                p2Name: string;
+                p1Id: string;
+                p2Id: string;
+                p1Score: number | '';
+                p2Score: number | '';
+              }
+
+              const orderedMatchesList: GroupMatchPlayItem[] = [];
+
+              if (gMatches.length > 0) {
+                const sortedGMatches = [...gMatches].sort((a, b) => {
+                  if (a.round !== b.round) return a.round - b.round;
+                  return (a.match_order ?? 0) - (b.match_order ?? 0);
+                });
+                sortedGMatches.forEach((gm, mIdx) => {
+                  const p1Idx = matrix.players.findIndex((p) => p.id === gm.player1_id);
+                  const p2Idx = matrix.players.findIndex((p) => p.id === gm.player2_id);
+                  const p1Num = p1Idx >= 0 ? p1Idx + 1 : mIdx * 2 + 1;
+                  const p2Num = p2Idx >= 0 ? p2Idx + 1 : mIdx * 2 + 2;
+                  const p1Name = gm.player1_id ? playerMap.get(gm.player1_id)?.nickname || t('groupsOptions.tbd') : t('groupsOptions.tbd');
+                  const p2Name = gm.player2_id ? playerMap.get(gm.player2_id)?.nickname || t('groupsOptions.tbd') : t('groupsOptions.tbd');
+                  const hasScores =
+                    gm.status === 'completed' ||
+                    gm.status === 'walkover' ||
+                    (gm.player1_legs_won ?? 0) + (gm.player2_legs_won ?? 0) > 0;
+                  const p1Score = hasScores ? (gm.player1_legs_won ?? 0) : '';
+                  const p2Score = hasScores ? (gm.player2_legs_won ?? 0) : '';
+
+                  orderedMatchesList.push({
+                    key: gm.id,
+                    order: mIdx + 1,
+                    p1Num,
+                    p2Num,
+                    p1Name,
+                    p2Name,
+                    p1Id: gm.player1_id || '',
+                    p2Id: gm.player2_id || '',
+                    p1Score,
+                    p2Score,
+                  });
+                });
+              } else {
+                // Generate deterministic round-robin order when matches are not yet in database
+                const rotation: Array<PlayerRow | null> = [...matrix.players];
+                if (rotation.length % 2 === 1) rotation.push(null);
+                const rounds = rotation.length - 1;
+                const matchesPerRound = rotation.length / 2;
+                let counter = 1;
+
+                for (let round = 0; round < rounds; round++) {
+                  for (let pairing = 0; pairing < matchesPerRound; pairing++) {
+                    const pl1 = rotation[pairing];
+                    const pl2 = rotation[rotation.length - 1 - pairing];
+                    if (pl1 && pl2) {
+                      const swapHome = (round + pairing) % 2 === 1;
+                      const home = swapHome ? pl2 : pl1;
+                      const away = swapHome ? pl1 : pl2;
+                      const p1Num = playerNumMap.get(home.id) ?? 1;
+                      const p2Num = playerNumMap.get(away.id) ?? 2;
+                      orderedMatchesList.push({
+                        key: `synthetic-${round}-${pairing}`,
+                        order: counter++,
+                        p1Num,
+                        p2Num,
+                        p1Name: home.nickname,
+                        p2Name: away.nickname,
+                        p1Id: home.id,
+                        p2Id: away.id,
+                        p1Score: '',
+                        p2Score: '',
+                      });
+                    }
+                  }
+                  const fixed = rotation[0];
+                  const remainder = rotation.slice(1);
+                  remainder.unshift(remainder.pop()!);
+                  rotation.splice(0, rotation.length, fixed, ...remainder);
+                }
+              }
+
+              const matchOrderLookup = new Map<string, number>();
+              for (const item of orderedMatchesList) {
+                if (item.p1Id && item.p2Id) {
+                  matchOrderLookup.set(`${item.p1Id}:${item.p2Id}`, item.order);
+                  matchOrderLookup.set(`${item.p2Id}:${item.p1Id}`, item.order);
+                }
+              }
+
               return (
                 <div key={groupNum} className="border-2 border-black p-3 bg-white print-avoid-break rounded-xs mb-4">
                   <div className="flex items-center justify-between border-b-2 border-black pb-1 mb-2">
-                    <h2 className="text-sm font-black uppercase tracking-tight">
-                      {t('groupsOptions.groupTitle', { letter })}
-                    </h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-sm font-black uppercase tracking-tight">
+                        {t('groupsOptions.groupTitle', { letter })}
+                      </h2>
+                      {assignedBoardText && (
+                        <span className="text-xs font-bold text-neutral-700 print:text-black">
+                          • {assignedBoardText}
+                        </span>
+                      )}
+                    </div>
                     <span className="text-[11px] font-semibold text-neutral-600 print:text-black">
                       {t('groupsOptions.advancing', { count: groupPhase?.qualifiersPerGroup || 2 })}
                     </span>
                   </div>
 
                   {/* Matrix Table */}
-                  <table className="w-full border-collapse border border-black text-center text-xs mb-4">
+                  <table className="w-full border-collapse border border-black text-center text-xs mb-3">
                     <thead>
                       <tr className="bg-neutral-100 print:bg-neutral-200 font-bold border-b border-black text-[11px]">
                         <th className="border border-black py-1 px-2 text-left w-36">{t('groupsOptions.playerHeader')}</th>
@@ -152,17 +283,21 @@ export function PrintGroupsClient({
                             {pIdx + 1}
                           </th>
                         ))}
-                        <th className="border border-black py-1 px-1 w-9">M</th>
                         <th className="border border-black py-1 px-1 w-9">W</th>
-                        <th className="border border-black py-1 px-1 w-11">{t('groupsOptions.legsHeader')}</th>
-                        <th className="border border-black py-1 px-1 w-9">+/-</th>
-                        <th className="border border-black py-1 px-1 w-9 bg-neutral-200 print:bg-neutral-300">{t('groupsOptions.pointsHeader')}</th>
+                        <th className="border border-black py-1 px-1 w-12">{t('groupsOptions.legsHeader')}</th>
+                        <th className="border border-black py-1 px-1 w-10 bg-neutral-200 print:bg-neutral-300">
+                          {t('groupsOptions.positionHeader')}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {matrix.players.map((rowPlayer, rIdx) => {
                         const standing = standings.find((s) => s.player.id === rowPlayer.id);
                         const rowModel = matrix.rows.find((r) => r.player.id === rowPlayer.id);
+                        const hasPlayed = (standing?.played ?? 0) > 0;
+                        const legsPlayed = (standing?.legsFor ?? 0) + (standing?.legsAgainst ?? 0) > 0;
+                        const positionIndex = standings.findIndex((s) => s.player.id === rowPlayer.id);
+
                         return (
                           <tr key={rowPlayer.id} className="border-b border-black h-7">
                             <td className="border border-black py-1 px-2 text-left font-bold text-xs truncate">
@@ -197,15 +332,26 @@ export function PrintGroupsClient({
                                 const isP1 = cellMatch.player1_id === rowPlayer.id;
                                 const p1Legs = cellMatch.player1_legs_won ?? 0;
                                 const p2Legs = cellMatch.player2_legs_won ?? 0;
-                                cellScore = isP1 ? `${p1Legs}:${p2Legs}` : `${p2Legs}:${p1Legs}`;
+                                if ((cellMatch.player1_legs_won ?? 0) + (cellMatch.player2_legs_won ?? 0) > 0 || cellMatch.status === 'completed') {
+                                  cellScore = isP1 ? `${p1Legs}:${p2Legs}` : `${p2Legs}:${p1Legs}`;
+                                }
                                 const rawAvg = isP1 ? cellMatch.player1_average : cellMatch.player2_average;
                                 if (rawAvg != null && !isNaN(Number(rawAvg)) && Number(rawAvg) > 0) {
                                   cellAvg = Number(Number(rawAvg).toFixed(1));
                                 }
                               }
+
+                              const matchOrder = matchOrderLookup.get(`${rowPlayer.id}:${colPlayer.id}`);
+
                               return (
-                                <td key={colPlayer.id} className="border border-black font-mono text-[11px] font-bold py-0.5">
-                                  <div>{cellScore || '—'}</div>
+                                <td key={colPlayer.id} className="border border-black font-mono text-[11px] py-0.5 text-center">
+                                  {cellScore ? (
+                                    <div className="font-bold">{cellScore}</div>
+                                  ) : (
+                                    <div className="font-bold text-neutral-600 print:text-black">
+                                      {matchOrder ? `#${matchOrder}` : ''}
+                                    </div>
+                                  )}
                                   {cellAvg != null && (
                                     <div className="text-[9px] font-normal text-neutral-500 print:text-neutral-600 leading-none">
                                       ({cellAvg.toFixed(1)})
@@ -214,12 +360,14 @@ export function PrintGroupsClient({
                                 </td>
                               );
                             })}
-                            <td className="border border-black font-mono">{standing?.played ?? 0}</td>
-                            <td className="border border-black font-mono">{standing?.wins ?? 0}</td>
-                            <td className="border border-black font-mono">{standing?.legsFor ?? 0}:{standing?.legsAgainst ?? 0}</td>
-                            <td className="border border-black font-mono">{(standing?.legsFor ?? 0) - (standing?.legsAgainst ?? 0)}</td>
+                            <td className="border border-black font-mono">
+                              {hasPlayed && standing?.wins ? standing.wins : ''}
+                            </td>
+                            <td className="border border-black font-mono">
+                              {legsPlayed ? `${standing?.legsFor ?? 0}:${standing?.legsAgainst ?? 0}` : ':'}
+                            </td>
                             <td className="border border-black font-mono font-bold bg-neutral-100 print:bg-neutral-200">
-                              {standing?.points ?? 0}
+                              {hasPlayed && positionIndex >= 0 ? positionIndex + 1 : ''}
                             </td>
                           </tr>
                         );
@@ -229,36 +377,37 @@ export function PrintGroupsClient({
 
                   {/* Scheduled Group Fixtures with Score Boxes */}
                   <div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-neutral-500 print:text-black mb-1">
-                      {t('groupsOptions.groupMatches')}:
+                    <div className="text-[10px] uppercase font-bold tracking-wider text-neutral-600 print:text-black mb-1.5">
+                      {t('groupsOptions.orderOfMatches')}:
                     </div>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                      {gMatches.map((gm) => {
-                        const p1 = gm.player1_id ? playerMap.get(gm.player1_id)?.nickname : t('groupsOptions.tbd');
-                        const p2 = gm.player2_id ? playerMap.get(gm.player2_id)?.nickname : t('groupsOptions.tbd');
-                        const p1Score = gm.player1_legs_won ?? '';
-                        const p2Score = gm.player2_legs_won ?? '';
-
-                        return (
-                          <div
-                            key={gm.id}
-                            className="flex items-center justify-between border border-neutral-300 print:border-black p-1 text-[11px]"
-                          >
-                            <span className="truncate flex-1">
-                              {p1} <span className="text-neutral-400">vs</span> {p2}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 text-xs">
+                      {orderedMatchesList.map((item) => (
+                        <div
+                          key={item.key}
+                          className="flex items-center justify-between border border-neutral-300 print:border-black p-1 text-[11px] rounded-xs bg-white"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0 truncate">
+                            <span className="font-mono font-bold text-neutral-500 print:text-black shrink-0 text-[10px]">
+                              {item.order}.
                             </span>
-                            <div className="flex items-center gap-1 font-mono font-bold ml-2">
-                              <span className="border border-black w-5 h-5 flex items-center justify-center text-[10px]">
-                                {p1Score}
-                              </span>
-                              <span>:</span>
-                              <span className="border border-black w-5 h-5 flex items-center justify-center text-[10px]">
-                                {p2Score}
-                              </span>
-                            </div>
+                            <span className="font-mono font-black text-black shrink-0 px-1 py-0.5 bg-neutral-100 print:bg-neutral-200 border border-neutral-300 print:border-black rounded-xs text-[10px]">
+                              {item.p1Num} - {item.p2Num}
+                            </span>
+                            <span className="truncate text-neutral-700 print:text-black text-[10px]">
+                              ({item.p1Name} vs {item.p2Name})
+                            </span>
                           </div>
-                        );
-                      })}
+                          <div className="flex items-center gap-1 font-mono font-bold ml-2 shrink-0">
+                            <span className="border border-black w-5 h-5 flex items-center justify-center text-[10px] bg-white">
+                              {typeof item.p1Score === 'number' ? item.p1Score : ''}
+                            </span>
+                            <span>:</span>
+                            <span className="border border-black w-5 h-5 flex items-center justify-center text-[10px] bg-white">
+                              {typeof item.p2Score === 'number' ? item.p2Score : ''}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>

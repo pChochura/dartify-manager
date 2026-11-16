@@ -678,8 +678,12 @@
       "advancing": "{count, plural, =1 {Advances: 1 player} other {Advances: # players}}",
       "playerHeader": "Player",
       "legsHeader": "Legs",
+      "positionHeader": "Pos.",
       "pointsHeader": "Pts",
       "groupMatches": "Group Fixtures",
+      "orderOfMatches": "Order of matches",
+      "boardLabel": "Board {number}",
+      "boardsLabel": "Boards: {numbers}",
       "tbd": "TBD"
     },
     "printableScorecard": {
