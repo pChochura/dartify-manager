@@ -15,6 +15,8 @@ export interface GroupMatrixMatchCell {
   isWalkover?: boolean;
   boardId: string | null;
   refereeId: string | null;
+  myAverage: number | null;
+  opponentAverage: number | null;
 }
 
 export interface GroupMatrixRow {
@@ -31,6 +33,7 @@ export interface GroupMatrixRow {
   legsAgainst: number;
   legDifference: number;
   points: number;
+  threeDartAvg: number | null;
   doublePercentage?: number | null;
   doublesHit?: number;
   doublesAttempts?: number;
@@ -112,6 +115,8 @@ export function buildGroupMatrix(
           isWalkover: false,
           boardId: null,
           refereeId: null,
+          myAverage: null,
+          opponentAverage: null,
         });
         continue;
       }
@@ -137,6 +142,8 @@ export function buildGroupMatrix(
           isWalkover: false,
           boardId: null,
           refereeId: null,
+          myAverage: null,
+          opponentAverage: null,
         });
         continue;
       }
@@ -148,6 +155,17 @@ export function buildGroupMatrix(
       const isCompleted = match.status === 'completed' || match.status === 'walkover';
       const isWinner = isCompleted && match.winner_id === p.id;
       const matchOrder = groupMatchOrderMap.get(match.id) ?? match.match_order ?? null;
+
+      const rawMyAvg = isP1 ? match.player1_average : match.player2_average;
+      const rawOppAvg = isP1 ? match.player2_average : match.player1_average;
+      const myAverage =
+        rawMyAvg != null && !isNaN(Number(rawMyAvg)) && Number(rawMyAvg) > 0
+          ? Number(Number(rawMyAvg).toFixed(1))
+          : null;
+      const opponentAverage =
+        rawOppAvg != null && !isNaN(Number(rawOppAvg)) && Number(rawOppAvg) > 0
+          ? Number(Number(rawOppAvg).toFixed(1))
+          : null;
 
       cells.push({
         opponentId: opponent.id,
@@ -162,11 +180,28 @@ export function buildGroupMatrix(
         isWalkover,
         boardId: match.board_id,
         refereeId: match.referee_id,
+        myAverage,
+        opponentAverage,
       });
     }
 
     const losses = standing.played - standing.wins;
     const legDifference = standing.legsFor - standing.legsAgainst;
+
+    // Collect all valid match averages for player p in this group (in-progress and completed)
+    const playerMatchAvgs: number[] = [];
+    for (const m of groupMatches) {
+      if (m.player1_id !== p.id && m.player2_id !== p.id) continue;
+      if (m.status === 'pending') continue;
+      const rawAvg = m.player1_id === p.id ? m.player1_average : m.player2_average;
+      if (rawAvg != null && !isNaN(Number(rawAvg)) && Number(rawAvg) > 0) {
+        playerMatchAvgs.push(Number(rawAvg));
+      }
+    }
+    const threeDartAvg =
+      playerMatchAvgs.length > 0
+        ? Number((playerMatchAvgs.reduce((sum, v) => sum + v, 0) / playerMatchAvgs.length).toFixed(1))
+        : null;
 
     rows.push({
       player: p,
@@ -182,6 +217,7 @@ export function buildGroupMatrix(
       legsAgainst: standing.legsAgainst,
       legDifference,
       points: standing.points ?? standing.wins,
+      threeDartAvg,
       doublePercentage: standing.doublePercentage,
       doublesHit: standing.doublesHit,
       doublesAttempts: standing.doublesAttempts,

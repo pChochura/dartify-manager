@@ -1,5 +1,6 @@
 import { err, ok, type Result } from '@/lib/result';
 import type { Match, MatchPatch, Throw } from '@/domain/match/types';
+import { calculateMatchLiveStats } from '@/domain/match/stats';
 import type { MatchDeps } from './ports';
 
 export interface MatchSnapshotSyncCommand {
@@ -79,7 +80,19 @@ export async function syncMatchSnapshot(
     await matches.activateBoard(currentMatch.boardId, currentMatch.id);
   }
 
-  // 5. Update match row with station snapshot
+  // 5. Compute live 3-dart averages from snapshot throws
+  const liveStats = calculateMatchLiveStats(
+    currentMatch.player1Id,
+    currentMatch.player2Id,
+    command.throws,
+    command.currentLeg
+  );
+  const player1Average =
+    liveStats.player1.threeDartAvg > 0 ? liveStats.player1.threeDartAvg : (currentMatch.player1Average ?? null);
+  const player2Average =
+    liveStats.player2.threeDartAvg > 0 ? liveStats.player2.threeDartAvg : (currentMatch.player2Average ?? null);
+
+  // 6. Update match row with station snapshot
   const patch: MatchPatch = {
     status: command.status,
     winnerId: command.winnerId,
@@ -91,6 +104,8 @@ export async function syncMatchSnapshot(
     player1LegsWon: command.player1LegsWon,
     player2LegsWon: command.player2LegsWon,
     starterPlayerId: command.starterPlayerId,
+    player1Average,
+    player2Average,
     stationSessionId: command.stationSessionId,
     stationVersion: command.stationVersion,
     stationLeaseEpoch: command.leaseEpoch,
@@ -121,6 +136,8 @@ export async function syncMatchSnapshot(
     await matches.update(matchId, {
       player1Score: command.player1Score,
       player2Score: command.player2Score,
+      player1Average,
+      player2Average,
       currentLeg: command.currentLeg,
       currentTurnPlayerId: command.currentTurnPlayerId,
       currentThrowerSlot: command.currentThrowerSlot,

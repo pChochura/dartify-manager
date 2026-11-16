@@ -162,11 +162,17 @@ export function PrintGroupsClient({
                     <tbody>
                       {matrix.players.map((rowPlayer, rIdx) => {
                         const standing = standings.find((s) => s.player.id === rowPlayer.id);
+                        const rowModel = matrix.rows.find((r) => r.player.id === rowPlayer.id);
                         return (
                           <tr key={rowPlayer.id} className="border-b border-black h-7">
                             <td className="border border-black py-1 px-2 text-left font-bold text-xs truncate">
                               <span className="font-mono text-neutral-500 mr-1.5">{rIdx + 1}.</span>
-                              {rowPlayer.nickname}
+                              <span>{rowPlayer.nickname}</span>
+                              {rowModel?.threeDartAvg != null && rowModel.threeDartAvg > 0 && (
+                                <span className="font-mono font-normal text-neutral-500 print:text-neutral-600 text-[10px] ml-1.5">
+                                  ({rowModel.threeDartAvg.toFixed(1)})
+                                </span>
+                              )}
                             </td>
                             {matrix.players.map((colPlayer, cIdx) => {
                               if (rIdx === cIdx) {
@@ -180,14 +186,31 @@ export function PrintGroupsClient({
                                   (m.player1_id === colPlayer.id && m.player2_id === rowPlayer.id)
                               );
                               let cellScore = '';
-                              if (cellMatch && (cellMatch.status === 'completed' || cellMatch.status === 'walkover')) {
+                              let cellAvg: number | null = null;
+                              if (
+                                cellMatch &&
+                                (cellMatch.status === 'completed' ||
+                                  cellMatch.status === 'walkover' ||
+                                  cellMatch.status === 'in_progress' ||
+                                  cellMatch.status === 'calling')
+                              ) {
+                                const isP1 = cellMatch.player1_id === rowPlayer.id;
                                 const p1Legs = cellMatch.player1_legs_won ?? 0;
                                 const p2Legs = cellMatch.player2_legs_won ?? 0;
-                                cellScore = cellMatch.player1_id === rowPlayer.id ? `${p1Legs}:${p2Legs}` : `${p2Legs}:${p1Legs}`;
+                                cellScore = isP1 ? `${p1Legs}:${p2Legs}` : `${p2Legs}:${p1Legs}`;
+                                const rawAvg = isP1 ? cellMatch.player1_average : cellMatch.player2_average;
+                                if (rawAvg != null && !isNaN(Number(rawAvg)) && Number(rawAvg) > 0) {
+                                  cellAvg = Number(Number(rawAvg).toFixed(1));
+                                }
                               }
                               return (
-                                <td key={colPlayer.id} className="border border-black font-mono text-[11px] font-bold">
-                                  {cellScore || '—'}
+                                <td key={colPlayer.id} className="border border-black font-mono text-[11px] font-bold py-0.5">
+                                  <div>{cellScore || '—'}</div>
+                                  {cellAvg != null && (
+                                    <div className="text-[9px] font-normal text-neutral-500 print:text-neutral-600 leading-none">
+                                      ({cellAvg.toFixed(1)})
+                                    </div>
+                                  )}
                                 </td>
                               );
                             })}

@@ -136,6 +136,7 @@ describe('syncMatchSnapshot', () => {
 
     expect(result.value.kind).toBe('synced');
     expect(getMatch().player1Score).toBe(401);
+    expect(getMatch().player1Average).toBe(100);
     expect(getMatch().currentTurnPlayerId).toBe('p2');
     expect(getMatch().stationVersion).toBe(3);
     expect(getThrows()).toHaveLength(1);

@@ -16,7 +16,9 @@ function mockMatch(
   p2Legs: number,
   status: MatchRow['status'],
   winnerId: string | null = null,
-  boardId: string | null = null
+  boardId: string | null = null,
+  p1Avg: number | null = null,
+  p2Avg: number | null = null
 ): MatchRow {
   return matchRow({
     id,
@@ -28,6 +30,8 @@ function mockMatch(
     status,
     winner_id: winnerId,
     board_id: boardId,
+    player1_average: p1Avg,
+    player2_average: p2Avg,
   });
 }
 
@@ -277,5 +281,82 @@ describe('buildGroupMatrix', () => {
     expect(aliceRow.legDifference).toBe(3);
     expect(bobRow.points).toBe(0);
     expect(bobRow.legDifference).toBe(-3);
+  });
+
+  it('correctly associates 3-dart averages to cells and computes aggregate group averages', () => {
+    const p1 = mockPlayer('p1', 'Alice', 1);
+    const p2 = mockPlayer('p2', 'Bob', 2);
+    const p3 = mockPlayer('p3', 'Charlie', 3);
+
+    const standings: GroupStanding[] = [
+      { groupNumber: 1, player: p1, played: 2, wins: 2, legsFor: 6, legsAgainst: 1 },
+      { groupNumber: 1, player: p2, played: 2, wins: 1, legsFor: 4, legsAgainst: 4 },
+      { groupNumber: 1, player: p3, played: 2, wins: 0, legsFor: 1, legsAgainst: 6 },
+    ];
+
+    const matches: MatchRow[] = [
+      // Alice vs Bob (completed): Alice 65.4, Bob 58.2
+      mockMatch('m1', 'p1', 'p2', 3, 1, 'completed', 'p1', null, 65.4, 58.2),
+      // Alice vs Charlie (completed): Alice 70.0, Charlie 50.0
+      mockMatch('m2', 'p1', 'p3', 3, 0, 'completed', 'p1', null, 70.0, 50.0),
+      // Bob vs Charlie (in_progress): Bob 61.0, Charlie 55.4
+      mockMatch('m3', 'p2', 'p3', 2, 1, 'in_progress', null, 'b1', 61.0, 55.4),
+    ];
+
+    const matrix = buildGroupMatrix(standings, matches, 2);
+
+    const aliceRow = matrix.rows.find((r) => r.player.id === 'p1')!;
+    const bobRow = matrix.rows.find((r) => r.player.id === 'p2')!;
+    const charlieRow = matrix.rows.find((r) => r.player.id === 'p3')!;
+
+    // Alice row cell averages (row player gets their own average)
+    // Alice vs Bob (cell 1)
+    expect(aliceRow.cells[1].myAverage).toBe(65.4);
+    expect(aliceRow.cells[1].opponentAverage).toBe(58.2);
+    // Alice vs Charlie (cell 2)
+    expect(aliceRow.cells[2].myAverage).toBe(70.0);
+    expect(aliceRow.cells[2].opponentAverage).toBe(50.0);
+
+    // Bob row cell averages
+    // Bob vs Alice (cell 0)
+    expect(bobRow.cells[0].myAverage).toBe(58.2);
+    expect(bobRow.cells[0].opponentAverage).toBe(65.4);
+    // Bob vs Charlie (in_progress cell 2)
+    expect(bobRow.cells[2].myAverage).toBe(61.0);
+    expect(bobRow.cells[2].opponentAverage).toBe(55.4);
+
+    // Charlie row cell averages
+    // Charlie vs Alice (cell 0)
+    expect(charlieRow.cells[0].myAverage).toBe(50.0);
+    expect(charlieRow.cells[0].opponentAverage).toBe(70.0);
+    // Charlie vs Bob (in_progress cell 1)
+    expect(charlieRow.cells[1].myAverage).toBe(55.4);
+    expect(charlieRow.cells[1].opponentAverage).toBe(61.0);
+
+    // Aggregate whole group 3-dart averages
+    // Alice: (65.4 + 70.0) / 2 = 67.7
+    expect(aliceRow.threeDartAvg).toBe(67.7);
+    // Bob: (58.2 + 61.0) / 2 = 59.6
+    expect(bobRow.threeDartAvg).toBe(59.6);
+    // Charlie: (50.0 + 55.4) / 2 = 52.7
+    expect(charlieRow.threeDartAvg).toBe(52.7);
+  });
+
+  it('omits group average when no match averages are recorded', () => {
+    const p1 = mockPlayer('p1', 'Alice', 1);
+    const p2 = mockPlayer('p2', 'Bob', 2);
+
+    const standings: GroupStanding[] = [
+      { groupNumber: 1, player: p1, played: 1, wins: 1, legsFor: 3, legsAgainst: 0 },
+      { groupNumber: 1, player: p2, played: 1, wins: 0, legsFor: 0, legsAgainst: 3 },
+    ];
+
+    const matches: MatchRow[] = [
+      mockMatch('m1', 'p1', 'p2', 3, 0, 'completed', 'p1', null, null, null),
+    ];
+
+    const matrix = buildGroupMatrix(standings, matches, 1);
+    expect(matrix.rows[0].threeDartAvg).toBeNull();
+    expect(matrix.rows[0].cells[1].myAverage).toBeNull();
   });
 });

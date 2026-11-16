@@ -177,9 +177,9 @@ export function IdleGroupStandings({
 
                     {/* Player */}
                     <td className="py-2.5 sm:py-3 px-3 sm:px-4">
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <span
-                          className={`text-xs sm:text-sm font-medium ${
+                          className={`text-xs sm:text-sm font-medium truncate min-w-0 shrink ${
                             isMatchCompetitor
                               ? 'text-primary font-black'
                               : 'text-foreground'
@@ -187,6 +187,11 @@ export function IdleGroupStandings({
                         >
                           {row.player.nickname}
                         </span>
+                        {row.threeDartAvg != null && row.threeDartAvg > 0 && (
+                          <span className="font-mono text-[10px] sm:text-[11px] text-muted-foreground shrink-0 font-normal">
+                            ({row.threeDartAvg.toFixed(1)})
+                          </span>
+                        )}
                         {row.seed != null && (
                           <span className="font-mono text-[9px] px-1 py-0 rounded bg-muted/30 text-muted-foreground shrink-0">
                             #{row.seed}

@@ -176,7 +176,7 @@ export function GroupMatrixTable({
               </th>
 
               {/* Sticky Player Name column */}
-              <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 min-w-[120px] sm:min-w-[160px] max-w-[145px] sm:max-w-none sticky left-7 sm:left-8 z-20 bg-card border-r border-border/40">
+              <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 min-w-[135px] sm:min-w-[165px] max-w-[155px] sm:max-w-none sticky left-7 sm:left-8 z-20 bg-card border-r border-border/40">
                 {t('player')}
               </th>
 
@@ -266,7 +266,7 @@ export function GroupMatrixTable({
                   </td>
 
                   {/* Sticky Player Name Column */}
-                  <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 sticky left-7 sm:left-8 z-10 bg-card border-r border-border/40 min-w-[120px] sm:min-w-[160px] max-w-[145px] sm:max-w-none">
+                  <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 sticky left-7 sm:left-8 z-10 bg-card border-r border-border/40 min-w-[135px] sm:min-w-[165px] max-w-[155px] sm:max-w-none">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <PlayerNameLink
                         name={row.player.nickname}
@@ -275,7 +275,7 @@ export function GroupMatrixTable({
                         teamPlayer2Name={row.player.team_player2_name}
                         teamPlayer1Id={row.player.team_player1_user_id}
                         teamPlayer2Id={row.player.team_player2_user_id}
-                        className={`truncate text-xs sm:text-sm min-w-0 flex-1 ${
+                        className={`truncate text-xs sm:text-sm min-w-0 shrink ${
                           isMe
                             ? 'text-primary font-bold hover:text-primary/80'
                             : 'text-foreground font-semibold hover:text-primary'
@@ -286,6 +286,11 @@ export function GroupMatrixTable({
                             : 'text-foreground font-semibold hover:text-primary'
                         }`}
                       />
+                      {row.threeDartAvg != null && row.threeDartAvg > 0 && (
+                        <span className="font-mono text-[10px] sm:text-[11px] text-muted-foreground shrink-0 font-normal">
+                          ({row.threeDartAvg.toFixed(1)})
+                        </span>
+                      )}
                       {row.seed && (
                         <span className="font-mono text-[9px] sm:text-[10px] text-muted-foreground/70 shrink-0">
                           #{row.seed}
@@ -358,6 +363,11 @@ export function GroupMatrixTable({
                                 <span className="text-[9px] font-mono uppercase tracking-wider font-extrabold opacity-85">
                                   {t('walkoverShort')}
                                 </span>
+                                {cell.myAverage != null && cell.myAverage > 0 && (
+                                  <span className="font-mono text-[9px] sm:text-[10px] text-muted-foreground font-normal leading-none mt-0.5">
+                                    ({cell.myAverage.toFixed(1)})
+                                  </span>
+                                )}
                               </Button>
                             </TooltipGuide>
                           </td>
@@ -380,15 +390,23 @@ export function GroupMatrixTable({
                               variant="ghost"
                               size="sm"
                               onClick={() => cell.matchId && onSelectMatch?.(cell.matchId)}
-                              className={`w-full h-auto py-1 px-1 rounded-lg font-mono text-xs font-bold transition-all flex items-center justify-center gap-0.5 ${
+                              className={cn(
+                                'w-full h-auto py-0.5 sm:py-1 px-1 rounded-lg font-mono text-xs font-bold transition-all flex flex-col items-center justify-center leading-tight',
                                 cell.isWinner
                                   ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30'
                                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
-                              }`}
+                              )}
                             >
-                              <span>{cell.myLegsWon}</span>
-                              <span className="opacity-40 text-[10px]">:</span>
-                              <span>{cell.opponentLegsWon}</span>
+                              <div className="flex items-center gap-0.5">
+                                <span>{cell.myLegsWon}</span>
+                                <span className="opacity-40 text-[10px]">:</span>
+                                <span>{cell.opponentLegsWon}</span>
+                              </div>
+                              {cell.myAverage != null && cell.myAverage > 0 && (
+                                <span className="font-mono text-[9px] sm:text-[10px] text-muted-foreground font-normal leading-none mt-0.5">
+                                  ({cell.myAverage.toFixed(1)})
+                                </span>
+                              )}
                             </Button>
                           </TooltipGuide>
                         </td>
@@ -423,8 +441,13 @@ export function GroupMatrixTable({
                                 <span className="opacity-50">:</span>
                                 <span>{cell.opponentLegsWon}</span>
                               </div>
+                              {cell.myAverage != null && cell.myAverage > 0 && (
+                                <span className="font-mono text-[9px] sm:text-[10px] text-muted-foreground font-normal leading-none mt-0.5">
+                                  ({cell.myAverage.toFixed(1)})
+                                </span>
+                              )}
                               {board && (
-                                <span className="text-[9px] font-mono opacity-80 flex items-center gap-0.5">
+                                <span className="text-[9px] font-mono opacity-80 flex items-center gap-0.5 mt-0.5">
                                   <Tv className="size-2.5" />
                                   <span>T{board.board_number}</span>
                                 </span>
