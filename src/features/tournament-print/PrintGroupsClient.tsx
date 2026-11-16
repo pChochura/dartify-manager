@@ -255,6 +255,19 @@ export function PrintGroupsClient({
                 }
               }
 
+              const totalMatchesPerPlayer = matrix.players.length > 1 ? matrix.players.length - 1 : 1;
+              const isGroupFinished =
+                matrix.players.length > 1 &&
+                matrix.players.every((p) => {
+                  const s = standings.find((st) => st.player.id === p.id);
+                  const fCount = gMatches.filter(
+                    (m) =>
+                      (m.player1_id === p.id || m.player2_id === p.id) &&
+                      (m.status === 'completed' || m.status === 'walkover')
+                  ).length;
+                  return Math.max(s?.played ?? 0, fCount) >= totalMatchesPerPlayer;
+                });
+
               return (
                 <div key={groupNum} className="border-2 border-black p-3 bg-white print-avoid-break rounded-xs mb-4">
                   <div className="flex items-center justify-between border-b-2 border-black pb-1 mb-2">
@@ -295,8 +308,16 @@ export function PrintGroupsClient({
                         const standing = standings.find((s) => s.player.id === rowPlayer.id);
                         const rowModel = matrix.rows.find((r) => r.player.id === rowPlayer.id);
                         const hasPlayed = (standing?.played ?? 0) > 0;
-                        const legsPlayed = (standing?.legsFor ?? 0) + (standing?.legsAgainst ?? 0) > 0;
                         const positionIndex = standings.findIndex((s) => s.player.id === rowPlayer.id);
+
+                        const finishedMatchesCount = gMatches.filter(
+                          (m) =>
+                            (m.player1_id === rowPlayer.id || m.player2_id === rowPlayer.id) &&
+                            (m.status === 'completed' || m.status === 'walkover')
+                        ).length;
+                        const isPlayerFinished =
+                          totalMatchesPerPlayer > 0 &&
+                          Math.max(standing?.played ?? 0, finishedMatchesCount) >= totalMatchesPerPlayer;
 
                         return (
                           <tr key={rowPlayer.id} className="border-b border-black h-8">
@@ -376,10 +397,10 @@ export function PrintGroupsClient({
                               {hasPlayed && standing?.wins ? standing.wins : ''}
                             </td>
                             <td className="border border-black font-mono">
-                              {legsPlayed ? `${standing?.legsFor ?? 0}:${standing?.legsAgainst ?? 0}` : ':'}
+                              {isPlayerFinished ? `${standing?.legsFor ?? 0}:${standing?.legsAgainst ?? 0}` : ':'}
                             </td>
                             <td className="border border-black font-mono font-bold bg-neutral-100 print:bg-neutral-200">
-                              {hasPlayed && positionIndex >= 0 ? positionIndex + 1 : ''}
+                              {isGroupFinished && positionIndex >= 0 ? positionIndex + 1 : ''}
                             </td>
                           </tr>
                         );
