@@ -450,7 +450,28 @@ export function useMatchScorer({
       snapshot.match.status === 'walkover' ||
       (current.status !== 'pending' && snapshot.match.status === 'pending');
 
-    if (isTakeover || options?.force) {
+    const isLocalAhead =
+      isMasterWriter &&
+      serverEpoch <= current.leaseEpoch &&
+      (serverVer < current.stationVersion || sync.hasPendingSync || sync.isSyncing);
+
+    // If this device is the master writer with pending/optimistic local throws,
+    // NEVER overwrite with a lagging/stale server snapshot.
+    if (isLocalAhead && !isTakeover && !isExternalReset) {
+      return;
+    }
+
+    // Viewer protection: Ignore stale, out-of-order packets that arrived late over slow internet
+    const isViewerStale =
+      !isMasterWriter &&
+      serverEpoch <= current.leaseEpoch &&
+      serverVer < current.stationVersion;
+
+    if (isViewerStale && !isExternalReset) {
+      return;
+    }
+
+    if (isTakeover || (options?.force && !isLocalAhead)) {
       setSession((prev) => ({
         ...prev,
         status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
@@ -488,7 +509,7 @@ export function useMatchScorer({
     }
 
     // Viewer station: catch up to master if server has advanced
-    if (serverVer > current.stationVersion || serverEpoch > current.leaseEpoch || options?.force) {
+    if (serverVer > current.stationVersion || serverEpoch > current.leaseEpoch) {
       setSession((prev) => ({
         ...prev,
         status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
@@ -526,23 +547,34 @@ export function useMatchScorer({
 
         const serverEpoch = updated.station_lease_epoch != null ? Number(updated.station_lease_epoch) : 1;
         const serverVer = updated.station_version != null ? Number(updated.station_version) : 0;
+        const cur = sessionRef.current;
         const isMaster =
-          sessionRef.current.stationSessionId === localSessionId &&
+          cur.stationSessionId === localSessionId &&
           (!updated.station_session_id || updated.station_session_id === localSessionId);
 
-        const isTurnChanged =
-          Boolean(updated.current_turn_player_id && updated.current_turn_player_id !== sessionRef.current.currentTurnPlayerId) ||
-          Boolean(updated.current_thrower_slot != null && updated.current_thrower_slot !== sessionRef.current.currentThrowerSlot);
+        // When this device is master and ahead of the incoming packet, ignore lagging echo
+        if (isMaster && serverEpoch <= cur.leaseEpoch && serverVer <= cur.stationVersion) {
+          return;
+        }
 
-        if (serverEpoch > sessionRef.current.leaseEpoch || !isMaster || isTurnChanged) {
+        // For viewers, ignore stale packets that arrived out-of-order over slow internet
+        if (!isMaster && serverEpoch <= cur.leaseEpoch && serverVer < cur.stationVersion) {
+          return;
+        }
+
+        const isTurnChanged =
+          Boolean(updated.current_turn_player_id && updated.current_turn_player_id !== cur.currentTurnPlayerId) ||
+          Boolean(updated.current_thrower_slot != null && updated.current_thrower_slot !== cur.currentThrowerSlot);
+
+        if (serverEpoch > cur.leaseEpoch || serverVer > cur.stationVersion) {
+          void resyncFromServer({ force: true });
+        } else if (!isMaster && isTurnChanged && serverVer >= cur.stationVersion) {
           void resyncFromServer({ force: true });
         } else if (
           updated.status === 'walkover' ||
           updated.status === 'completed' ||
-          (sessionRef.current.status !== 'pending' && updated.status === 'pending')
+          (cur.status !== 'pending' && updated.status === 'pending')
         ) {
-          void resyncFromServer({ force: true });
-        } else if (serverEpoch > sessionRef.current.leaseEpoch || serverVer > sessionRef.current.stationVersion) {
           void resyncFromServer({ force: true });
         }
       },
@@ -571,16 +603,15 @@ export function useMatchScorer({
     const interval = setInterval(() => {
       const cur = sessionRef.current;
       if (!cur || cur.status === 'completed' || cur.status === 'walkover') return;
-      if (inputScore === '') {
+      // Do not poll-override if user is actively entering a score or has pending in-flight sync
+      if (inputScore === '' && !sync.hasPendingSync && !sync.isSyncing) {
         void fetchMatchSnapshotClient(cur.matchId).then((snapshot) => {
           if (!snapshot.match) return;
           const sVer = snapshot.match.station_version != null ? Number(snapshot.match.station_version) : 0;
           const sEpoch = snapshot.match.station_lease_epoch != null ? Number(snapshot.match.station_lease_epoch) : 1;
-          const turnChanged =
-            Boolean(snapshot.match.current_turn_player_id && snapshot.match.current_turn_player_id !== cur.currentTurnPlayerId) ||
-            Boolean(snapshot.match.current_thrower_slot != null && snapshot.match.current_thrower_slot !== cur.currentThrowerSlot);
 
-          if (sVer > cur.stationVersion || sEpoch > cur.leaseEpoch || turnChanged) {
+          // Only pull if cloud has strictly advanced or lease changed
+          if (sEpoch > cur.leaseEpoch || sVer > cur.stationVersion) {
             void resyncFromServer({ force: true });
           }
         });
@@ -588,7 +619,7 @@ export function useMatchScorer({
     }, 3500);
 
     return () => clearInterval(interval);
-  }, [isAdHoc, inputScore, resyncFromServer]);
+  }, [isAdHoc, inputScore, resyncFromServer, sync.hasPendingSync, sync.isSyncing]);
 
   const handleTakeOverScoring = useCallback(async () => {
     setIsTakingOver(true);

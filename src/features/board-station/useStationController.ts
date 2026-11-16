@@ -793,6 +793,16 @@ export function useStationController({
               sessionRef.current = newSession;
             });
           } else {
+            const serverVer = updatedMatch.station_version != null ? Number(updatedMatch.station_version) : 0;
+            const serverEpoch = updatedMatch.station_lease_epoch != null ? Number(updatedMatch.station_lease_epoch) : 1;
+            const cur = sessionRef.current;
+
+            // In-flight write & monotonic protection:
+            // If local station is ahead of the broadcast and no higher epoch lease takeover, ignore lagging packet
+            if (cur && serverEpoch <= cur.leaseEpoch && serverVer <= cur.stationVersion) {
+              return;
+            }
+
             setSession((prev) => {
               if (!prev) return null;
               return {
@@ -807,7 +817,7 @@ export function useStationController({
                 starterPlayerId: updatedMatch.starter_player_id || prev.starterPlayerId,
                 stationVersion: Math.max(
                   prev.stationVersion,
-                  Number(updatedMatch.station_version || 0)
+                  serverVer
                 ),
               };
             });
