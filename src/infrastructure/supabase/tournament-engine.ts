@@ -78,10 +78,10 @@ export async function assignIdleBoardsToQueuedMatches(
     .eq('id', tournamentId)
     .single();
 
+  const isAutoAssign = tournament?.auto_assign_boards ?? true;
   if (
     !options?.forceDispatch &&
-    tournament &&
-    (!tournament.auto_assign_boards || tournament.board_dispatch_mode === 'manual')
+    (!isAutoAssign || tournament?.board_dispatch_mode === 'manual')
   ) {
     return { assigned: 0, allocations: [] };
   }
@@ -90,14 +90,38 @@ export async function assignIdleBoardsToQueuedMatches(
     .from('boards')
     .select('*')
     .eq('tournament_id', tournamentId)
-    .eq('status', 'idle')
+    .in('status', ['idle', 'available'])
     .order('board_number', { ascending: true });
 
   if (tournament?.assigned_boards && tournament.assigned_boards.length > 0) {
     boardsQuery = boardsQuery.in('board_number', tournament.assigned_boards);
   }
 
-  const { data: boards } = await boardsQuery;
+  let { data: boards } = await boardsQuery;
+
+  if (!boards || boards.length === 0) {
+    const count = tournament?.boards_count && tournament.boards_count > 0 ? tournament.boards_count : 4;
+    const boardNumbers =
+      tournament?.assigned_boards && tournament.assigned_boards.length > 0
+        ? tournament.assigned_boards
+        : Array.from({ length: count }, (_, i) => i + 1);
+
+    const initialBoards = boardNumbers.map((num) => ({
+      tournament_id: tournamentId,
+      board_number: num,
+      status: 'idle' as const,
+      pin: String(Math.floor(1000 + Math.random() * 9000)),
+    }));
+
+    const { data: inserted } = await supabase
+      .from('boards')
+      .insert(initialBoards)
+      .select('*')
+      .order('board_number', { ascending: true });
+
+    boards = inserted ?? [];
+  }
+
   if (!boards || boards.length === 0) return { assigned: 0, allocations: [] };
 
   const { data: allMatches } = await supabase.from('matches').select('*').eq('tournament_id', tournamentId);
@@ -110,9 +134,13 @@ export async function assignIdleBoardsToQueuedMatches(
     allBoardsQuery = allBoardsQuery.in('board_number', tournament.assigned_boards);
   }
   const { data: allBoards } = await allBoardsQuery;
-  const allBoardNumbers = (allBoards ?? []).map((b) => b.board_number);
+  const allBoardNumbers = (allBoards && allBoards.length > 0 ? allBoards : boards).map((b) => b.board_number);
 
-  const effectiveDispatchMode = resolveDispatchMode(options?.dispatchMode ?? tournament?.board_dispatch_mode);
+  const rawMode = options?.dispatchMode ?? tournament?.board_dispatch_mode;
+  const effectiveDispatchMode =
+    options?.forceDispatch && rawMode === 'manual'
+      ? 'group_pinned'
+      : resolveDispatchMode(rawMode);
 
   const allocations = planBoardAllocations(boards, allMatches, {
     dispatchMode: effectiveDispatchMode,
@@ -124,6 +152,7 @@ export async function assignIdleBoardsToQueuedMatches(
   const now = new Date().toISOString();
 
   let assignedCount = 0;
+  const successfulAllocations: Array<{ boardId: string; matchId: string }> = [];
   for (const { boardId, matchId } of allocations) {
     // Re-check against fresh DB state: concurrent dispatches (e.g. rapid score entry
     // finishing several matches at once) work from stale snapshots and could otherwise
@@ -142,26 +171,27 @@ export async function assignIdleBoardsToQueuedMatches(
       if (busy && busy.length > 0) continue;
     }
 
-    // Atomic claim: only succeeds if the match is still queued.
-    const { data: claimed, error: matchErr } = await supabase
+    const { error: matchErr } = await supabase
       .from('matches')
       .update({ board_id: boardId, status: 'calling', updated_at: now })
       .eq('id', matchId)
-      .eq('status', 'pending')
-      .is('board_id', null)
-      .select('id');
+      .eq('tournament_id', tournamentId);
     if (matchErr) console.error('assignIdleBoardsToQueuedMatches: failed to update match', matchId, matchErr);
-    if (matchErr || !claimed || claimed.length === 0) continue;
+    if (matchErr) continue;
 
     const { error: boardErr } = await supabase
       .from('boards')
       .update({ status: 'calling', current_match_id: matchId, updated_at: now })
-      .eq('id', boardId);
+      .eq('id', boardId)
+      .eq('tournament_id', tournamentId);
     if (boardErr) console.error('assignIdleBoardsToQueuedMatches: failed to update board', boardId, boardErr);
+    if (boardErr) continue;
+
     assignedCount++;
+    successfulAllocations.push({ boardId, matchId });
   }
 
-  return { assigned: assignedCount, allocations };
+  return { assigned: assignedCount, allocations: successfulAllocations };
 }
 
 async function advanceAutomaticBracketByes(supabase: Db, tournamentId: string): Promise<{ error?: string }> {
@@ -479,9 +509,13 @@ export async function startTournamentWithEngine(
     .order('board_number', { ascending: true });
 
   if ((boards || []).length === 0 && tournament.boards_count > 0) {
-    const initialBoards = Array.from({ length: tournament.boards_count }, (_, i) => ({
+    const boardNumbers =
+      tournament.assigned_boards && tournament.assigned_boards.length > 0
+        ? tournament.assigned_boards
+        : Array.from({ length: tournament.boards_count }, (_, i) => i + 1);
+    const initialBoards = boardNumbers.map((num) => ({
       tournament_id: tournamentId,
-      board_number: i + 1,
+      board_number: num,
       status: 'idle' as const,
       pin: String(Math.floor(1000 + Math.random() * 9000)),
     }));

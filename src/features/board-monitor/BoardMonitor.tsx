@@ -63,6 +63,8 @@ export interface BoardMonitorProps {
   boards?: BoardRow[];
   matchesList?: MatchRow[];
   onAddBoardExternal?: () => void;
+  onUpdateBoardExternal?: (boardId: string, updater: (b: BoardRow) => BoardRow) => void;
+  onUpdateMatchExternal?: (matchId: string, updater: (m: MatchRow) => MatchRow) => void;
 }
 
 export function BoardMonitor({
@@ -80,6 +82,8 @@ export function BoardMonitor({
   boards: controlledBoards,
   matchesList: controlledMatches,
   onAddBoardExternal,
+  onUpdateBoardExternal,
+  onUpdateMatchExternal,
 }: BoardMonitorProps) {
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
@@ -88,8 +92,8 @@ export function BoardMonitor({
   const liveState = useLiveBoardsAndMatches(tournamentId, initialBoards, matches, isHost);
   const localBoards = controlledBoards ?? liveState.boards;
   const localMatches = controlledMatches ?? liveState.matches;
-  const updateBoard = liveState.updateBoard;
-  const updateMatch = liveState.updateMatch;
+  const updateBoard = onUpdateBoardExternal ?? liveState.updateBoard;
+  const updateMatch = onUpdateMatchExternal ?? liveState.updateMatch;
   const addBoard = liveState.addBoard;
   const removeBoard = liveState.removeBoard;
 
@@ -146,7 +150,10 @@ export function BoardMonitor({
 
   const playerMap = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
 
-  const idleBoards = useMemo(() => localBoards.filter((b) => b.status === 'idle'), [localBoards]);
+  const idleBoards = useMemo(
+    () => localBoards.filter((b) => b.status === 'idle' || b.status === 'available'),
+    [localBoards]
+  );
 
   // On Deck Queue derived from domain preview
   const queue = previewNextQueue(localMatches, idleBoards, {

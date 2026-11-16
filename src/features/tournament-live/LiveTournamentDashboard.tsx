@@ -129,7 +129,10 @@ function LiveTournamentDashboardInner({
   const {
     boards: liveBoards,
     matches: liveMatches,
+    updateBoard,
+    updateMatch,
     addBoard,
+    reconcile,
     lanConnectedCount,
   } = useLiveBoardsAndMatches(tournament.id, initialBoards, initialMatches, true);
 
@@ -238,6 +241,9 @@ function LiveTournamentDashboardInner({
     setIsUpdatingSettings(true);
     try {
       await updateBoardDispatchSettingsAction(tournament.id, { autoAssignBoards: nextVal });
+      if (nextVal) {
+        await reconcile();
+      }
     } catch {
       setAutoAssignBoards(!nextVal);
     } finally {
@@ -245,7 +251,10 @@ function LiveTournamentDashboardInner({
     }
   };
 
-  const idleBoards = useMemo(() => liveBoards.filter((b) => b.status === 'idle'), [liveBoards]);
+  const idleBoards = useMemo(
+    () => liveBoards.filter((b) => b.status === 'idle' || b.status === 'available'),
+    [liveBoards]
+  );
 
   const queue = useMemo(() => {
     return previewNextQueue(liveMatches, idleBoards, {
@@ -264,7 +273,22 @@ function LiveTournamentDashboardInner({
     if (isDispatching || dispatchCount === 0) return;
     setIsDispatching(true);
     try {
-      await dispatchReadyMatchesAction(tournament.id);
+      const res = await dispatchReadyMatchesAction(tournament.id);
+      if (res?.allocations && res.allocations.length > 0) {
+        for (const alloc of res.allocations) {
+          updateBoard(alloc.boardId, (b) => ({
+            ...b,
+            status: 'calling',
+            current_match_id: alloc.matchId,
+          }));
+          updateMatch(alloc.matchId, (m) => ({
+            ...m,
+            status: 'calling',
+            board_id: alloc.boardId,
+          }));
+        }
+      }
+      await reconcile();
     } finally {
       setIsDispatching(false);
     }
@@ -338,6 +362,7 @@ function LiveTournamentDashboardInner({
     } else {
       await lifecycle.start();
     }
+    await reconcile();
   };
 
   // Add board handler
@@ -482,6 +507,8 @@ function LiveTournamentDashboardInner({
                   boards={liveBoards}
                   matchesList={liveMatches}
                   onAddBoardExternal={handleAddBoard}
+                  onUpdateBoardExternal={updateBoard}
+                  onUpdateMatchExternal={updateMatch}
                 />
               )}
             </div>

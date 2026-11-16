@@ -39,6 +39,7 @@ export function useTournamentLifecycle(tournamentId: string) {
     startTransition(() => {
       if (typeof window !== 'undefined') {
         router.replace(window.location.pathname);
+        router.refresh();
       }
     });
   };

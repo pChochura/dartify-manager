@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { applyChange, applyMatchChange, reconcileMatchList } from '@/domain/tournament/live-state';
 import { fetchBoardsAndMatchesClient, subscribeToBoardsAndMatches } from '@/lib/supabase/realtime';
 import { useOrganizerLanHub } from '@/lib/lan/useOrganizerLanHub';
@@ -52,21 +52,21 @@ export function useLiveBoardsAndMatches(
   useEffect(() => setBoards(initialBoards), [initialBoards]);
   useEffect(() => setMatches(initialMatches), [initialMatches]);
 
+  const reconcile = useCallback(async () => {
+    if (!isSupabaseEntity) return;
+    try {
+      const fresh = await fetchBoardsAndMatchesClient(tournamentId);
+      if (fresh.boards) setBoards(fresh.boards);
+      const freshMatches = fresh.matches;
+      if (freshMatches) setMatches((prev) => reconcileMatchList(prev, freshMatches));
+    } catch {
+      // A background network blip is retried on the next tick.
+    }
+  }, [tournamentId, isSupabaseEntity]);
+
   useEffect(() => {
     if (!isSupabaseEntity) return;
 
-    let active = true;
-    const reconcile = async () => {
-      try {
-        const fresh = await fetchBoardsAndMatchesClient(tournamentId);
-        if (!active) return;
-        if (fresh.boards) setBoards(fresh.boards);
-        const freshMatches = fresh.matches;
-        if (freshMatches) setMatches((prev) => reconcileMatchList(prev, freshMatches));
-      } catch {
-        // A background network blip is retried on the next tick.
-      }
-    };
     const onVisible = () => {
       if (document.visibilityState === 'visible') reconcile();
     };
@@ -87,13 +87,12 @@ export function useLiveBoardsAndMatches(
     const pollTimer = setInterval(reconcile, 15000);
 
     return () => {
-      active = false;
       unsubscribe();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', reconcile);
       clearInterval(pollTimer);
     };
-  }, [tournamentId, isSupabaseEntity]);
+  }, [tournamentId, isSupabaseEntity, reconcile]);
 
   /** Optimistically patches one board until the next realtime event confirms it. */
   const updateBoard = (boardId: string, update: (board: BoardRow) => BoardRow) =>
@@ -118,6 +117,7 @@ export function useLiveBoardsAndMatches(
     updateMatch,
     addBoard,
     removeBoard,
+    reconcile,
     lanConnectedCount: lanHub.connectedCount,
     lanPeers: lanHub.peers,
   };
