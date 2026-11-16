@@ -54,6 +54,16 @@ export function PrintableMatchScorecard({
   const p2Seed = data?.player2Seed ? `(#${data.player2Seed})` : '';
   const rowCount = compact ? 12 : 15;
 
+  const displayBoardNumber = (() => {
+    if (data?.boardNumber == null) return '—';
+    const str = String(data.boardNumber).trim();
+    // Never display raw UUID in the board number box
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)) {
+      return '—';
+    }
+    return str || '—';
+  })();
+
   return (
     <div className="w-full max-w-[210mm] mx-auto p-4 bg-white text-black font-sans text-xs print:p-0 print:max-w-none print:m-0 print:mb-0 print-avoid-break border-0 print:border-0 print:border-none mb-6">
       {/* 1. Header Information */}
@@ -71,7 +81,7 @@ export function PrintableMatchScorecard({
             <div>
               <span className="text-[10px] text-neutral-500 print:text-black block">{t('board')}</span>
               <span className="text-sm font-bold border border-black px-2 py-0.5 rounded-xs inline-block min-w-8 text-center">
-                {data?.boardNumber ?? '—'}
+                {displayBoardNumber}
               </span>
             </div>
             <div>

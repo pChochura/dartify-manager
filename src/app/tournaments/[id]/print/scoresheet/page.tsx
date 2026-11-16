@@ -40,13 +40,14 @@ export default async function PrintScoresheetPage({
     notFound();
   }
 
-  const { players, matches } = await loadTournamentLiveData(supabase, tournament);
+  const { players, matches, boards } = await loadTournamentLiveData(supabase, tournament);
 
   return (
     <PrintScoresheetClient
       tournament={tournament}
       matches={matches}
       players={players}
+      boards={boards}
     />
   );
 }

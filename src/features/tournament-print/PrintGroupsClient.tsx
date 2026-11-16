@@ -299,7 +299,7 @@ export function PrintGroupsClient({
                         const positionIndex = standings.findIndex((s) => s.player.id === rowPlayer.id);
 
                         return (
-                          <tr key={rowPlayer.id} className="border-b border-black h-7">
+                          <tr key={rowPlayer.id} className="border-b border-black h-8">
                             <td className="border border-black py-1 px-2 text-left font-bold text-xs truncate">
                               <span className="font-mono text-neutral-500 mr-1.5">{rIdx + 1}.</span>
                               <span>{rowPlayer.nickname}</span>
@@ -344,17 +344,29 @@ export function PrintGroupsClient({
                               const matchOrder = matchOrderLookup.get(`${rowPlayer.id}:${colPlayer.id}`);
 
                               return (
-                                <td key={colPlayer.id} className="border border-black font-mono text-[11px] py-0.5 text-center">
-                                  {cellScore ? (
-                                    <div className="font-bold">{cellScore}</div>
-                                  ) : (
-                                    <div className="font-bold text-neutral-600 print:text-black">
-                                      {matchOrder ? `#${matchOrder}` : ''}
-                                    </div>
+                                <td
+                                  key={colPlayer.id}
+                                  className="relative border border-black font-mono text-[11px] p-0 text-center h-8"
+                                >
+                                  {matchOrder && (
+                                    <span className="absolute top-0.5 left-1 text-[8px] font-sans font-semibold text-neutral-400 print:text-neutral-500 leading-none select-none">
+                                      #{matchOrder}
+                                    </span>
                                   )}
-                                  {cellAvg != null && (
-                                    <div className="text-[9px] font-normal text-neutral-500 print:text-neutral-600 leading-none">
-                                      ({cellAvg.toFixed(1)})
+                                  {cellScore ? (
+                                    <div className="py-0.5 flex flex-col items-center justify-center min-h-7">
+                                      <div className="font-bold leading-tight">{cellScore}</div>
+                                      {cellAvg != null && (
+                                        <div className="text-[9px] font-normal text-neutral-500 print:text-neutral-600 leading-none">
+                                          ({cellAvg.toFixed(1)})
+                                        </div>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <div className="relative w-full h-full min-h-7 flex items-center justify-center">
+                                      <span className="text-neutral-400 print:text-neutral-500 font-bold text-xs select-none">
+                                        :
+                                      </span>
                                     </div>
                                   )}
                                 </td>

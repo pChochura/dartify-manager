@@ -11,18 +11,21 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Counter } from '@/components/ui/counter';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { PrintableMatchScorecard, type ScorecardMatchData } from './PrintableMatchScorecard';
-import type { MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import { isBoardNumberAssignedToGroup } from '@/domain/tournament/board-allocation';
 
 interface PrintScoresheetClientProps {
   tournament: TournamentRow;
   matches: MatchRow[];
   players: PlayerRow[];
+  boards?: BoardRow[];
 }
 
 export function PrintScoresheetClient({
   tournament,
   matches,
   players,
+  boards = [],
 }: PrintScoresheetClientProps) {
   const t = useTranslations('Tournament');
 
@@ -37,6 +40,54 @@ export function PrintScoresheetClient({
     playerMap.set(p.id, p);
   }
 
+  // Map board ID to board row
+  const boardMap = new Map<string, BoardRow>();
+  for (const b of boards) {
+    boardMap.set(b.id, b);
+  }
+
+  const groupBoardContext = {
+    allBoardNumbers:
+      tournament.assigned_boards && tournament.assigned_boards.length > 0
+        ? tournament.assigned_boards
+        : undefined,
+    totalBoardsCount: tournament.boards_count,
+    customGroupAssignments:
+      (tournament.board_group_assignments as Record<number, number> | null) ?? undefined,
+  };
+
+  const distinctGroups = new Set<number>();
+  for (const m of matches) {
+    if (m.group_number != null) distinctGroups.add(m.group_number);
+  }
+  const totalGroups = distinctGroups.size || 1;
+
+  const resolveBoardNumber = (match: MatchRow): number | string | undefined => {
+    if (match.board_id) {
+      const b = boardMap.get(match.board_id);
+      if (b) return b.board_number;
+      if (/^\d+$/.test(match.board_id)) return Number(match.board_id);
+    }
+    // If not directly assigned to match, but match is in a group:
+    if (match.group_number && boards.length > 0) {
+      const assigned = boards.filter((b) =>
+        isBoardNumberAssignedToGroup(
+          b.board_number,
+          match.group_number!,
+          totalGroups,
+          groupBoardContext
+        )
+      );
+      if (assigned.length === 1) {
+        return assigned[0].board_number;
+      }
+      if (assigned.length > 1) {
+        return assigned.map((b) => b.board_number).join(', ');
+      }
+    }
+    return undefined;
+  };
+
   const buildMatchData = (match: MatchRow): ScorecardMatchData => {
     const p1 = match.player1_id ? playerMap.get(match.player1_id) : undefined;
     const p2 = match.player2_id ? playerMap.get(match.player2_id) : undefined;
@@ -44,7 +95,7 @@ export function PrintScoresheetClient({
     return {
       tournamentName: tournament.name,
       tournamentDate: tournament.created_at ? new Date(tournament.created_at).toLocaleDateString() : undefined,
-      boardNumber: match.board_id || undefined,
+      boardNumber: resolveBoardNumber(match),
       matchNumber: match.match_order || undefined,
       roundName: match.round ? t('round', { round: match.round }) : undefined,
       formatDescription: t('scoresheetOptions.x01FormatDesc', { legs: match.legs_to_win ? match.legs_to_win * 2 - 1 : 5 }),
