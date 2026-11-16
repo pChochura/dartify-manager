@@ -896,6 +896,7 @@
       "groupStage": "Tabele Fazy Grupowej",
       "bracketStage": "Drabinka Fazy Pucharowej",
       "noMatchesYet": "Mecze turnieju pojawią się tutaj po rozpoczęciu rywalizacji.",
+      "preStartGroupsNotice": "Podział na grupy i rozstawienie mają charakter wstępny i mogą ulec zmianie po rozpoczęciu turnieju.",
       "viewBracket": "Drabinka i mecze",
       "viewStandings": "Klasyfikacja i statystyki",
       "openInNakka": "Otwórz w Nakka",

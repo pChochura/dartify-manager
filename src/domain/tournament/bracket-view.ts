@@ -1,6 +1,8 @@
 import type { MatchRow, PlayerRow } from '@/types/rows';
 import { calculateBracketDimensions, getBracketSeedOrder } from './bracket-utils';
 import { getGroupStandings, rankWildcardCandidates, type GroupStanding } from './phase-engine';
+import { buildGroupDraft } from './seeding';
+import { orderPlayersBySeed } from './phase-progression';
 import type { TournamentPhase } from './phases';
 
 const SETTLED_STATUSES = ['completed', 'walkover', 'bye', 'cancelled'];
@@ -779,6 +781,33 @@ export function buildDoubleEliminationSections(
   };
 }
 
+/** Projects initial group standings for an unstarted tournament from registered/seeded players. */
+export function projectGroupStandingsPreStart(
+  players: PlayerRow[],
+  groupCount: number
+): GroupStanding[][] {
+  const count = Math.max(1, groupCount);
+  const activePlayers = players.filter((p) => !p.deleted_at && !p.is_unpaired);
+  if (activePlayers.length === 0) {
+    return Array.from({ length: count }, () => []);
+  }
+
+  const ordered = orderPlayersBySeed(activePlayers);
+  const drafts = buildGroupDraft(count, ordered);
+
+  return drafts.map((draft) =>
+    draft.players.map((player) => ({
+      groupNumber: draft.groupIndex + 1,
+      player,
+      played: 0,
+      wins: 0,
+      legsFor: 0,
+      legsAgainst: 0,
+      points: 0,
+    }))
+  );
+}
+
 /** Derives everything the bracket screen displays (standings, round columns, champion) from raw matches. */
 export function buildBracketView(
   matches: MatchRow[],
@@ -799,11 +828,15 @@ export function buildBracketView(
     if (!phase || !isGroupFormat(phase)) return [];
     const phaseMatches = matches.filter((m) => phaseOf(m) === phaseIndex);
     const groupCount = phase.format === 'round_robin' ? 1 : phase.groupCount;
+    const isPreStart = phaseMatches.length === 0;
+    const groups = isPreStart && players.length > 0
+      ? projectGroupStandingsPreStart(players, groupCount)
+      : getGroupStandings(phaseMatches, players, groupCount);
     return [
       {
         phaseIndex,
         phase,
-        groups: getGroupStandings(phaseMatches, players, groupCount),
+        groups,
         isComplete: phaseMatches.length > 0 && phaseMatches.every((m) => SETTLED_STATUSES.includes(m.status)),
       },
     ];

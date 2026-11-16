@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBracketView } from './bracket-view';
+import { buildBracketView, projectGroupStandingsPreStart } from './bracket-view';
 import { createTournamentPhase } from './phases';
 import { buildTournamentPhaseMatches } from './phase-engine';
 import { matchRow, playerRow } from './test-fixtures';
@@ -271,6 +271,93 @@ describe('buildBracketView', () => {
     const m1 = view.columns[0].matches[0] as unknown as { seed1: number; seed2: number };
     expect(m1.seed1).toBe(1);
     expect(m1.seed2).toBe(4);
+  });
+
+  it('projects group standings before tournament starts when matches are empty', () => {
+    const registeredPlayers = [
+      playerRow('p1', { nickname: 'Alice', seed_number: 1 }),
+      playerRow('p2', { nickname: 'Bob', seed_number: 2 }),
+      playerRow('p3', { nickname: 'Charlie', seed_number: 3 }),
+      playerRow('p4', { nickname: 'Dave', seed_number: 4 }),
+    ];
+    const phases = [{ ...createTournamentPhase('groups', 4, 0), groupCount: 2, qualifiersPerGroup: 2 }];
+
+    const view = buildBracketView([], registeredPlayers, phases, {
+      tournamentId: 't-groups',
+    });
+
+    expect(view.standings).toHaveLength(1);
+    expect(view.standings[0].isComplete).toBe(false);
+    expect(view.standings[0].groups).toHaveLength(2);
+
+    // Group 1 (A): Seeds 1 (Alice) & 4 (Dave) via snake seeding
+    const group1 = view.standings[0].groups[0];
+    expect(group1.map((s) => s.player.id)).toEqual(['p1', 'p4']);
+    expect(group1[0].played).toBe(0);
+    expect(group1[0].points).toBe(0);
+    expect(group1[0].groupNumber).toBe(1);
+
+    // Group 2 (B): Seeds 2 (Bob) & 3 (Charlie) via snake seeding
+    const group2 = view.standings[0].groups[1];
+    expect(group2.map((s) => s.player.id)).toEqual(['p2', 'p3']);
+    expect(group2[0].played).toBe(0);
+    expect(group2[0].points).toBe(0);
+    expect(group2[0].groupNumber).toBe(2);
+  });
+
+  it('projects group standings and second stage playoffs before tournament starts', () => {
+    const registeredPlayers = [
+      playerRow('p1', { nickname: 'Alice', seed_number: 1 }),
+      playerRow('p2', { nickname: 'Bob', seed_number: 2 }),
+      playerRow('p3', { nickname: 'Charlie', seed_number: 3 }),
+      playerRow('p4', { nickname: 'Dave', seed_number: 4 }),
+    ];
+    const phases = [
+      { ...createTournamentPhase('groups', 4, 0), groupCount: 2, qualifiersPerGroup: 2 },
+      createTournamentPhase('single_elimination', 4, 1),
+    ];
+
+    const view = buildBracketView([], registeredPlayers, phases, {
+      tournamentId: 't-groups-playoffs',
+    });
+
+    // Standings has the 2 projected groups
+    expect(view.standings).toHaveLength(1);
+    expect(view.standings[0].groups).toHaveLength(2);
+    expect(view.standings[0].groups[0].map((s) => s.player.id)).toEqual(['p1', 'p4']);
+    expect(view.standings[0].groups[1].map((s) => s.player.id)).toEqual(['p2', 'p3']);
+
+    // Playoff bracket is projected (Semifinals & Final)
+    expect(view.columns.map((c) => c.title.kind)).toEqual(['semifinals', 'final']);
+    expect(view.columns[0].matches).toHaveLength(2);
+    expect(view.columns[1].matches).toHaveLength(1);
+    // Since matches haven't started, playoff match slots remain TBD
+    expect(view.columns[0].matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
+  });
+
+  it('returns empty group lists when 0 players have joined a group tournament before start', () => {
+    const phases = [{ ...createTournamentPhase('groups', 8, 0), groupCount: 2, qualifiersPerGroup: 2 }];
+
+    const view = buildBracketView([], [], phases, {
+      tournamentId: 't-empty',
+    });
+
+    expect(view.standings).toHaveLength(1);
+    expect(view.standings[0].groups).toEqual([[], []]);
+    expect(view.columns).toHaveLength(0);
+  });
+
+  it('directly projects group standings using snake seeding in projectGroupStandingsPreStart', () => {
+    const list = [
+      playerRow('p1', { seed_number: 1 }),
+      playerRow('p2', { seed_number: 2 }),
+      playerRow('p3', { seed_number: 3 }),
+      playerRow('p4', { seed_number: 4 }),
+    ];
+    const groups = projectGroupStandingsPreStart(list, 2);
+    expect(groups).toHaveLength(2);
+    expect(groups[0].map((g) => g.player.id)).toEqual(['p1', 'p4']);
+    expect(groups[1].map((g) => g.player.id)).toEqual(['p2', 'p3']);
   });
 
   it('builds structured winners, losers, and finals sections for an 8-player traditional double elimination phase', () => {

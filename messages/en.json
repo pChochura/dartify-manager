@@ -896,6 +896,7 @@
       "groupStage": "Group Stage Standings",
       "bracketStage": "Finals & Knockout Bracket",
       "noMatchesYet": "Tournament matches will appear here as soon as the tournament begins.",
+      "preStartGroupsNotice": "Groups and seedings are provisional and may change when the tournament starts.",
       "viewBracket": "Bracket & Matches",
       "viewStandings": "Player Standings",
       "openInNakka": "Open in Nakka",

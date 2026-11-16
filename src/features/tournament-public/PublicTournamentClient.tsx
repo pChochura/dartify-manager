@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge, getTournamentStatusTone } from "@/components/StatusBadge";
 import { TournamentSlugBadge } from "@/components/TournamentSlugBadge";
 import { NakkaLiveInfoBanner } from "@/components/NakkaLiveInfoBanner";
+import { InlineNotice } from "@/components/InlineNotice";
 import { cn } from "@/lib/utils";
 import { TournamentBracket } from "@/features/tournament-bracket/TournamentBracket";
 import { TournamentStatsLeaderboard } from "@/features/tournament-stats/TournamentStatsLeaderboard";
@@ -185,6 +186,15 @@ export function PublicTournamentClient({
             : "single_elimination";
     return createDefaultTournamentPhases(format, tournament.max_players);
   }, [tournament.phases, tournament.bracket_type, tournament.max_players]);
+
+  const hasGroups = useMemo(() => {
+    return (
+      configuredPhases.some((p) => p.format === "groups" || p.format === "round_robin") ||
+      tournament.bracket_type === "groups" ||
+      tournament.bracket_type === "groups_playoffs" ||
+      tournament.bracket_type === "round_robin"
+    );
+  }, [configuredPhases, tournament.bracket_type]);
 
   const handleShare = async () => {
     try {
@@ -384,6 +394,11 @@ export function PublicTournamentClient({
           />
         ) : (
           <div className="flex flex-col gap-6">
+            {isOpen && hasGroups && (
+              <InlineNotice tone="information">
+                {t("preStartGroupsNotice")}
+              </InlineNotice>
+            )}
             <TournamentBracket
               tournamentId={tournament.id}
               tournamentStatus={tournament.status}

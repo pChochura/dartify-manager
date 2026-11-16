@@ -7,6 +7,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getGroupStandings } from '@/domain/tournament/phase-engine';
+import { projectGroupStandingsPreStart } from '@/domain/tournament/bracket-view';
 import { buildGroupMatrix } from '@/domain/tournament/group-matrix';
 import { parseTournamentPhases } from '@/domain/tournament/phases';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -38,6 +39,9 @@ export function PrintGroupsClient({
   );
 
   const groupStandingsList = useMemo(() => {
+    if (matches.length === 0 && players.length > 0) {
+      return projectGroupStandingsPreStart(players, groupCount);
+    }
     return getGroupStandings(matches, players, groupCount);
   }, [matches, players, groupCount]);
 

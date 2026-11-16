@@ -73,6 +73,11 @@ export function TournamentBracket({
   );
   const champion = championId ? playerMap.get(championId) : null;
 
+  const hasVisibleStandings = useMemo(
+    () => standings.some((section) => section.groups.some((group) => group.length > 0)),
+    [standings]
+  );
+
   const doubleElimPhase = doubleElimination?.find((de) => de.phaseIndex === activePhaseIndex);
   const isDoubleElim = Boolean(doubleElimPhase);
 
@@ -321,7 +326,7 @@ export function TournamentBracket({
         />
       ))}
 
-      {standings.length === 0 && columns.length === 0 && !isDoubleElim && (
+      {!hasVisibleStandings && columns.length === 0 && !isDoubleElim && (
         <EmptyState
           icon={<Swords />}
           title={tBracket('subtitle')}
@@ -411,10 +416,10 @@ export function TournamentBracket({
             {renderColumnsStrip(doubleElimPhase.finalsColumns, finalsContainerRef, finalsLines, 'gf', true)}
           </div>
         </div>
-      ) : (
+      ) : columns.length > 0 ? (
         /* Standard Single Elimination / Knockout Canvas */
         renderColumnsStrip(columns, defaultContainerRef, defaultLines, 'bracket', columns.length > 0)
-      )}
+      ) : null}
 
       {/* Match for 3rd Place - Displayed below the standard bracket */}
       {thirdPlaceMatch && (
