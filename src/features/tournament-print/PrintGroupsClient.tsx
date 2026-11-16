@@ -307,7 +307,6 @@ export function PrintGroupsClient({
                       {matrix.players.map((rowPlayer, rIdx) => {
                         const standing = standings.find((s) => s.player.id === rowPlayer.id);
                         const rowModel = matrix.rows.find((r) => r.player.id === rowPlayer.id);
-                        const hasPlayed = (standing?.played ?? 0) > 0;
                         const positionIndex = standings.findIndex((s) => s.player.id === rowPlayer.id);
 
                         const finishedMatchesCount = gMatches.filter(
@@ -394,7 +393,7 @@ export function PrintGroupsClient({
                               );
                             })}
                             <td className="border border-black font-mono">
-                              {hasPlayed && standing?.wins ? standing.wins : ''}
+                              {isPlayerFinished && standing?.wins ? standing.wins : ''}
                             </td>
                             <td className="border border-black font-mono">
                               {isPlayerFinished ? `${standing?.legsFor ?? 0}:${standing?.legsAgainst ?? 0}` : ':'}
