@@ -406,7 +406,7 @@ describe('buildBracketView', () => {
   });
 
   it('builds structured sections for double elimination with single elimination cutoff (16 players, Top 8)', () => {
-    const doublePhase = createTournamentPhase('double_elimination', 16, 0);
+    const doublePhase = { ...createTournamentPhase('double_elimination', 16, 0), hasThirdPlaceMatch: false };
     expect(doublePhase.singleEliminationCutoff).toBe(true);
 
     const players16 = Array.from({ length: 16 }, (_, i) => playerRow(`p${i + 1}`));

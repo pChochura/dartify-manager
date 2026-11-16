@@ -1404,6 +1404,8 @@
       "importBulkBtn": "Import Player List",
       "playersUnit": "players",
       "playerAddedNotice": "Added: {name}",
+      "alreadyAddedTitle": "Entered Participants ({count})",
+      "justAddedBadge": "New",
       "pressEnterHint": "Press Enter to add and keep typing",
       "close": "Close",
       "addPlayer": "Add Player",

@@ -228,6 +228,9 @@ export function ManualPlayerManager({
                 bulkError={roster.bulkError}
                 isAddingBulk={roster.isAddingBulk}
                 onAddBulk={roster.addBulk}
+                players={roster.players}
+                onRemovePlayer={roster.removePlayer}
+                removingPlayerId={roster.removingId}
               />
             )}
 

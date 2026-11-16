@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   generateOrderedPlayers,
   generateFreshOrderedPlayers,
+  stableAppendOrderedPlayers,
   parseDraftGenerationMode,
   shouldApplyDraftModeSelection,
   buildBracketDraftMatches,
@@ -120,6 +121,40 @@ describe('seeding and draft domain', () => {
       const result = generateFreshOrderedPlayers([p1, p2], 'random', ['p1', 'p2'], seqRandom);
       expect(result.map((p) => p.id)).toEqual(['p2', 'p1']);
       expect(callCount).toBe(2);
+    });
+  });
+
+  describe('stableAppendOrderedPlayers', () => {
+    it('preserves existing player positions and groups when new players join', () => {
+      const existing = [p1, p2, p3];
+      const p4 = playerRow('p4', { nickname: 'Dave' });
+      const p5 = playerRow('p5', { nickname: 'Eve' });
+      const newEligible = [p1, p2, p3, p4, p5];
+
+      const result = stableAppendOrderedPlayers(existing, newEligible, 'random');
+      // Existing players keep their exact indices: 0, 1, 2
+      expect(result.slice(0, 3).map((p) => p.id)).toEqual(['p1', 'p2', 'p3']);
+      // New players are appended
+      expect(result.slice(3).map((p) => p.id)).toContain('p4');
+      expect(result.slice(3).map((p) => p.id)).toContain('p5');
+      expect(result).toHaveLength(5);
+    });
+
+    it('filters out removed players while keeping remaining player order', () => {
+      const existing = [p1, p2, p3];
+      // p2 was removed
+      const newEligible = [p1, p3];
+      const result = stableAppendOrderedPlayers(existing, newEligible, 'random');
+      expect(result.map((p) => p.id)).toEqual(['p1', 'p3']);
+    });
+
+    it('updates metadata of existing players in place without moving them', () => {
+      const existing = [p1, p2];
+      const p1Updated = { ...p1, check_in_status: 'confirmed', checked_in: true };
+      const result = stableAppendOrderedPlayers(existing, [p1Updated, p2], 'random');
+      expect(result[0].id).toBe('p1');
+      expect(result[0].check_in_status).toBe('confirmed');
+      expect(result[1].id).toBe('p2');
     });
   });
 

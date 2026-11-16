@@ -767,6 +767,32 @@ export function StartTournamentDraftCanvas({
         </div>
 
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+          {/* Random Mode (Default) */}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleRequestDraftMode('random')}
+            className={cn(
+              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group h-auto whitespace-normal items-start justify-start w-full font-normal',
+              draftMode === 'random'
+                ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
+                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+            )}
+          >
+            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start w-full">
+              <Dices
+                className={cn(
+                  'size-3.5 sm:size-4 shrink-0',
+                  draftMode === 'random' ? 'text-primary' : 'text-muted-foreground'
+                )}
+              />
+              <span className="text-xs font-bold truncate">{t('startDialog.modeRandom')}</span>
+            </div>
+            <span className="text-[10px] text-muted-foreground leading-normal mt-1 pl-6 hidden sm:block">
+              {t('startDialog.modeRandomDesc')}
+            </span>
+          </Button>
+
           {/* Seeded Mode */}
           <Button
             type="button"
@@ -790,32 +816,6 @@ export function StartTournamentDraftCanvas({
             </div>
             <span className="text-[10px] text-muted-foreground leading-normal mt-1 pl-6 hidden sm:block">
               {t('startDialog.modeSeededDesc')}
-            </span>
-          </Button>
-
-          {/* Random Mode */}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleRequestDraftMode('random')}
-            className={cn(
-              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group h-auto whitespace-normal items-start justify-start w-full font-normal',
-              draftMode === 'random'
-                ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
-                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-            )}
-          >
-            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start w-full">
-              <Dices
-                className={cn(
-                  'size-3.5 sm:size-4 shrink-0',
-                  draftMode === 'random' ? 'text-primary' : 'text-muted-foreground'
-                )}
-              />
-              <span className="text-xs font-bold truncate">{t('startDialog.modeRandom')}</span>
-            </div>
-            <span className="text-[10px] text-muted-foreground leading-normal mt-1 pl-6 hidden sm:block">
-              {t('startDialog.modeRandomDesc')}
             </span>
           </Button>
 

@@ -243,7 +243,7 @@ export function TournamentStatusControls({
     ? formatEstimatedTimeDisplay(structurePreview.pacing.estimatedMinutes)
     : '—';
 
-  const [draftMode] = useState<DraftGenerationMode>('seeded');
+  const [draftMode] = useState<DraftGenerationMode>('random');
   const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>([]);
   const [customGroups, setCustomGroups] = useState<GroupDraft[]>([]);
 

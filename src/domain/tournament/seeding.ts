@@ -100,6 +100,30 @@ export function generateFreshOrderedPlayers(
 }
 
 /**
+ * Stably preserves already seated players in their current order/slots,
+ * while ordering and appending newly arrived players according to the selected mode.
+ * Any removed players are filtered out without disturbing the rest of the roster.
+ */
+export function stableAppendOrderedPlayers(
+  currentOrdered: PlayerRow[],
+  newEligible: PlayerRow[],
+  mode: DraftGenerationMode,
+  random: () => number = Math.random
+): PlayerRow[] {
+  const eligibleMap = new Map(newEligible.map((p) => [p.id, p]));
+  const preserved = currentOrdered
+    .filter((p) => eligibleMap.has(p.id))
+    .map((p) => eligibleMap.get(p.id)!);
+
+  const currentIds = new Set(currentOrdered.map((p) => p.id));
+  const added = newEligible.filter((p) => !currentIds.has(p.id));
+  if (added.length === 0) return preserved;
+
+  const orderedNew = generateOrderedPlayers(added, mode, random);
+  return [...preserved, ...orderedNew];
+}
+
+/**
  * Builds Round 1 bracket match pairings and BYE assignments for an ordered player list.
  */
 export function buildBracketDraftMatches(

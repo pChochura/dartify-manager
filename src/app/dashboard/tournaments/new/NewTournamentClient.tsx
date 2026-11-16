@@ -105,8 +105,8 @@ export function NewTournamentClient({
   const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(initialLeagueSeasonId);
   const [clubId, setClubId] = useState<string | null>(() => (clubs.length === 1 ? clubs[0].id : null));
   const [roundNumber, setRoundNumber] = useState<number | null>(null);
-  const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(null);
-  const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(false);
+  const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(15);
+  const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(true);
   const [teamFormat, setTeamFormat] = useState<'singles' | 'doubles'>('singles');
   const [doublesRegistrationMode, setDoublesRegistrationMode] = useState<'pairs_only' | 'open_individuals'>('pairs_only');
   const [doublesRotationMode, setDoublesRotationMode] = useState<'leg_reset' | 'continuous'>('leg_reset');
@@ -584,6 +584,8 @@ export function NewTournamentClient({
                 setMaxTurnsPerLeg={setMaxTurnsPerLeg}
                 whoStartsResolver={whoStartsResolver}
                 setWhoStartsResolver={setWhoStartsResolver}
+                hasGroupReferees={hasGroupReferees}
+                setHasGroupReferees={setHasGroupReferees}
                 teamFormat={teamFormat}
                 setTeamFormat={setTeamFormat}
                 doublesRegistrationMode={doublesRegistrationMode}
@@ -725,8 +727,6 @@ export function NewTournamentClient({
                     setRequiresFee={setRequiresFee}
                     entryFeeAmount={entryFeeAmount}
                     setEntryFeeAmount={setEntryFeeAmount}
-                    hasGroupReferees={hasGroupReferees}
-                    setHasGroupReferees={setHasGroupReferees}
                     teamFormat={teamFormat}
                     doublesRotationMode={doublesRotationMode}
                     setDoublesRotationMode={setDoublesRotationMode}

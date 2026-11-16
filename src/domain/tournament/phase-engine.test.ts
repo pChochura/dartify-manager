@@ -39,7 +39,7 @@ describe('getGroupStandingsForGroup', () => {
 
 describe('buildTournamentPhaseMatches', () => {
   it('builds a full single-elimination tree', () => {
-    const phase = createTournamentPhase('single_elimination', 8, 0);
+    const phase = { ...createTournamentPhase('single_elimination', 8, 0), hasThirdPlaceMatch: false };
     const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(8));
     expect(matches).toHaveLength(7);
     expect(matches.filter((m) => m.round === 1)).toHaveLength(4);
@@ -143,7 +143,7 @@ describe('buildTournamentPhaseMatches', () => {
   });
 
   it('builds double elimination with single elimination cutoff (Top 8 for 16 players)', () => {
-    const phase = createTournamentPhase('double_elimination', 16, 0);
+    const phase = { ...createTournamentPhase('double_elimination', 16, 0), hasThirdPlaceMatch: false };
     expect(phase.singleEliminationCutoff).toBe(true);
 
     const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(16));

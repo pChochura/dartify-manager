@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, type FormEvent } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   AlertCircle,
   Check,
@@ -10,9 +10,11 @@ import {
   Globe,
   Loader2,
   Plus,
+  Trash2,
   User,
   Users,
 } from '@/components/icons';
+import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -30,13 +32,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import {
   fetchNakkaTournamentAction,
   importNakkaPlayersAction,
 } from '@/app/actions/nakka';
 import type { PlannedNakkaImport } from '@/domain/integrations/nakka/types';
 import type { BulkNameAnalysis } from '@/domain/tournament/roster';
-import type { Translator } from './model';
+import type { Translator, RosterPlayer } from './model';
 import { NakkaImportPreview } from '@/components/NakkaImportPreview';
 
 export type AddPlayerTab = 'single' | 'bulk' | 'nakka';
@@ -65,6 +68,10 @@ export interface AddPlayersOverlayProps {
   onAddBulk: () => void;
   // Callback when any import succeeds
   onRosterUpdated?: () => void;
+  // Roster players props
+  players?: RosterPlayer[];
+  onRemovePlayer?: (playerId: string) => void;
+  removingPlayerId?: string | null;
 }
 
 export function AddPlayersOverlay({
@@ -88,6 +95,9 @@ export function AddPlayersOverlay({
   isAddingBulk,
   onAddBulk,
   onRosterUpdated,
+  players = [],
+  onRemovePlayer,
+  removingPlayerId = null,
 }: AddPlayersOverlayProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<AddPlayerTab>('single');
@@ -110,11 +120,12 @@ export function AddPlayersOverlay({
 
   useEffect(() => {
     if (isOpen && activeTab === 'single') {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         singleInputRef.current?.focus();
       }, 50);
+      return () => clearTimeout(timer);
     }
-  }, [isOpen, activeTab]);
+  }, [isOpen, activeTab, lastAddedName]);
 
   const handleOpenTab = (tab: AddPlayerTab) => {
     setActiveTab(tab);
@@ -124,8 +135,9 @@ export function AddPlayersOverlay({
   };
 
   // Submit Single Player / Team
-  const handleSingleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleSingleSubmit = (e?: React.SyntheticEvent) => {
+    e?.preventDefault?.();
+    e?.stopPropagation?.();
     if (isDoubles && onAddPair) {
       if (p1.trim().length >= 2 && p2.trim().length >= 2) {
         onAddPair(p1.trim(), p2.trim(), teamName.trim() || undefined);
@@ -134,6 +146,12 @@ export function AddPlayersOverlay({
         setP2('');
         setTeamName('');
         onRosterUpdated?.();
+        requestAnimationFrame(() => {
+          singleInputRef.current?.focus();
+        });
+        setTimeout(() => {
+          singleInputRef.current?.focus();
+        }, 50);
       } else if (p1.trim().length >= 2 && !p2.trim() && onAddSolo) {
         onAddSolo(p1.trim());
         setLastAddedName(p1.trim());
@@ -141,6 +159,12 @@ export function AddPlayersOverlay({
         setP2('');
         setTeamName('');
         onRosterUpdated?.();
+        requestAnimationFrame(() => {
+          singleInputRef.current?.focus();
+        });
+        setTimeout(() => {
+          singleInputRef.current?.focus();
+        }, 50);
       }
     } else {
       if (singleNickname.trim().length >= 2) {
@@ -148,6 +172,12 @@ export function AddPlayersOverlay({
         onAddSingle();
         setLastAddedName(added);
         onRosterUpdated?.();
+        requestAnimationFrame(() => {
+          singleInputRef.current?.focus();
+        });
+        setTimeout(() => {
+          singleInputRef.current?.focus();
+        }, 50);
       }
     }
   };
@@ -213,8 +243,8 @@ export function AddPlayersOverlay({
 
   const isDoublesPair = p2.trim().length > 0;
   const canSubmitSingle = isDoubles
-    ? !isFull && !isAddingSingle && (isDoublesPair ? p1.trim().length >= 2 && p2.trim().length >= 2 : p1.trim().length >= 2)
-    : !isFull && !isAddingSingle && singleNickname.trim().length >= 2;
+    ? !isFull && (isDoublesPair ? p1.trim().length >= 2 && p2.trim().length >= 2 : p1.trim().length >= 2)
+    : !isFull && singleNickname.trim().length >= 2;
 
   const { uniqueNames, exceedsCapacity, willReachLimit } = bulkAnalysis;
 
@@ -314,7 +344,7 @@ export function AddPlayersOverlay({
 
             {/* TAB 1: Single Player */}
             {activeTab === 'single' && (
-              <form onSubmit={handleSingleSubmit} className="flex flex-col gap-3 pt-1">
+              <div className="flex flex-col gap-3 pt-1">
                 {isDoubles && onAddPair ? (
                   <div className="flex flex-col gap-2.5">
                     <div className="flex flex-col sm:flex-row gap-2">
@@ -322,16 +352,30 @@ export function AddPlayersOverlay({
                         ref={singleInputRef}
                         value={p1}
                         onChange={(e) => setP1(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleSingleSubmit(e);
+                          }
+                        }}
                         placeholder={t('player1NameLabel') || 'Gracz 1 (prowadzący)'}
-                        disabled={isFull || isAddingSingle}
+                        disabled={isFull}
                         maxLength={30}
                         className="h-9 rounded-xl text-xs sm:text-sm flex-1"
                       />
                       <Input
                         value={p2}
                         onChange={(e) => setP2(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleSingleSubmit(e);
+                          }
+                        }}
                         placeholder={t('player2NameLabel') || 'Gracz 2 (partner)'}
-                        disabled={isFull || isAddingSingle}
+                        disabled={isFull}
                         maxLength={30}
                         className="h-9 rounded-xl text-xs sm:text-sm flex-1"
                       />
@@ -339,8 +383,15 @@ export function AddPlayersOverlay({
                     <Input
                       value={teamName}
                       onChange={(e) => setTeamName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleSingleSubmit(e);
+                        }
+                      }}
                       placeholder={t('teamNameLabel') || 'Nazwa drużyny (opcjonalnie)'}
-                      disabled={isFull || isAddingSingle}
+                      disabled={isFull}
                       maxLength={30}
                       className="h-9 rounded-xl text-xs sm:text-sm"
                     />
@@ -355,19 +406,27 @@ export function AddPlayersOverlay({
                         ref={singleInputRef}
                         value={singleNickname}
                         onChange={(e) => onSingleNicknameChange(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleSingleSubmit(e);
+                          }
+                        }}
                         placeholder={
                           isFull
                             ? t('playersManagement.capacityReached', { max: maxPlayers })
                             : t('playersManagement.addPlayerPlaceholder') || 'np. Krzysztof Ratajski'
                         }
-                        disabled={isFull || isAddingSingle}
+                        disabled={isFull}
                         maxLength={30}
                         className="h-9 rounded-xl text-xs sm:text-sm flex-1"
                       />
                       <Button
-                        type="submit"
+                        type="button"
                         size="sm"
                         disabled={!canSubmitSingle}
+                        onClick={() => handleSingleSubmit()}
                         className="h-9 px-4 rounded-xl font-bold text-xs gap-1.5 shrink-0"
                       >
                         {isAddingSingle ? (
@@ -400,7 +459,72 @@ export function AddPlayersOverlay({
                   <span>{t('playersManagement.slotsRemaining', { count: remainingSlots })}</span>
                   <span>{t('playersManagement.pressEnterHint') || 'Wciśnij Enter, aby dodać kolejnego gracza'}</span>
                 </div>
-              </form>
+
+                {/* Already entered participants list */}
+                {players && players.length > 0 && (
+                  <div className="flex flex-col gap-2 pt-2 border-t border-border/40">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <Users className="size-3.5 text-muted-foreground" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                          {t('playersManagement.alreadyAddedTitle', { count: players.length }) || `Zgłoszeni uczestnicy (${players.length})`}
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-mono text-muted-foreground">
+                        {players.length} / {maxPlayers}
+                      </span>
+                    </div>
+
+                    <div className="max-h-48 overflow-y-auto divide-y divide-border/30 rounded-xl border border-border/40 bg-muted/10">
+                      {[...players].reverse().map((player, idx) => {
+                        const isJustAdded = lastAddedName === player.nickname || lastAddedName === player.team_name;
+                        const isRemoving = removingPlayerId === player.id;
+                        return (
+                          <div
+                            key={player.id}
+                            className={cn(
+                              'px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors',
+                              isJustAdded ? 'bg-emerald-500/10' : 'hover:bg-muted/20'
+                            )}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-[11px] font-mono text-muted-foreground w-6 shrink-0">
+                                #{players.length - idx}
+                              </span>
+                              <span className="font-semibold text-foreground truncate">
+                                {player.nickname}
+                              </span>
+                              {isJustAdded && (
+                                <Badge variant="outline" className="h-5 px-1.5 text-[10px] font-medium border-emerald-500/40 text-emerald-400 bg-emerald-500/10 shrink-0">
+                                  {t('playersManagement.justAddedBadge') || 'Nowy'}
+                                </Badge>
+                              )}
+                            </div>
+
+                            {onRemovePlayer && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => onRemovePlayer(player.id)}
+                                disabled={isRemoving}
+                                className="h-7 w-7 p-0 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                                aria-label={t('playersManagement.removePlayer')}
+                              >
+                                {isRemoving ? (
+                                  <Loader2 className="size-3.5 animate-spin" />
+                                ) : (
+                                  <Trash2 className="size-3.5" />
+                                )}
+                              </Button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* TAB 2: Bulk Add */}

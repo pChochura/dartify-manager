@@ -51,9 +51,10 @@ describe('phase (de)serialization', () => {
 
   it('round-trips phases with hasThirdPlaceMatch', () => {
     const phases = createDefaultTournamentPhases('single_elimination', 8);
-    phases[0].hasThirdPlaceMatch = true;
+    expect(phases[0].hasThirdPlaceMatch).toBe(true);
+    phases[0].hasThirdPlaceMatch = false;
     const roundTripped = parseTournamentPhases(serializeTournamentPhases(phases));
-    expect(roundTripped[0].hasThirdPlaceMatch).toBe(true);
+    expect(roundTripped[0].hasThirdPlaceMatch).toBe(false);
   });
 
   it('returns an empty list for invalid input', () => {

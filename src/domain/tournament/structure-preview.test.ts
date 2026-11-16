@@ -17,16 +17,16 @@ describe('calculateStructurePreview', () => {
     expect(preview.stages[0].bracket?.bracketSize).toBe(16);
     expect(preview.stages[0].bracket?.totalRounds).toBe(4);
     expect(preview.stages[0].bracket?.byes).toBe(0);
-    expect(preview.stages[0].totalMatches).toBe(15);
-    expect(preview.pacing.totalMatches).toBe(15);
+    expect(preview.stages[0].totalMatches).toBe(16);
+    expect(preview.pacing.totalMatches).toBe(16);
     expect(preview.pacing.boardsCount).toBe(4);
-    expect(preview.pacing.estimatedRounds).toBe(4); // ceil(15 / 4)
+    expect(preview.pacing.estimatedRounds).toBe(4); // ceil(16 / 4)
     expect(preview.pacing.estimatedMinutes).toBeGreaterThan(0);
     expect(preview.warnings).toHaveLength(0);
   });
 
   it('factors 3rd place match into preview matches count and duration estimation', () => {
-    const phasesWithout = [createTournamentPhase('single_elimination', 16, 0)];
+    const phasesWithout = [{ ...createTournamentPhase('single_elimination', 16, 0), hasThirdPlaceMatch: false }];
     const previewWithout = calculateStructurePreview({
       playerCount: 16,
       boardsCount: 4,
@@ -81,15 +81,15 @@ describe('calculateStructurePreview', () => {
     expect(groupStage.totalMatches).toBe(18); // 3 * 6
     expect(groupStage.advancingPlayers).toBe(6); // 3 groups * 2 qualifiers
 
-    // Elimination stage: 6 players into bracket of 8 (2 byes)
+    // Elimination stage: 6 players into bracket of 8 (2 byes) + 3rd place match
     const bracketStage = preview.stages[1];
     expect(bracketStage.incomingPlayers).toBe(6);
     expect(bracketStage.bracket?.bracketSize).toBe(8);
     expect(bracketStage.bracket?.byes).toBe(2);
-    expect(bracketStage.totalMatches).toBe(7);
+    expect(bracketStage.totalMatches).toBe(8);
 
     // Grand totals
-    expect(preview.pacing.totalMatches).toBe(25); // 18 + 7
+    expect(preview.pacing.totalMatches).toBe(26); // 18 + 8
   });
 
   it('calculates group phase with wildcards promoting 8 players into clean knockout without byes', () => {
@@ -226,9 +226,9 @@ describe('calculateStructurePreview', () => {
       baseLegsToWin: 3,
     });
 
-    // With cutoff (Top 8 QF): 27 matches, 5 rounds
-    expect(previewCutoff.pacing.totalMatches).toBe(27);
-    expect(previewCutoff.stages[0].totalMatches).toBe(27);
+    // With cutoff (Top 8 QF): 28 matches (including 3rd place match), 5 rounds
+    expect(previewCutoff.pacing.totalMatches).toBe(28);
+    expect(previewCutoff.stages[0].totalMatches).toBe(28);
     expect(previewCutoff.stages[0].bracket?.totalRounds).toBe(5);
 
     // Without cutoff (Classic DE): 31 matches, 6 rounds

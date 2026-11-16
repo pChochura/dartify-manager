@@ -7,6 +7,7 @@ import type { Json } from '@/types/database';
 import {
   generateOrderedPlayers,
   generateFreshOrderedPlayers,
+  stableAppendOrderedPlayers,
   parseDraftGenerationMode,
   buildGroupDraft,
   type DraftGenerationMode,
@@ -79,11 +80,11 @@ export function TournamentDraftProvider({
     [localPlayers, filterEligible]
   );
 
-  const [draftMode, setDraftMode] = useState<DraftGenerationMode>(initialDraftMode || 'seeded');
+  const [draftMode, setDraftMode] = useState<DraftGenerationMode>(initialDraftMode || 'random');
   const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>(() => {
     const initialEligible = (initialPlayers || []).filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired));
     return initialEligible.length > 0
-      ? generateOrderedPlayers(initialEligible as PlayerRow[], 'seeded')
+      ? generateOrderedPlayers(initialEligible as PlayerRow[], initialDraftMode || 'random')
       : [];
   });
   const [customGroups, setCustomGroups] = useState<GroupDraft[]>(() => {
@@ -97,7 +98,7 @@ export function TournamentDraftProvider({
       bracketType === 'groups' ||
       bracketType === 'round_robin';
     if (!isGroups) return [];
-    const ordered = generateOrderedPlayers(initialEligible as PlayerRow[], 'seeded');
+    const ordered = generateOrderedPlayers(initialEligible as PlayerRow[], initialDraftMode || 'random');
     const grpCount =
       first?.format === 'round_robin' || bracketType === 'round_robin'
         ? 1
@@ -310,6 +311,27 @@ export function TournamentDraftProvider({
             }))
           );
         }
+      } else if (!isModeChanged && orderedPlayersRef.current.length > 0) {
+        // Stable incremental update: preserve already seated players in their exact positions and groups
+        const generated = stableAppendOrderedPlayers(
+          orderedPlayersRef.current,
+          eligiblePlayers as PlayerRow[],
+          draftMode
+        );
+        setOrderedPlayers(generated);
+        orderedPlayersRef.current = generated;
+        if (isGroupStage) {
+          const groupCount =
+            firstPhase?.format === 'round_robin' || bracketType === 'round_robin'
+              ? 1
+              : firstPhase?.groupCount || recommendGroupCount(eligiblePlayers.length);
+          const groups = buildGroupDraft(groupCount, generated);
+          setCustomGroups(groups);
+          customGroupsRef.current = groups;
+        } else {
+          setCustomGroups([]);
+          customGroupsRef.current = [];
+        }
       } else {
         const generated = generateOrderedPlayers(eligiblePlayers as PlayerRow[], draftMode);
         setOrderedPlayers(generated);
@@ -339,12 +361,15 @@ export function TournamentDraftProvider({
   useEffect(() => {
     if (!isOpen || orderedPlayers.length === 0) return;
 
-    const currentIds = orderedPlayers.map((p) => p.id);
+    // Filter out temporary optimistic IDs before persisting seeding to database
+    const validIds = orderedPlayers.map((p) => p.id).filter((id) => !id.startsWith('temp-'));
+    if (validIds.length === 0) return;
+
     const lastSavedIds = lastSavedIdsRef.current;
 
     const hasChanged =
-      currentIds.length !== lastSavedIds.length ||
-      currentIds.some((id, idx) => id !== lastSavedIds[idx]);
+      validIds.length !== lastSavedIds.length ||
+      validIds.some((id, idx) => id !== lastSavedIds[idx]);
 
     if (!hasChanged) return;
 
@@ -355,9 +380,9 @@ export function TournamentDraftProvider({
     setIsSavingSeeding(true);
     saveTimeoutRef.current = setTimeout(async () => {
       try {
-        const result = await updateTournamentSeedingAction(tournamentId, currentIds);
+        const result = await updateTournamentSeedingAction(tournamentId, validIds);
         if (result.success) {
-          lastSavedIdsRef.current = currentIds;
+          lastSavedIdsRef.current = validIds;
         }
       } catch (err) {
         console.error('Failed to auto-save tournament seeding:', err);

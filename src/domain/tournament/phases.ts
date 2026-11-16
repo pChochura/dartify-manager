@@ -72,7 +72,7 @@ export function createTournamentPhase(
     roundGameModes: null,
     hasGroupReferees: format === 'groups' || format === 'round_robin' ? true : null,
     singleEliminationCutoff: format === 'double_elimination' ? true : undefined,
-    hasThirdPlaceMatch: false,
+    hasThirdPlaceMatch: format === 'round_robin' ? false : true,
   };
 }
 

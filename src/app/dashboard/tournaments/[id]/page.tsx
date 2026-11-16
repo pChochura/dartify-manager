@@ -60,7 +60,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
 
   const cookieStore = cookies();
   const savedDraftModeCookie = cookieStore.get(`dartify_draft_mode_${tournament.id}`)?.value;
-  const initialDraftMode: DraftGenerationMode = parseDraftGenerationMode(savedDraftModeCookie) ?? 'seeded';
+  const initialDraftMode: DraftGenerationMode = parseDraftGenerationMode(savedDraftModeCookie) ?? 'random';
 
   return (
     <LiveTournamentDashboard

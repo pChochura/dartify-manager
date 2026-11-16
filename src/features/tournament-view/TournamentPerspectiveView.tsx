@@ -141,9 +141,9 @@ export function TournamentPerspectiveView({
     [livePlayers, isDoubles]
   );
   const [fallbackOrderedPlayers, setFallbackOrderedPlayers] = useState<PlayerRow[]>(() =>
-    eligiblePlayers.length > 0 ? generateOrderedPlayers(eligiblePlayers, 'seeded') : []
+    eligiblePlayers.length > 0 ? generateOrderedPlayers(eligiblePlayers, 'random') : []
   );
-  const [fallbackDraftMode, setFallbackDraftMode] = useState<DraftGenerationMode>('seeded');
+  const [fallbackDraftMode, setFallbackDraftMode] = useState<DraftGenerationMode>('random');
   const [fallbackGroups, setFallbackGroups] = useState<GroupDraft[]>([]);
 
   const handleFallbackSetDraftMode = (newMode: DraftGenerationMode) => {

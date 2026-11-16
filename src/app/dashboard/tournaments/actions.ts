@@ -183,7 +183,6 @@ function revalidateTournament(
   options?: { slug?: string | null } | boolean,
   slug?: string | null
 ) {
-  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   revalidatePath(`/tournaments/${tournamentId}`);
   revalidatePath(`/tv/${tournamentId}`);
   const resolvedSlug = typeof options === 'object' && options?.slug ? options.slug : slug;

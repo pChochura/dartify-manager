@@ -202,7 +202,7 @@ export function EditTournamentClient({
   });
 
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(() => {
-    return registrationFields.length > 0 || !(tournament.has_group_referees ?? true) || phases.length > 1;
+    return registrationFields.length > 0 || phases.length > 1;
   });
 
   const [serverError, setServerError] = useState('');
@@ -615,6 +615,8 @@ export function EditTournamentClient({
               setMaxTurnsPerLeg={setMaxTurnsPerLeg}
               whoStartsResolver={whoStartsResolver}
               setWhoStartsResolver={setWhoStartsResolver}
+              hasGroupReferees={hasGroupReferees}
+              setHasGroupReferees={setHasGroupReferees}
               teamFormat={teamFormat}
               setTeamFormat={setTeamFormat}
               doublesRegistrationMode={doublesRegistrationMode}
@@ -766,8 +768,6 @@ export function EditTournamentClient({
                   setRequiresFee={setRequiresFee}
                   entryFeeAmount={entryFeeAmount}
                   setEntryFeeAmount={setEntryFeeAmount}
-                  hasGroupReferees={hasGroupReferees}
-                  setHasGroupReferees={setHasGroupReferees}
                   teamFormat={teamFormat}
                   doublesRotationMode={doublesRotationMode}
                   setDoublesRotationMode={setDoublesRotationMode}

@@ -498,7 +498,7 @@ function LiveTournamentDashboardInner({
                   phases={tournament.phases}
                   orderedPlayers={draft?.orderedPlayers ?? []}
                   onOrderedPlayersChange={draft?.setOrderedPlayers ?? (() => {})}
-                  draftMode={draft?.draftMode ?? 'seeded'}
+                  draftMode={draft?.draftMode ?? 'random'}
                   onDraftModeChange={draft?.setDraftMode ?? (() => {})}
                   groups={draft?.customGroups ?? []}
                   onGroupsChange={draft?.setCustomGroups ?? (() => {})}

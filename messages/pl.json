@@ -1404,6 +1404,8 @@
       "importBulkBtn": "Importuj listę graczy",
       "playersUnit": "graczy",
       "playerAddedNotice": "Dodano: {name}",
+      "alreadyAddedTitle": "Zgłoszeni uczestnicy ({count})",
+      "justAddedBadge": "Nowy",
       "pressEnterHint": "Wciśnij Enter, aby dodać i pisać dalej",
       "close": "Zamknij",
       "addPlayer": "Dodaj gracza",

@@ -162,9 +162,9 @@ export function TournamentConfigurationFields({
   setAllowLateRegistration,
   phases,
   setPhases,
-  maxTurnsPerLeg = null,
+  maxTurnsPerLeg = 15,
   setMaxTurnsPerLeg,
-  whoStartsResolver = false,
+  whoStartsResolver = true,
   setWhoStartsResolver,
   teamFormat = 'singles',
   setTeamFormat,
@@ -710,6 +710,44 @@ export function TournamentConfigurationFields({
                   aria-label={t('whoStartsResolver')}
                 />
               </div>
+
+              {/* Group / Match Referees Segmented Switch */}
+              {setHasGroupReferees && (
+                <div className="flex flex-col gap-2 pt-1 border-t border-border/40">
+                  <input type="hidden" name="has_group_referees" value={hasGroupReferees ? 'true' : 'false'} />
+                  <Label className={labelClassName}>
+                    <UserCheck className="size-3.5 text-muted-foreground" />
+                    <span>
+                      {bracketType === 'groups' || bracketType === 'round_robin'
+                        ? t('groupRefereesLabel')
+                        : t('refereesLabel')}
+                    </span>
+                  </Label>
+
+                  <SegmentedControl<boolean>
+                    value={Boolean(hasGroupReferees)}
+                    onChange={(val) => setHasGroupReferees(val)}
+                    columns={2}
+                    options={[
+                      {
+                        value: true,
+                        label: t('groupRefereesEnabled'),
+                        icon: UserCheck,
+                      },
+                      {
+                        value: false,
+                        label: t('groupRefereesDisabled'),
+                        icon: Ban,
+                      },
+                    ]}
+                    ariaLabel={bracketType === 'groups' || bracketType === 'round_robin' ? t('groupRefereesLabel') : t('refereesLabel')}
+                  />
+
+                  <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+                    {t('groupRefereesDesc')}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1131,43 +1169,6 @@ export function TournamentConfigurationFields({
                   </div>
                 </div>
               )}
-            </div>
-          )}
-
-          {/* Group Referees Segmented Switch */}
-          {setHasGroupReferees && (
-            <div className="flex flex-col gap-2">
-              <input type="hidden" name="has_group_referees" value={hasGroupReferees ? 'true' : 'false'} />
-              <Label className={labelClassName}>
-                <span>
-                  {bracketType === 'groups' || bracketType === 'round_robin'
-                    ? t('groupRefereesLabel')
-                    : t('refereesLabel')}
-                </span>
-              </Label>
-
-              <SegmentedControl<boolean>
-                value={Boolean(hasGroupReferees)}
-                onChange={(val) => setHasGroupReferees(val)}
-                columns={2}
-                options={[
-                  {
-                    value: true,
-                    label: t('groupRefereesEnabled'),
-                    icon: UserCheck,
-                  },
-                  {
-                    value: false,
-                    label: t('groupRefereesDisabled'),
-                    icon: Ban,
-                  },
-                ]}
-                ariaLabel={bracketType === 'groups' || bracketType === 'round_robin' ? t('groupRefereesLabel') : t('refereesLabel')}
-              />
-
-              <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
-                {t('groupRefereesDesc')}
-              </span>
             </div>
           )}
 
