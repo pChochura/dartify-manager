@@ -644,7 +644,7 @@ export function useStationController({
       disposed = true;
       clearInterval(timer);
     };
-  }, [tournament.id, board.id, currentMatch?.id, currentMatch?.status, localSessionId]);
+  }, [tournament, board.id, currentMatch, localSessionId]);
 
   // Single Realtime subscription with Echo Suppression
   useEffect(() => {

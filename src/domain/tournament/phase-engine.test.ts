@@ -8,7 +8,7 @@ import {
   resolveWildcardPlayerIds,
   type MatchStandingRecord,
 } from './phase-engine';
-import { createTournamentPhase } from './phases';
+import { createTournamentPhase, type TournamentPhase } from './phases';
 import { playerRow } from './test-fixtures';
 import type { TournamentRow } from '@/types/rows';
 
@@ -639,13 +639,13 @@ describe('rankWildcardCandidates and wildcards integration', () => {
       ['p6', 2],
     ]);
 
-    const tournament = { id: 't1', title: 'T', boards_count: 4 } as any;
+    const tournament = { id: 't1', name: 'T', boards_count: 4, game_mode: '501', legs_to_win: 3 } as unknown as TournamentRow;
     const knockoutPhase = {
       format: 'single_elimination',
       legsToWin: 3,
       gameMode: '501',
       hasThirdPlaceMatch: false,
-    } as any;
+    } as unknown as TournamentPhase;
 
     // Seed order for 8 players: [1, 8, 4, 5, 2, 7, 3, 6]
     // If ordered: [p1 (G1), p2 (G1), p4 (G2), p5 (G2), p3 (G1-wildcard), p6 (G2-wildcard)]
