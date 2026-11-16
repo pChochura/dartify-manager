@@ -144,9 +144,10 @@ export function PrintGroupsClient({
           </div>
 
           {/* Groups List */}
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4 print:gap-3">
             {groupStandingsList.map((standings, idx) => {
               const groupNum = idx + 1;
+              const isLast = idx === groupStandingsList.length - 1;
               const letter = formatGroupLetter(groupNum);
               const gMatches = groupMatchesMap.get(groupNum) || [];
               const matrix = buildGroupMatrix(standings, gMatches, groupPhase?.qualifiersPerGroup || 2);
@@ -269,7 +270,8 @@ export function PrintGroupsClient({
                 });
 
               return (
-                <div key={groupNum} className="border-2 border-black p-3 bg-white print-avoid-break rounded-xs mb-4">
+                <React.Fragment key={groupNum}>
+                  <div className="border-2 border-black p-3 bg-white print-avoid-break rounded-xs">
                   <div className="flex items-center justify-between border-b-2 border-black pb-1 mb-2">
                     <div className="flex items-center gap-2">
                       <h2 className="text-sm font-black uppercase tracking-tight">
@@ -443,6 +445,12 @@ export function PrintGroupsClient({
                     </div>
                   </div>
                 </div>
+                {!isLast && (
+                    <div className="py-2 print:py-1.5 flex items-center print-avoid-break" aria-hidden="true">
+                      <div className="w-full border-t border-dashed border-neutral-300 dark:border-neutral-700 print:border-neutral-400" />
+                    </div>
+                  )}
+                </React.Fragment>
               );
             })}
           </div>
