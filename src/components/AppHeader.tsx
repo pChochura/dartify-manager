@@ -66,8 +66,11 @@ export interface AppHeaderProps {
   onBack?: () => void;
   useHistoryBack?: boolean;
   showPlayerNav?: boolean;
+  showHubNav?: boolean;
   hideNavLinks?: boolean; // Kept for backward compatibility
   hideLanguageSwitcher?: boolean;
+  hideNotifications?: boolean;
+  hideMenu?: boolean;
   isAuthenticated?: boolean;
   user?: { email?: string | null; avatarUrl?: string | null } | null;
   className?: string;
@@ -85,7 +88,10 @@ export function AppHeader({
   onBack,
   useHistoryBack = false,
   showPlayerNav = true,
+  showHubNav,
   hideLanguageSwitcher = false,
+  hideNotifications = false,
+  hideMenu = false,
   isAuthenticated = false,
   user,
   className,
@@ -98,6 +104,8 @@ export function AppHeader({
   const tNav = useTranslations('Nav');
   const tCommon = useTranslations('Common');
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const shouldShowHub = showHubNav ?? showPlayerNav;
 
   // Close overlay on back button / swipe gesture
   useDismissOnBack({
@@ -148,7 +156,6 @@ export function AppHeader({
     initialIsAuthenticated: isAuthenticated || Boolean(user),
   });
 
-  const isPlayerSection = pathname.startsWith('/player');
   const isOrganizerUser = isOrganizerProp ?? (userAccess.isOrganizer || pathname.startsWith('/dashboard'));
   const isAdminUser = isAdminProp ?? (userAccess.isAdmin || pathname.startsWith('/admin'));
   const isLoggedIn = isAuthenticated || Boolean(user) || userAccess.isLoggedIn || clientIsAuthenticated;
@@ -179,6 +186,14 @@ export function AppHeader({
         ]
       : []),
     {
+      href: '/hub',
+      label: tNav('hub'),
+      fullLabel: tNav('hub'),
+      desc: tNav('hubDesc'),
+      icon: LayoutDashboard,
+      isActive: pathname === '/hub',
+    },
+    {
       href: '/play',
       label: tNav('play'),
       fullLabel: tNav('play'),
@@ -186,14 +201,18 @@ export function AppHeader({
       icon: Target,
       isActive: pathname === '/play' || pathname.startsWith('/play/'),
     },
-    {
-      href: '/player',
-      label: tNav('playerDashboard'),
-      fullLabel: tNav('playerDashboard'),
-      desc: tNav('playerDashboardDesc'),
-      icon: User,
-      isActive: pathname === '/player',
-    },
+    ...(isLoggedIn
+      ? [
+          {
+            href: '/player',
+            label: tNav('playerDashboard'),
+            fullLabel: tNav('playerDashboard'),
+            desc: tNav('playerDashboardDesc'),
+            icon: User,
+            isActive: pathname === '/player',
+          },
+        ]
+      : []),
     {
       href: '/tv',
       label: tNav('dartifyTv'),
@@ -307,83 +326,63 @@ export function AppHeader({
             )}
           </div>
 
-          {/* Right section: Contextual Player/Organizer Toggle + Children + Language Switcher + Mobile Menu Trigger */}
+          {/* Right section: Standard Hub Navigation + Guest Sign In + Children + Notifications + Menu Trigger */}
           <div className="flex shrink-0 items-center gap-2">
-            {/* Direct Player Dashboard / Organizer Dashboard toggle button (Height = h-9) */}
-            {showPlayerNav && (
-              isPlayerSection ? (
-                isOrganizerUser ? (
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
-                  >
-                    <Link href="/dashboard">
-                      <LayoutDashboard className="size-3.5 text-primary" />
-                      <span className="hidden sm:inline">{tNav('dashboard')}</span>
-                    </Link>
-                  </Button>
-                ) : isAdminUser ? (
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
-                  >
-                    <Link href="/admin">
-                      <Shield className="size-3.5 text-primary" />
-                      <span className="hidden sm:inline">{tNav('adminConsole')}</span>
-                    </Link>
-                  </Button>
-                ) : null
-              ) : (
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
-                >
-                  <Link href="/player">
-                    {userAccess.avatarUrl || user?.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={userAccess.avatarUrl || user?.avatarUrl || ''}
-                        alt="Profile avatar"
-                        className="size-5 rounded-full object-cover border border-primary/40 shrink-0"
-                      />
-                    ) : (
-                      <User className="size-3.5 text-primary" />
-                    )}
-                    <span className="hidden sm:inline">{tNav('playerDashboard')}</span>
-                  </Link>
-                </Button>
-              )
+            {/* Standard Hub Launchpad button (Always displayed across all screens) */}
+            {shouldShowHub && (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5 transition-colors',
+                  pathname === '/hub' && 'bg-muted/40 text-foreground border-border/80'
+                )}
+              >
+                <Link href="/hub">
+                  <LayoutDashboard className="size-3.5 text-primary" />
+                  <span className="hidden sm:inline">{tNav('hub')}</span>
+                </Link>
+              </Button>
+            )}
+
+            {/* If unauthenticated, show quick Sign In button in top bar */}
+            {!isLoggedIn && (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="h-9 rounded-xl px-2.5 sm:px-3 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30"
+              >
+                <Link href="/auth/login">{tNav('signIn')}</Link>
+              </Button>
             )}
 
             {/* Custom page-specific actions/children (all standardized to h-9, max 1-2) */}
             {children ? <div className="flex items-center gap-2">{children}</div> : null}
 
-            {/* Notification Hub Bell (Height = h-9 w-9) */}
-            <NotificationBell />
+            {/* Notification Hub Bell (Height = h-9 w-9, available to authenticated users) */}
+            {!hideNotifications && isLoggedIn && <NotificationBell />}
 
-            {/* Menu Button (All Screen Sizes, Height = h-9 w-9) */}
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => setMobileOpen(true)}
-              className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs"
-              aria-label={tNav('openMenu')}
-            >
-              <Menu className="size-4" />
-            </Button>
+            {/* Menu Button (Always visible on all screens and for all users) */}
+            {!hideMenu && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => setMobileOpen(true)}
+                className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs"
+                aria-label={tNav('openMenu')}
+              >
+                <Menu className="size-4" />
+              </Button>
+            )}
           </div>
         </div>
       </header>
 
       {/* Navigation Overlay Menu (All Screen Sizes) */}
-      {mobileOpen && (
+      {mobileOpen && !hideMenu && (
         <div className="fixed inset-0 z-50 isolate">
           {/* Backdrop Blur */}
           <div
@@ -464,8 +463,8 @@ export function AppHeader({
               })}
             </div>
 
-            {/* If authenticated, show Sign Out in mobile overlay */}
-            {isLoggedIn && (
+            {/* If authenticated, show Sign Out; otherwise show Sign In */}
+            {isLoggedIn ? (
               <form action={signOutAction} className="w-full">
                 <Button
                   type="submit"
@@ -476,6 +475,16 @@ export function AppHeader({
                   <span>{tNav('signOut')}</span>
                 </Button>
               </form>
+            ) : (
+              <Button
+                asChild
+                className="w-full h-11 justify-center gap-2 rounded-2xl bg-primary-solid hover:bg-primary-solid/90 text-primary-foreground font-semibold text-xs shadow-xs"
+                onClick={() => setMobileOpen(false)}
+              >
+                <Link href="/auth/login">
+                  <span>{tNav('signIn')}</span>
+                </Link>
+              </Button>
             )}
 
             {/* Footer Utilities Divider */}

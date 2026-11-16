@@ -1,8 +1,5 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUserAccess } from "@/infrastructure/supabase/auth-guard";
-import { Button } from "@/components/ui/button";
 import { AppFrame, AppHeader, AppFooter } from "@/components/AppLayout";
 
 import { HeroScatteredCanvas } from "@/features/landing/components/HeroScatteredCanvas";
@@ -22,40 +19,15 @@ export default async function Home() {
   const liveNakkaResult = await nakkaClient.fetchLiveTournaments(3).catch(() => null);
   const liveTournaments = liveNakkaResult && liveNakkaResult.ok ? liveNakkaResult.value : [];
 
-  const tNav = await getTranslations("Nav");
-
   return (
     <AppFrame className="selection:bg-primary/30 selection:text-white">
       {/* 1. Navigation Header */}
       <AppHeader
         user={user}
-        showPlayerNav={false}
         isAuthenticated={Boolean(user)}
         isOrganizer={access.isApprovedOrganizer}
         isAdmin={access.isAdmin}
-      >
-        {user ? (
-          <Button
-            asChild
-            size="sm"
-            className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs"
-          >
-            <Link href={access.isApprovedOrganizer ? "/dashboard" : "/player"}>
-              {access.isApprovedOrganizer
-                ? tNav("dashboard")
-                : tNav("playerDashboard")}
-            </Link>
-          </Button>
-        ) : (
-          <Button
-            asChild
-            size="sm"
-            className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs"
-          >
-            <Link href="/auth/login">{tNav("signIn")}</Link>
-          </Button>
-        )}
-      </AppHeader>
+      />
 
       {/* 2. Hero Canvas with Scattered UI Components (HeyRetro Inspired) */}
       <HeroScatteredCanvas user={user} />
