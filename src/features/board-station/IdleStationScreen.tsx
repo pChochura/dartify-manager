@@ -113,6 +113,18 @@ export function IdleStationScreen({
     return ids;
   }, [targetMatch]);
 
+  const isGroupStageFinished = useMemo(() => {
+    const groupMatches = tournamentMatches.filter((m) => m.group_number != null);
+    if (groupMatches.length === 0) return true;
+    const allGroupMatchesSettled = groupMatches.every(
+      (m) => m.status === 'completed' || m.status === 'walkover' || m.status === 'cancelled'
+    );
+    const hasKnockoutMatches = tournamentMatches.some(
+      (m) => (m.phase_index ?? 0) > 0 || (m.group_number == null && m.round != null)
+    );
+    return hasKnockoutMatches || (allGroupMatchesSettled && targetMatch?.groupNumber == null);
+  }, [tournamentMatches, targetMatch?.groupNumber]);
+
   return (
     <div className="min-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-x-hidden">
       {/* 1. Standardized Top Bar */}
@@ -135,14 +147,16 @@ export function IdleStationScreen({
           tBracket={(key, vals) => tBracket(key as unknown as Parameters<typeof tBracket>[0], vals)}
         />
 
-        {/* Group Standings (displayed whenever available) */}
-        <IdleGroupStandings
-          tournamentMatches={tournamentMatches}
-          tournamentPlayers={tournamentPlayers}
-          tournamentPhases={tournament.phases}
-          targetGroupNumber={targetMatch?.groupNumber ?? null}
-          highlightPlayerIds={highlightPlayerIds}
-        />
+        {/* Group Standings (displayed only when group stage is still active) */}
+        {!isGroupStageFinished && (
+          <IdleGroupStandings
+            tournamentMatches={tournamentMatches}
+            tournamentPlayers={tournamentPlayers}
+            tournamentPhases={tournament.phases}
+            targetGroupNumber={targetMatch?.groupNumber ?? null}
+            highlightPlayerIds={highlightPlayerIds}
+          />
+        )}
       </main>
     </div>
   );

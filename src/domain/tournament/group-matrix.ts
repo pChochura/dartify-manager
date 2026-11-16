@@ -57,20 +57,34 @@ export function buildGroupMatrix(
   qualifiersPerGroup = 2,
   wildcardPlayerIds?: Set<string>
 ): GroupMatrixModel {
-  // Sort standings by rank: wins desc, leg diff desc, legs for desc, seed asc
+  const targetGroupNumber = standings[0]?.groupNumber;
+  const groupMatches = targetGroupNumber != null
+    ? matches.filter((m) => m.group_number == null || m.group_number === targetGroupNumber)
+    : matches;
+
+  // Sort standings by rank: wins desc, leg diff desc, tiebreaker match, legs for desc, seed asc
   const sortedStandings = [...standings].sort((a, b) => {
     if (a.wins !== b.wins) return b.wins - a.wins;
     const diffA = a.legsFor - a.legsAgainst;
     const diffB = b.legsFor - b.legsAgainst;
     if (diffA !== diffB) return diffB - diffA;
+
+    // Completed tiebreak match between tied players (winner higher)
+    const tiebreak = groupMatches.find(
+      (m) =>
+        (Boolean(m.is_tiebreaker) || m.legs_to_win === 1) &&
+        (m.status === 'completed' || m.status === 'walkover') &&
+        ((m.player1_id === a.player.id && m.player2_id === b.player.id) ||
+         (m.player1_id === b.player.id && m.player2_id === a.player.id))
+    );
+    if (tiebreak && tiebreak.winner_id) {
+      if (tiebreak.winner_id === a.player.id) return -1;
+      if (tiebreak.winner_id === b.player.id) return 1;
+    }
+
     if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
     return (a.player.seed_number ?? Number.MAX_SAFE_INTEGER) - (b.player.seed_number ?? Number.MAX_SAFE_INTEGER);
   });
-
-  const targetGroupNumber = standings[0]?.groupNumber;
-  const groupMatches = targetGroupNumber != null
-    ? matches.filter((m) => m.group_number == null || m.group_number === targetGroupNumber)
-    : matches;
 
   // Establish deterministic summoning order for matches in this group
   const sortedMatches = [...groupMatches].sort((a, b) => {

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect, RedirectType } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
+import type { MatchUpdate } from '@/types/rows';
 import { planPairSoloPlayers, planRandomlyPairSoloPlayers } from '@/domain/tournament/roster';
 import { tournamentAuthCookie } from '@/app/match/actions';
 import {
@@ -185,6 +186,8 @@ function revalidateTournament(
 ) {
   revalidatePath(`/tournaments/${tournamentId}`);
   revalidatePath(`/tv/${tournamentId}`);
+  revalidatePath('/join');
+  revalidatePath('/scorer');
   const resolvedSlug = typeof options === 'object' && options?.slug ? options.slug : slug;
   if (resolvedSlug) {
     revalidatePath(`/join/${resolvedSlug}`);
@@ -797,9 +800,16 @@ export async function advanceTournamentPhaseAction(
   });
   if (result.error) return { error: result.error };
 
-  revalidateTournament(tournamentId);
-  revalidatePath(`/tournaments/${tournamentId}`);
-  revalidatePath(`/tv/${tournamentId}`);
+  const { data: tRow } = await supabase
+    .from('tournaments')
+    .select('public_slug')
+    .eq('id', tournamentId)
+    .maybeSingle();
+
+  revalidateTournament(tournamentId, { slug: tRow?.public_slug });
+  if (tRow?.public_slug) {
+    revalidatePath(`/join/${tRow.public_slug}`);
+  }
   return { success: true };
 }
 
@@ -2099,7 +2109,9 @@ export async function allowGroupTieBreakerAction(
     return { error: insertErr?.message || 'Failed to create tie-breaker match.' };
   }
 
-  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  if (initialSelectedForm === 'golden_leg' || (initialSelectedForm as string) === 'single_leg') {
+    await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  }
   revalidateTournament(tournamentId, true);
   return { success: true, matchId: newMatch.id };
 }
@@ -2116,7 +2128,7 @@ export async function selectTieBreakerFormAction(
   const supabase = createClient();
   const { data: match, error: mErr } = await supabase
     .from('matches')
-    .select('id, tournament_id, status, is_tiebreaker, tiebreaker_forms')
+    .select('id, tournament_id, status, is_tiebreaker, tiebreaker_forms, board_id')
     .eq('id', matchId)
     .single();
 
@@ -2134,15 +2146,28 @@ export async function selectTieBreakerFormAction(
     return { error: 'Selected form is not allowed for this tie-breaker.' };
   }
 
+  const isBoardForm = form === 'golden_leg' || (form as string) === 'single_leg';
+  const matchUpdates: MatchUpdate = {
+    selected_tiebreaker_form: form,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (!isBoardForm && match.board_id) {
+    // Release the assigned board so it does not occupy a board for 9-dart shootout, bull-off, etc.
+    await supabase.from('boards').update({ current_match_id: null, status: 'idle' }).eq('id', match.board_id);
+    matchUpdates.board_id = null;
+  }
+
   const { error: updateErr } = await supabase
     .from('matches')
-    .update({
-      selected_tiebreaker_form: form,
-      updated_at: new Date().toISOString(),
-    })
+    .update(matchUpdates)
     .eq('id', matchId);
 
   if (updateErr) return { error: updateErr.message };
+
+  if (isBoardForm) {
+    await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  }
 
   revalidateTournament(tournamentId, true);
   return { success: true };

@@ -334,18 +334,20 @@ export function derivePlayerInPlayState(
   const isGroupFormatPhase = (phase: TournamentPhase | undefined) =>
     phase?.format === 'groups' || phase?.format === 'round_robin';
 
+  const hasKnockoutMatches = myMatches.some(
+    (m) => !isGroupFormatPhase(resolvedPhases[m.phase_index ?? 0])
+  );
+
   let isEliminated = false;
   if (!activeMatch && !nextMatch && tournament.status === 'in_progress') {
-    if (completedMatches.length > 0) {
-      const latestCompleted = completedMatches[0];
-      const phase = resolvedPhases[latestCompleted.phaseIndex];
-      if (!isGroupFormatPhase(phase)) {
-        if (!latestCompleted.isWinner) {
-          isEliminated = true;
-        }
+    if (hasKnockoutMatches) {
+      const knockoutCompleted = completedMatches.find(
+        (m) => !isGroupFormatPhase(resolvedPhases[m.phaseIndex])
+      );
+      if (knockoutCompleted && !knockoutCompleted.isWinner) {
+        isEliminated = true;
       }
-    }
-    if (
+    } else if (
       groupContext &&
       groupContext.matches.length > 0 &&
       groupContext.matches.every((m) => SETTLED_STATUSES.has(m.status))

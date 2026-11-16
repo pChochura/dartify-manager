@@ -460,6 +460,8 @@ export function useMatchScorer({
         player2LegsWon: snapshot.match!.player2_legs_won,
         currentLeg: snapshot.match!.current_leg,
         currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
+        currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+        starterPlayerId: snapshot.match!.starter_player_id || prev.starterPlayerId,
         stationVersion: serverVer,
         leaseEpoch: serverEpoch,
         stationSessionId: snapshot.match!.station_session_id || prev.stationSessionId,
@@ -486,7 +488,7 @@ export function useMatchScorer({
     }
 
     // Viewer station: catch up to master if server has advanced
-    if (serverVer > current.stationVersion || serverEpoch > current.leaseEpoch) {
+    if (serverVer > current.stationVersion || serverEpoch > current.leaseEpoch || options?.force) {
       setSession((prev) => ({
         ...prev,
         status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
@@ -496,6 +498,8 @@ export function useMatchScorer({
         player2LegsWon: snapshot.match!.player2_legs_won,
         currentLeg: snapshot.match!.current_leg,
         currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
+        currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+        starterPlayerId: snapshot.match!.starter_player_id || prev.starterPlayerId,
         stationVersion: serverVer,
         leaseEpoch: serverEpoch,
         stationSessionId: snapshot.match!.station_session_id || prev.stationSessionId,
@@ -526,7 +530,11 @@ export function useMatchScorer({
           sessionRef.current.stationSessionId === localSessionId &&
           (!updated.station_session_id || updated.station_session_id === localSessionId);
 
-        if (serverEpoch > sessionRef.current.leaseEpoch || !isMaster) {
+        const isTurnChanged =
+          Boolean(updated.current_turn_player_id && updated.current_turn_player_id !== sessionRef.current.currentTurnPlayerId) ||
+          Boolean(updated.current_thrower_slot != null && updated.current_thrower_slot !== sessionRef.current.currentThrowerSlot);
+
+        if (serverEpoch > sessionRef.current.leaseEpoch || !isMaster || isTurnChanged) {
           void resyncFromServer({ force: true });
         } else if (
           updated.status === 'walkover' ||
@@ -538,9 +546,15 @@ export function useMatchScorer({
           void resyncFromServer({ force: true });
         }
       },
-      onThrowInserted: () => {},
-      onThrowUpdated: () => {},
-      onThrowDeleted: () => {},
+      onThrowInserted: () => {
+        void resyncFromServer({ force: true });
+      },
+      onThrowUpdated: () => {
+        void resyncFromServer({ force: true });
+      },
+      onThrowDeleted: () => {
+        void resyncFromServer({ force: true });
+      },
       onConnectionChange: (connected) => {
         // Master station does not pull on reconnect; its useMatchSessionSync will flush local authoritative snapshot.
         // Viewers should pull on reconnect to catch up with the master station.
@@ -550,6 +564,31 @@ export function useMatchScorer({
       },
     });
   }, [session.matchId, localSessionId, resyncFromServer, isAdHoc]);
+
+  // Periodic poll to catch up if realtime dropped packets or tab was in background
+  useEffect(() => {
+    if (isAdHoc) return;
+    const interval = setInterval(() => {
+      const cur = sessionRef.current;
+      if (!cur || cur.status === 'completed' || cur.status === 'walkover') return;
+      if (inputScore === '') {
+        void fetchMatchSnapshotClient(cur.matchId).then((snapshot) => {
+          if (!snapshot.match) return;
+          const sVer = snapshot.match.station_version != null ? Number(snapshot.match.station_version) : 0;
+          const sEpoch = snapshot.match.station_lease_epoch != null ? Number(snapshot.match.station_lease_epoch) : 1;
+          const turnChanged =
+            Boolean(snapshot.match.current_turn_player_id && snapshot.match.current_turn_player_id !== cur.currentTurnPlayerId) ||
+            Boolean(snapshot.match.current_thrower_slot != null && snapshot.match.current_thrower_slot !== cur.currentThrowerSlot);
+
+          if (sVer > cur.stationVersion || sEpoch > cur.leaseEpoch || turnChanged) {
+            void resyncFromServer({ force: true });
+          }
+        });
+      }
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, [isAdHoc, inputScore, resyncFromServer]);
 
   const handleTakeOverScoring = useCallback(async () => {
     setIsTakingOver(true);

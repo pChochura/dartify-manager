@@ -624,4 +624,56 @@ describe('rankWildcardCandidates and wildcards integration', () => {
     // 1 wildcard: p3 (outranked p2 via head-to-head!)
     expect(qualifiers.map((p) => p.id)).toEqual(['p1', 'p5', 'p3']);
   });
+
+  it('prevents players from the same group from playing each other in knockout round 1 when a wildcard is present', () => {
+    // 2 groups: Group 1 (p1, p2, p3) and Group 2 (p4, p5, p6)
+    // Direct qualifiers: p1 (G1 #1), p2 (G1 #2), p4 (G2 #1), p5 (G2 #2)
+    // Wildcards: p3 (G1 #3), p6 (G2 #3)
+    const pl = players(8);
+    const playerGroupMap = new Map<string, number>([
+      ['p1', 1],
+      ['p2', 1],
+      ['p3', 1],
+      ['p4', 2],
+      ['p5', 2],
+      ['p6', 2],
+    ]);
+
+    const tournament = { id: 't1', title: 'T', boards_count: 4 } as any;
+    const knockoutPhase = {
+      format: 'single_elimination',
+      legsToWin: 3,
+      gameMode: '501',
+      hasThirdPlaceMatch: false,
+    } as any;
+
+    // Seed order for 8 players: [1, 8, 4, 5, 2, 7, 3, 6]
+    // If ordered: [p1 (G1), p2 (G1), p4 (G2), p5 (G2), p3 (G1-wildcard), p6 (G2-wildcard)]
+    // Seed 1: p1 (G1)
+    // Seed 2: p2 (G1)
+    // Seed 3: p4 (G2)
+    // Seed 4: p5 (G2)
+    // Seed 5: p3 (G1)
+    // Seed 6: p6 (G2)
+    // Seed 3 (p4, G2) vs Seed 6 (p6, G2) would be a SAME GROUP clash without separation!
+    const matches = buildTournamentPhaseMatches(
+      tournament,
+      knockoutPhase,
+      1,
+      [pl[0], pl[1], pl[3], pl[4], pl[2], pl[5]],
+      undefined,
+      { playerGroupMap }
+    );
+
+    const round1 = matches.filter((m) => m.round === 1);
+    expect(round1.length).toBe(4);
+
+    for (const m of round1) {
+      if (m.player1_id && m.player2_id) {
+        const g1 = playerGroupMap.get(m.player1_id);
+        const g2 = playerGroupMap.get(m.player2_id);
+        expect(g1).not.toBe(g2);
+      }
+    }
+  });
 });

@@ -130,9 +130,9 @@ export function BoardPanelClient({
     return (
       <StationScorerView
         controller={controller}
-        tournamentBoards={tournamentBoards}
-        tournamentMatches={tournamentMatches}
-        tournamentPlayers={tournamentPlayers}
+        tournamentBoards={controller.tournamentBoards}
+        tournamentMatches={controller.tournamentMatches}
+        tournamentPlayers={controller.tournamentPlayers}
         onExitToIdle={controller.returnToIdle}
       />
     );
@@ -146,9 +146,9 @@ export function BoardPanelClient({
         board={controller.board}
         tournament={tournament}
         currentMatch={controller.currentMatch}
-        tournamentMatches={tournamentMatches}
-        tournamentPlayers={tournamentPlayers}
-        tournamentBoards={tournamentBoards}
+        tournamentMatches={controller.tournamentMatches}
+        tournamentPlayers={controller.tournamentPlayers}
+        tournamentBoards={controller.tournamentBoards}
         isStartingMatch={controller.isStartingMatch}
         onStartMatch={(matchId) => {
           void controller.startMatch(matchId);
@@ -166,7 +166,7 @@ export function BoardPanelClient({
         onOpenChange={controller.setShowBoardSwitcher}
         currentBoardNumber={controller.board.board_number}
         tournamentId={tournament.id}
-        tournamentBoards={tournamentBoards}
+        tournamentBoards={controller.tournamentBoards}
         totalBoardsCount={tournament.boards_count}
         authToken={
           tournament.password

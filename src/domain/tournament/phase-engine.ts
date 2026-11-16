@@ -166,6 +166,61 @@ export interface KnockoutGroupContext {
   eliminatedByGroup?: Map<number, PlayerRow[]>;
 }
 
+export function separateRound1GroupClashes(
+  pairs: Array<{ p1: PlayerRow | null; p2: PlayerRow | null }>,
+  playerGroupMap: Map<string, number>
+): void {
+  const getGroup = (p: PlayerRow | null) => (p ? playerGroupMap.get(p.id) : undefined);
+
+  const isClash = (p1: PlayerRow | null, p2: PlayerRow | null) => {
+    if (!p1 || !p2) return false;
+    const g1 = getGroup(p1);
+    const g2 = getGroup(p2);
+    return g1 != null && g2 != null && g1 === g2;
+  };
+
+  const distinctGroups = new Set(Array.from(playerGroupMap.values())).size;
+  if (distinctGroups < 2) return;
+
+  let maxIterations = pairs.length;
+  while (maxIterations-- > 0) {
+    let clashFound = false;
+
+    for (let i = 0; i < pairs.length; i++) {
+      if (!isClash(pairs[i].p1, pairs[i].p2)) continue;
+      clashFound = true;
+
+      let bestJ = -1;
+      for (let j = 0; j < pairs.length; j++) {
+        if (i === j) continue;
+
+        const currentP2 = pairs[i].p2;
+        const candidateP2 = pairs[j].p2;
+
+        if (isClash(pairs[i].p1, candidateP2)) continue;
+        if (isClash(pairs[j].p1, currentP2)) continue;
+
+        if (isClash(pairs[j].p1, pairs[j].p2)) {
+          bestJ = j;
+          break;
+        }
+
+        if (bestJ === -1) {
+          bestJ = j;
+        }
+      }
+
+      if (bestJ !== -1) {
+        const temp = pairs[i].p2;
+        pairs[i].p2 = pairs[bestJ].p2;
+        pairs[bestJ].p2 = temp;
+      }
+    }
+
+    if (!clashFound) break;
+  }
+}
+
 function buildSingleElimination(
   tournament: TournamentRow,
   phase: TournamentPhase,
@@ -217,11 +272,20 @@ function buildSingleElimination(
   }
 
   const seeds = getBracketSeedOrder(bracketSize);
-  byRound[1].forEach((match, matchIndex) => {
+  const initialPairs = Array.from({ length: bracketSize / 2 }, (_, matchIndex) => {
     const seed1 = seeds[2 * matchIndex];
     const seed2 = seeds[2 * matchIndex + 1];
     const player1 = seed1 <= ordered.length ? ordered[seed1 - 1] : null;
     const player2 = seed2 <= ordered.length ? ordered[seed2 - 1] : null;
+    return { p1: player1, p2: player2 };
+  });
+
+  if (groupContext?.playerGroupMap) {
+    separateRound1GroupClashes(initialPairs, groupContext.playerGroupMap);
+  }
+
+  byRound[1].forEach((match, matchIndex) => {
+    const { p1: player1, p2: player2 } = initialPairs[matchIndex];
     match.player1_id = player1?.id ?? null;
     match.player2_id = player2?.id ?? null;
     match.current_turn_player_id = player1?.id ?? player2?.id ?? null;
@@ -325,9 +389,17 @@ function buildDoubleElimination(
     }
 
     const seedOrder = getBracketSeedOrder(size);
-    winners[1].forEach((match, index) => {
+    const initialPairs = Array.from({ length: size / 2 }, (_, index) => {
       const player1 = ordered[seedOrder[index * 2] - 1] || null;
       const player2 = ordered[seedOrder[index * 2 + 1] - 1] || null;
+      return { p1: player1, p2: player2 };
+    });
+    if (groupContext?.playerGroupMap) {
+      separateRound1GroupClashes(initialPairs, groupContext.playerGroupMap);
+    }
+
+    winners[1].forEach((match, index) => {
+      const { p1: player1, p2: player2 } = initialPairs[index];
       match.player1_id = player1?.id ?? null;
       match.player2_id = player2?.id ?? null;
       match.current_turn_player_id = player1?.id ?? player2?.id ?? null;
@@ -444,9 +516,17 @@ function buildDoubleElimination(
   }
 
   const seedOrder = getBracketSeedOrder(size);
-  winners[1].forEach((match, index) => {
+  const initialPairs = Array.from({ length: size / 2 }, (_, index) => {
     const player1 = ordered[seedOrder[index * 2] - 1] || null;
     const player2 = ordered[seedOrder[index * 2 + 1] - 1] || null;
+    return { p1: player1, p2: player2 };
+  });
+  if (groupContext?.playerGroupMap) {
+    separateRound1GroupClashes(initialPairs, groupContext.playerGroupMap);
+  }
+
+  winners[1].forEach((match, index) => {
+    const { p1: player1, p2: player2 } = initialPairs[index];
     match.player1_id = player1?.id ?? null;
     match.player2_id = player2?.id ?? null;
     match.current_turn_player_id = player1?.id ?? player2?.id ?? null;
@@ -731,10 +811,7 @@ export function getGroupStandings(
         if (h2hA.legDiff !== h2hB.legDiff) return h2hB.legDiff - h2hA.legDiff;
       }
 
-      // 4. Most legs won (legsFor)
-      if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
-
-      // 5. Tiebreak match between tied players (winner higher)
+      // 4. Tiebreak match between tied players (winner higher, takes precedence over legsFor/seed)
       const tiebreak = matches.find(
         (m) =>
           m.group_number === groupNumber &&
@@ -747,6 +824,9 @@ export function getGroupStandings(
         if (tiebreak.winner_id === a.player.id) return -1;
         if (tiebreak.winner_id === b.player.id) return 1;
       }
+
+      // 5. Most legs won (legsFor)
+      if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
 
       // 6. Seed number (lower seed wins)
       return (a.player.seed_number ?? Number.MAX_SAFE_INTEGER) - (b.player.seed_number ?? Number.MAX_SAFE_INTEGER);

@@ -143,7 +143,7 @@ export function createJoinRepository(db: Db): JoinRepository {
         .eq('tournament_id', tournamentId)
         .is('deleted_at', null)
         .select('id, nickname, seed_number, tournament_id, user_id, check_in_status, fee_paid, registration_data, team_name, team_player1_name, team_player2_name, is_unpaired')
-        .single();
+        .maybeSingle();
       if (error || !data) {
         if (error?.code === UNIQUE_VIOLATION) {
           return err('invalid_input', `Nickname "${nickname}" is already registered in this tournament.`);
@@ -168,12 +168,23 @@ export function createJoinRepository(db: Db): JoinRepository {
 
     async removePlayer(tournamentId, playerId) {
       // Soft delete player so they can be restored via Undo or Removed Players drawer
-      const { error } = await db
+      const { data, error } = await db
         .from('players')
         .update({ deleted_at: new Date().toISOString() })
         .eq('id', playerId)
-        .eq('tournament_id', tournamentId);
-      return error ? err('unexpected', error.message) : ok(true as const);
+        .eq('tournament_id', tournamentId)
+        .select('id');
+      if (error) return err('unexpected', error.message);
+      if (!data || data.length === 0) {
+        // Fallback to hard delete if soft delete had no matching row or was prevented
+        const { error: delErr } = await db
+          .from('players')
+          .delete()
+          .eq('id', playerId)
+          .eq('tournament_id', tournamentId);
+        if (delErr) return err('unexpected', delErr.message);
+      }
+      return ok(true as const);
     },
 
     async checkTournamentsActiveStatus(queries) {

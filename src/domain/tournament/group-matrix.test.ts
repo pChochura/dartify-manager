@@ -359,4 +359,24 @@ describe('buildGroupMatrix', () => {
     expect(matrix.rows[0].threeDartAvg).toBeNull();
     expect(matrix.rows[0].cells[1].myAverage).toBeNull();
   });
+
+  it('ranks tiebreaker winner higher in crosstable when regular group stats are tied', () => {
+    const p1 = mockPlayer('p1', 'Alice', 1);
+    const p2 = mockPlayer('p2', 'Bob', 2);
+
+    const standings: GroupStanding[] = [
+      { groupNumber: 1, player: p1, played: 2, wins: 1, legsFor: 3, legsAgainst: 3 },
+      { groupNumber: 1, player: p2, played: 2, wins: 1, legsFor: 2, legsAgainst: 2 },
+    ];
+
+    const tiebreakMatch = {
+      ...mockMatch('tb1', 'p1', 'p2', 0, 1, 'completed', 'p2', null, null, null),
+      is_tiebreaker: true,
+      group_number: 1,
+    };
+
+    const matrix = buildGroupMatrix(standings, [tiebreakMatch], 1);
+    expect(matrix.rows[0].player.id).toBe('p2');
+    expect(matrix.rows[1].player.id).toBe('p1');
+  });
 });

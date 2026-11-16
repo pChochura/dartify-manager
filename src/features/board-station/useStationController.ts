@@ -45,7 +45,12 @@ import {
   type ThrowRow,
   type SyncSnapshotPayload,
 } from '@/app/match/actions';
-import { subscribeToStation, fetchBoardStationSnapshotClient } from '@/lib/supabase/realtime';
+import {
+  subscribeToStation,
+  fetchBoardStationSnapshotClient,
+  fetchMatchSnapshotClient,
+  fetchTournamentLiveDataClient,
+} from '@/lib/supabase/realtime';
 import { useScorerLanClient } from '@/lib/lan/useScorerLanClient';
 import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -75,8 +80,9 @@ export function useStationController({
   initialPlayer2,
   initialReferee = null,
   initialThrows,
-  tournamentMatches = [],
-  tournamentPlayers = [],
+  tournamentMatches: initialTournamentMatches = [],
+  tournamentPlayers: initialTournamentPlayers = [],
+  tournamentBoards: initialTournamentBoards = [],
   isInitiallyAuthorized = false,
   isOrganizer = false,
 }: UseStationControllerOptions) {
@@ -88,6 +94,21 @@ export function useStationController({
   const [player1, setPlayer1] = useState<PlayerRow | null>(initialPlayer1);
   const [player2, setPlayer2] = useState<PlayerRow | null>(initialPlayer2);
   const [referee] = useState<PlayerRow | null>(initialReferee);
+  const [tournamentMatches, setTournamentMatches] = useState<MatchRow[]>(initialTournamentMatches);
+  const [tournamentPlayers, setTournamentPlayers] = useState<PlayerRow[]>(initialTournamentPlayers);
+  const [tournamentBoards, setTournamentBoards] = useState<BoardRow[]>(initialTournamentBoards);
+
+  useEffect(() => {
+    if (initialTournamentMatches.length > 0) setTournamentMatches(initialTournamentMatches);
+  }, [initialTournamentMatches]);
+
+  useEffect(() => {
+    if (initialTournamentPlayers.length > 0) setTournamentPlayers(initialTournamentPlayers);
+  }, [initialTournamentPlayers]);
+
+  useEffect(() => {
+    if (initialTournamentBoards.length > 0) setTournamentBoards(initialTournamentBoards);
+  }, [initialTournamentBoards]);
 
   // Local-first direct Wi-Fi P2P transport to Organizer's laptop
   const lanClient = useScorerLanClient({
@@ -530,33 +551,169 @@ export function useStationController({
     };
   }, [session, flushSync, lanClient]);
 
+  // Background polling to keep station and tournament state authoritative
+  useEffect(() => {
+    let disposed = false;
+    const poll = async () => {
+      if (disposed) return;
+      try {
+        const live = await fetchTournamentLiveDataClient(tournament.id);
+        if (disposed) return;
+        if (live.matches) setTournamentMatches(live.matches);
+        if (live.boards) setTournamentBoards(live.boards);
+        if (live.players) setTournamentPlayers(live.players);
+
+        const snap = await fetchBoardStationSnapshotClient(board.id);
+        if (disposed || !snap.board) return;
+        setBoard(snap.board);
+
+        if (snap.match) {
+          const matchChanged =
+            snap.match.id !== currentMatch?.id ||
+            snap.match.status !== currentMatch?.status;
+
+          if (matchChanged) {
+            setCurrentMatch(snap.match);
+            if (snap.player1) setPlayer1(snap.player1);
+            if (snap.player2) setPlayer2(snap.player2);
+
+            if (snap.match.status === 'calling' || snap.match.status === 'pending') {
+              setSession(null);
+              setMatchWonData(null);
+              setLegWonData(null);
+            } else if (
+              snap.match.status === 'in_progress' &&
+              (!sessionRef.current || sessionRef.current.matchId !== snap.match.id)
+            ) {
+              const throwsSnap = await fetchMatchSnapshotClient(snap.match.id);
+              if (disposed) return;
+              const existingThrows = throwsSnap.throws || [];
+              const effectiveGameMode = resolveMatchGameMode({
+                match: snap.match,
+                tournament,
+                throws: existingThrows,
+              });
+              const isModeCricket = isCricketMode(effectiveGameMode);
+              const newSession = createInitialMatchSession({
+                matchId: snap.match.id,
+                tournamentId: tournament.id,
+                boardId: snap.board?.id ?? board.id,
+                stationSessionId: snap.match.station_session_id || localSessionId,
+                activeStationName: snap.match.active_station_name ?? null,
+                stationVersion: snap.match.station_version != null ? Number(snap.match.station_version) : 0,
+                leaseEpoch: snap.match.station_lease_epoch != null ? Number(snap.match.station_lease_epoch) : 1,
+                player1Id: snap.match.player1_id || snap.player1?.id || 'p1',
+                player2Id: snap.match.player2_id || snap.player2?.id || 'p2',
+                gameMode: effectiveGameMode,
+                legsToWin: snap.match.legs_to_win,
+                tournamentLegsToWin: tournament.legs_to_win,
+                starterPlayerId:
+                  snap.match.starter_player_id ??
+                  (tournament.who_starts_resolver ? null : snap.match.player1_id || snap.player1?.id || 'p1'),
+                maxTurnsPerLeg: snap.match.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null,
+                teamFormat: (tournament.team_format as 'singles' | 'doubles') || 'singles',
+                doublesRotationMode: (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset',
+                initialStatus: snap.match.status as MatchSessionState['status'],
+                initialWinnerId: snap.match.winner_id,
+                initialCurrentLeg: snap.match.current_leg,
+                initialTurnPlayerId: snap.match.current_turn_player_id,
+                initialPlayer1Score: isModeCricket && existingThrows.length === 0 ? 0 : snap.match.player1_score,
+                initialPlayer2Score: isModeCricket && existingThrows.length === 0 ? 0 : snap.match.player2_score,
+                initialPlayer1LegsWon: snap.match.player1_legs_won,
+                initialPlayer2LegsWon: snap.match.player2_legs_won,
+                initialThrows: existingThrows,
+                initialThrowerSlot: (snap.match.current_thrower_slot as 1 | 2 | null) ?? 1,
+              });
+              setSession(newSession);
+              sessionRef.current = newSession;
+            }
+          }
+        } else if (!snap.board.current_match_id && currentMatch) {
+          setCurrentMatch(null);
+          setSession(null);
+          setMatchWonData(null);
+          setLegWonData(null);
+        }
+      } catch {
+        // Silently tolerate transient network blip
+      }
+    };
+
+    const timer = setInterval(poll, 3500);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+    };
+  }, [tournament.id, board.id, currentMatch?.id, currentMatch?.status, localSessionId]);
+
   // Single Realtime subscription with Echo Suppression
   useEffect(() => {
     return subscribeToStation(board.id, currentMatch?.id ?? null, {
       onBoardUpdate: (updatedBoard) => {
         setBoard(updatedBoard);
-        // If current_match_id changed on the board, update or clear match
-        if (updatedBoard.current_match_id !== currentMatch?.id) {
-          if (!updatedBoard.current_match_id) {
+        void fetchBoardStationSnapshotClient(updatedBoard.id).then(async (snap) => {
+          if (!snap.board) return;
+          setBoard(snap.board);
+          if (snap.match) {
+            setCurrentMatch(snap.match);
+            if (snap.player1) setPlayer1(snap.player1);
+            if (snap.player2) setPlayer2(snap.player2);
+            if (snap.match.status === 'calling' || snap.match.status === 'pending') {
+              setSession(null);
+              setMatchWonData(null);
+              setLegWonData(null);
+            } else if (
+              snap.match.status === 'in_progress' &&
+              (!sessionRef.current || sessionRef.current.matchId !== snap.match.id)
+            ) {
+              const throwsSnap = await fetchMatchSnapshotClient(snap.match.id);
+              const existingThrows = throwsSnap.throws || [];
+              const effectiveGameMode = resolveMatchGameMode({
+                match: snap.match,
+                tournament,
+                throws: existingThrows,
+              });
+              const isModeCricket = isCricketMode(effectiveGameMode);
+              const newSession = createInitialMatchSession({
+                matchId: snap.match.id,
+                tournamentId: tournament.id,
+                boardId: snap.board?.id ?? updatedBoard.id,
+                stationSessionId: snap.match.station_session_id || localSessionId,
+                activeStationName: snap.match.active_station_name ?? null,
+                stationVersion: snap.match.station_version != null ? Number(snap.match.station_version) : 0,
+                leaseEpoch: snap.match.station_lease_epoch != null ? Number(snap.match.station_lease_epoch) : 1,
+                player1Id: snap.match.player1_id || snap.player1?.id || 'p1',
+                player2Id: snap.match.player2_id || snap.player2?.id || 'p2',
+                gameMode: effectiveGameMode,
+                legsToWin: snap.match.legs_to_win,
+                tournamentLegsToWin: tournament.legs_to_win,
+                starterPlayerId:
+                  snap.match.starter_player_id ??
+                  (tournament.who_starts_resolver ? null : snap.match.player1_id || snap.player1?.id || 'p1'),
+                maxTurnsPerLeg: snap.match.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null,
+                teamFormat: (tournament.team_format as 'singles' | 'doubles') || 'singles',
+                doublesRotationMode: (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset',
+                initialStatus: snap.match.status as MatchSessionState['status'],
+                initialWinnerId: snap.match.winner_id,
+                initialCurrentLeg: snap.match.current_leg,
+                initialTurnPlayerId: snap.match.current_turn_player_id,
+                initialPlayer1Score: isModeCricket && existingThrows.length === 0 ? 0 : snap.match.player1_score,
+                initialPlayer2Score: isModeCricket && existingThrows.length === 0 ? 0 : snap.match.player2_score,
+                initialPlayer1LegsWon: snap.match.player1_legs_won,
+                initialPlayer2LegsWon: snap.match.player2_legs_won,
+                initialThrows: existingThrows,
+                initialThrowerSlot: (snap.match.current_thrower_slot as 1 | 2 | null) ?? 1,
+              });
+              setSession(newSession);
+              sessionRef.current = newSession;
+            }
+          } else {
             setCurrentMatch(null);
             setSession(null);
             setMatchWonData(null);
             setLegWonData(null);
-          } else {
-            void fetchBoardStationSnapshotClient(updatedBoard.id).then((snap) => {
-              if (snap.match) {
-                setCurrentMatch(snap.match);
-                if (snap.player1) setPlayer1(snap.player1);
-                if (snap.player2) setPlayer2(snap.player2);
-                if (snap.match.status === 'calling' || snap.match.status === 'pending') {
-                  setSession(null);
-                  setMatchWonData(null);
-                  setLegWonData(null);
-                }
-              }
-            });
           }
-        }
+        });
       },
       onMatchUpdate: (updatedMatch) => {
         // Echo suppression: Ignore broadcasts originated by this station
@@ -569,11 +726,12 @@ export function useStationController({
           return;
         }
 
-        // External updates (e.g. organizer reset or completion)
+        // External updates (e.g. organizer reset, completion, calling, pending, or in_progress)
         if (
           updatedMatch.status === 'completed' ||
           updatedMatch.status === 'walkover' ||
-          updatedMatch.status === 'pending'
+          updatedMatch.status === 'pending' ||
+          updatedMatch.status === 'calling'
         ) {
           setCurrentMatch(updatedMatch);
           if (sessionRef.current) {
@@ -590,13 +748,77 @@ export function useStationController({
                 : null
             );
           }
+        } else if (updatedMatch.status === 'in_progress') {
+          setCurrentMatch(updatedMatch);
+          if (!sessionRef.current || sessionRef.current.matchId !== updatedMatch.id) {
+            void fetchMatchSnapshotClient(updatedMatch.id).then((throwsSnap) => {
+              const existingThrows = throwsSnap.throws || [];
+              const effectiveGameMode = resolveMatchGameMode({
+                match: updatedMatch,
+                tournament,
+                throws: existingThrows,
+              });
+              const isModeCricket = isCricketMode(effectiveGameMode);
+              const newSession = createInitialMatchSession({
+                matchId: updatedMatch.id,
+                tournamentId: tournament.id,
+                boardId: updatedMatch.board_id ?? board.id,
+                stationSessionId: updatedMatch.station_session_id || localSessionId,
+                activeStationName: updatedMatch.active_station_name ?? null,
+                stationVersion: updatedMatch.station_version != null ? Number(updatedMatch.station_version) : 0,
+                leaseEpoch: updatedMatch.station_lease_epoch != null ? Number(updatedMatch.station_lease_epoch) : 1,
+                player1Id: updatedMatch.player1_id || player1?.id || 'p1',
+                player2Id: updatedMatch.player2_id || player2?.id || 'p2',
+                gameMode: effectiveGameMode,
+                legsToWin: updatedMatch.legs_to_win,
+                tournamentLegsToWin: tournament.legs_to_win,
+                starterPlayerId:
+                  updatedMatch.starter_player_id ??
+                  (tournament.who_starts_resolver ? null : updatedMatch.player1_id || player1?.id || 'p1'),
+                maxTurnsPerLeg: updatedMatch.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null,
+                teamFormat: (tournament.team_format as 'singles' | 'doubles') || 'singles',
+                doublesRotationMode: (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset',
+                initialStatus: updatedMatch.status as MatchSessionState['status'],
+                initialWinnerId: updatedMatch.winner_id,
+                initialCurrentLeg: updatedMatch.current_leg,
+                initialTurnPlayerId: updatedMatch.current_turn_player_id,
+                initialPlayer1Score: isModeCricket && existingThrows.length === 0 ? 0 : updatedMatch.player1_score,
+                initialPlayer2Score: isModeCricket && existingThrows.length === 0 ? 0 : updatedMatch.player2_score,
+                initialPlayer1LegsWon: updatedMatch.player1_legs_won,
+                initialPlayer2LegsWon: updatedMatch.player2_legs_won,
+                initialThrows: existingThrows,
+                initialThrowerSlot: (updatedMatch.current_thrower_slot as 1 | 2 | null) ?? 1,
+              });
+              setSession(newSession);
+              sessionRef.current = newSession;
+            });
+          } else {
+            setSession((prev) => {
+              if (!prev) return null;
+              return {
+                ...prev,
+                player1Score: updatedMatch.player1_score,
+                player2Score: updatedMatch.player2_score,
+                player1LegsWon: updatedMatch.player1_legs_won,
+                player2LegsWon: updatedMatch.player2_legs_won,
+                currentLeg: updatedMatch.current_leg,
+                currentTurnPlayerId: updatedMatch.current_turn_player_id || prev.currentTurnPlayerId,
+                currentThrowerSlot: (updatedMatch.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+                starterPlayerId: updatedMatch.starter_player_id || prev.starterPlayerId,
+                stationVersion: Math.max(
+                  prev.stationVersion,
+                  Number(updatedMatch.station_version || 0)
+                ),
+              };
+            });
+          }
         }
       },
       onConnectionChange: (connected) => {
         setIsOffline(!connected);
       },
     });
-  }, [board.id, currentMatch?.id, localSessionId]);
+  }, [board.id, currentMatch?.id, localSessionId, player1?.id, player2?.id, tournament]);
 
   // Synchronous Input & Scoring Actions
   const appendDigit = useCallback(
@@ -1369,6 +1591,9 @@ export function useStationController({
     referee: resolvedReferee,
     isAuthorized,
     setIsAuthorized,
+    tournamentMatches,
+    tournamentPlayers,
+    tournamentBoards,
 
     // Scoring State
     session,

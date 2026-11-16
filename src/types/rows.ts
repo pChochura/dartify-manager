@@ -3,6 +3,7 @@ import type { Database } from '@/types/database';
 type Tables = Database['public']['Tables'];
 
 export type MatchRow = Tables['matches']['Row'];
+export type MatchUpdate = Tables['matches']['Update'];
 export type PlayerRow = Tables['players']['Row'];
 export type BoardRow = Tables['boards']['Row'];
 export type TournamentRow = Tables['tournaments']['Row'];

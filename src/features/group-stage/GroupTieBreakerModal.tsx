@@ -99,9 +99,11 @@ export function GroupTieBreakerModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Sync on open
+  const prevOpenRef = React.useRef(false);
+
+  // Sync ONLY on open transition to prevent resetting throws during live background updates
   React.useEffect(() => {
-    if (open) {
+    if (open && !prevOpenRef.current) {
       const activeForm =
         (match.selected_tiebreaker_form as GroupTieBreakResolution) ||
         initialSelectedForm ||
@@ -113,6 +115,7 @@ export function GroupTieBreakerModal({
       setCustomScore('');
       setErrorMessage(null);
     }
+    prevOpenRef.current = open;
   }, [open, match.selected_tiebreaker_form, initialSelectedForm, effectiveAllowedForms]);
 
   // Evaluate 9-darts shootout state

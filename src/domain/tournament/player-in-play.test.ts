@@ -238,4 +238,68 @@ describe('derivePlayerInPlayState', () => {
     const stateP1 = derivePlayerInPlayState('p1', mockTournament, matches, players, boards, phases);
     expect(stateP1!.isEliminated).toBe(false);
   });
+
+  it('does not mark a wildcard player as eliminated when advancing to knockout', () => {
+    const customPlayers = [
+      playerRow('p1', { nickname: 'Alice' }),
+      playerRow('p2', { nickname: 'Bob' }),
+      playerRow('p3', { nickname: 'Charlie' }), // 3rd in group, wildcard in knockout
+    ];
+    const customBoards = [boardRow('b1', 1)];
+    const phases = [
+      createTournamentPhase('groups', 3, 0),
+      createTournamentPhase('single_elimination', 4, 1),
+    ];
+    // Group matches completed: p1 and p2 qualified, p3 was 3rd with 0 wins
+    const matches = [
+      matchRow({
+        id: 'gm1',
+        phase_index: 0,
+        group_number: 1,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        player1_legs_won: 2,
+        player2_legs_won: 0,
+        status: 'completed',
+        winner_id: 'p1',
+      }),
+      matchRow({
+        id: 'gm2',
+        phase_index: 0,
+        group_number: 1,
+        player1_id: 'p1',
+        player2_id: 'p3',
+        player1_legs_won: 2,
+        player2_legs_won: 0,
+        status: 'completed',
+        winner_id: 'p1',
+      }),
+      matchRow({
+        id: 'gm3',
+        phase_index: 0,
+        group_number: 1,
+        player1_id: 'p2',
+        player2_id: 'p3',
+        player1_legs_won: 2,
+        player2_legs_won: 0,
+        status: 'completed',
+        winner_id: 'p2',
+      }),
+      // Knockout match has p3 as wildcard player
+      matchRow({
+        id: 'km1',
+        phase_index: 1,
+        round: 1,
+        player1_id: 'p1',
+        player2_id: 'p3',
+        status: 'pending',
+      }),
+    ];
+
+    const stateP3 = derivePlayerInPlayState('p3', mockTournament, matches, customPlayers, customBoards, phases);
+    expect(stateP3).not.toBeNull();
+    expect(stateP3!.isEliminated).toBe(false);
+    expect(stateP3!.nextMatch).not.toBeNull();
+    expect(stateP3!.nextMatch?.id).toBe('km1');
+  });
 });

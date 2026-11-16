@@ -154,13 +154,15 @@ export function KnockoutAdvancementDialog({
   }, [directQualifiers, wildcardCandidates, priorPhase?.wildcardCount]);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(initialSelectedIds);
+  const prevOpenRef = React.useRef(false);
 
-  // Sync initial selection when opened or candidates change
+  // Sync initial selection ONLY when the dialog transitions to open, preserving user choices during live updates
   React.useEffect(() => {
-    if (open) {
+    if (open && !prevOpenRef.current) {
       setSelectedIds(initialSelectedIds);
       setErrorMessage(null);
     }
+    prevOpenRef.current = open;
   }, [open, initialSelectedIds]);
 
   const togglePlayer = (id: string) => {

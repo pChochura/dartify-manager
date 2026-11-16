@@ -199,7 +199,19 @@ export function StationScorerView({
     }));
   }, [playerInPlayState, tournamentMatches, tournamentPlayers]);
 
-  const hasGroups = allGroupOverviews.length > 0 || controller.currentMatch?.group_number != null;
+  const isGroupStageFinished = useMemo(() => {
+    const groupMatches = tournamentMatches.filter((m) => m.group_number != null);
+    if (groupMatches.length === 0) return true;
+    const allGroupMatchesSettled = groupMatches.every(
+      (m) => m.status === 'completed' || m.status === 'walkover' || m.status === 'cancelled'
+    );
+    const hasKnockoutMatches = tournamentMatches.some(
+      (m) => (m.phase_index ?? 0) > 0 || (m.group_number == null && m.round != null)
+    );
+    return hasKnockoutMatches || (allGroupMatchesSettled && controller.currentMatch?.group_number == null);
+  }, [tournamentMatches, controller.currentMatch?.group_number]);
+
+  const hasGroups = !isGroupStageFinished && (allGroupOverviews.length > 0 || controller.currentMatch?.group_number != null);
 
   const firstBullThrowerId = useMemo(() => {
     if (!controller.session) return controller.player1?.id;

@@ -171,7 +171,14 @@ export function planBoardAllocations(
   }
 
   const pendingMatches = allMatches.filter(
-    (m) => m.status === 'pending' && m.player1_id !== null && m.player2_id !== null && !m.board_id
+    (m) =>
+      m.status === 'pending' &&
+      m.player1_id !== null &&
+      m.player2_id !== null &&
+      !m.board_id &&
+      (!m.is_tiebreaker ||
+        m.selected_tiebreaker_form === 'golden_leg' ||
+        (m.selected_tiebreaker_form as string) === 'single_leg')
   );
   if (pendingMatches.length === 0) return [];
 

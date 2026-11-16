@@ -118,8 +118,12 @@ export function MatchScorerPageClient({
           setLiveMatch(updated);
         }
       },
-      onThrowInserted: () => {},
-      onThrowDeleted: () => {},
+      onThrowInserted: () => {
+        if (!isScorerActiveRef.current) void resync();
+      },
+      onThrowDeleted: () => {
+        if (!isScorerActiveRef.current) void resync();
+      },
       onConnectionChange: (connected) => {
         if (connected && hasConnected) void resync();
         if (connected) hasConnected = true;

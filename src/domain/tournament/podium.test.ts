@@ -214,6 +214,40 @@ describe('getTournamentPodium', () => {
     expect(podium.all.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('does not return champion when tournament has groups + knockout and knockout matches are not yet played', () => {
+    const m1 = matchRow({
+      id: 'm1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      player1_legs_won: 3,
+      player2_legs_won: 0,
+      winner_id: 'p1',
+      status: 'completed',
+      group_number: 1,
+      phase_index: 0,
+    });
+    const phases = [
+      createTournamentPhase('groups', 4, 0),
+      createTournamentPhase('single_elimination', 2, 1),
+    ];
+    const podium = getTournamentPodium([m1], [p1, p2, p3, p4], phases);
+    expect(podium.champion).toBeNull();
+  });
+
+  it('does not declare podium champion in round robin while matches are still pending', () => {
+    const m1 = matchRow({
+      id: 'm1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      status: 'pending',
+      group_number: 1,
+      phase_index: 0,
+    });
+    const phases = [createTournamentPhase('round_robin', 4, 0)];
+    const podium = getTournamentPodium([m1], [p1, p2, p3, p4], phases);
+    expect(podium.champion).toBeNull();
+  });
+
   it('does not declare podium champion while repeat final is pending in double elimination', () => {
     const gf = matchRow({
       id: 'gf',

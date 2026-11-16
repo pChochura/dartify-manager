@@ -65,18 +65,28 @@ export function getTournamentPodium(
     return defaultResult;
   }
 
-  // 1. Check if the final phase is a group/round-robin format without knockout bracket
-  const phaseIndexes = Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b);
-  const finalPhaseIndex = phaseIndexes[phaseIndexes.length - 1] ?? 0;
-  const finalPhase = phases[finalPhaseIndex];
+  // 1. Check if the final phase of the tournament is a group/round-robin format without knockout bracket
+  const overallFinalPhase = phases.length > 0 ? phases[phases.length - 1] : null;
+  const isFinalPhaseGroup = overallFinalPhase ? isGroupFormat(overallFinalPhase) : (phases[0] ? isGroupFormat(phases[0]) : false);
 
-  if (isGroupFormat(finalPhase)) {
+  if (isFinalPhaseGroup) {
+    const finalPhaseIndex = phases.length > 0 ? phases.length - 1 : 0;
     const finalPhaseMatches = matches
       .filter((m) => phaseOf(m) === finalPhaseIndex)
       .map((m) => ({
         ...m,
         group_number: m.group_number ?? 1,
       }));
+
+    if (
+      finalPhaseMatches.length === 0 ||
+      finalPhaseMatches.some((m) => m.status === 'pending' || m.status === 'in_progress' || m.status === 'calling') ||
+      !finalPhaseMatches.some((m) => m.status === 'completed' || m.status === 'walkover')
+    ) {
+      return defaultResult;
+    }
+
+    const finalPhase = overallFinalPhase || phases[0];
     const groupCount = finalPhase?.format === 'round_robin' ? 1 : (finalPhase?.groupCount ?? 1);
     const standings = getGroupStandings(finalPhaseMatches, players, groupCount);
     const flatStandings = standings.flat().sort((a, b) => {
@@ -117,9 +127,13 @@ export function getTournamentPodium(
 
   // 2. Knockout bracket format (single elimination or double elimination)
   const finalMatch = getFinalMatch(matches, phases);
-  if (!finalMatch) {
+  if (!finalMatch || !finalMatch.winner_id) {
     return defaultResult;
   }
+
+  const phaseIndexes = Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b);
+  const finalPhaseIndex = phaseIndexes[phaseIndexes.length - 1] ?? 0;
+  const finalPhase = phases[finalPhaseIndex];
 
   const finalPhaseMatches = matches.filter((m) => phaseOf(m) === finalPhaseIndex);
 
