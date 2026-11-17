@@ -478,10 +478,11 @@ export function AppHeader({
             ) : (
               <Button
                 asChild
-                className="w-full h-11 justify-center gap-2 rounded-2xl bg-primary-solid hover:bg-primary-solid/90 text-primary-foreground font-semibold text-xs shadow-xs"
+                className="w-full h-11 justify-center gap-2.5 rounded-2xl bg-primary-solid hover:bg-primary-solid/90 text-primary-foreground font-bold text-sm shadow-xs"
                 onClick={() => setMobileOpen(false)}
               >
                 <Link href="/auth/login">
+                  <User className="size-4" />
                   <span>{tNav('signIn')}</span>
                 </Link>
               </Button>
