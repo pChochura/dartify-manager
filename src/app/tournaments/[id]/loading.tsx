@@ -11,7 +11,8 @@ export default function TournamentLoading() {
             <div className="h-5 w-40 bg-muted/20 rounded-lg animate-pulse" />
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-9 w-24 bg-muted/20 rounded-xl animate-pulse" />
+            <div className="size-9 rounded-xl bg-muted/20 animate-pulse" />
+            <div className="size-9 rounded-xl bg-muted/20 animate-pulse" />
             <div className="size-9 rounded-xl bg-muted/20 animate-pulse" />
           </div>
         </div>

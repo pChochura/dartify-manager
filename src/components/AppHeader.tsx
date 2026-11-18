@@ -14,7 +14,6 @@ import {
   Target,
   Menu,
   X,
-  ChevronRight,
   LogOut,
   Settings,
   Shield,
@@ -26,6 +25,7 @@ import { DartifyLogo } from '@/components/DartifyLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
@@ -105,7 +105,7 @@ export function AppHeader({
   const tCommon = useTranslations('Common');
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const shouldShowHub = showHubNav ?? showPlayerNav;
+  const shouldShowHub = showHubNav ?? true;
 
   // Close overlay on back button / swipe gesture
   useDismissOnBack({
@@ -160,14 +160,12 @@ export function AppHeader({
   const isAdminUser = isAdminProp ?? (userAccess.isAdmin || pathname.startsWith('/admin'));
   const isLoggedIn = isAuthenticated || Boolean(user) || userAccess.isLoggedIn || clientIsAuthenticated;
 
-  const overlayNavItems = [
+  const managementItems = [
     ...(isAdminUser
       ? [
           {
             href: '/admin',
             label: tNav('adminConsole'),
-            fullLabel: tNav('adminConsole'),
-            desc: tNav('adminConsoleDesc'),
             icon: Shield,
             isActive: pathname.startsWith('/admin'),
           },
@@ -177,89 +175,69 @@ export function AppHeader({
       ? [
           {
             href: '/dashboard',
-            label: tNav('dashboard'),
-            fullLabel: tNav('organizerConsole'),
-            desc: tNav('organizerConsoleDesc'),
+            label: tNav('organizerConsole'),
             icon: LayoutDashboard,
             isActive: pathname.startsWith('/dashboard'),
           },
         ]
       : []),
-    {
-      href: '/hub',
-      label: tNav('hub'),
-      fullLabel: tNav('hub'),
-      desc: tNav('hubDesc'),
-      icon: LayoutDashboard,
-      isActive: pathname === '/hub',
-    },
+  ];
+
+  const quickActions = [
     {
       href: '/play',
       label: tNav('play'),
-      fullLabel: tNav('play'),
-      desc: tNav('playDesc'),
       icon: Target,
       isActive: pathname === '/play' || pathname.startsWith('/play/'),
+    },
+    {
+      href: '/join',
+      label: tNav('joinTournament'),
+      icon: QrCode,
+      isActive: pathname === '/join' || pathname.startsWith('/join/'),
+    },
+    {
+      href: '/scorer',
+      label: tNav('scorer'),
+      icon: Smartphone,
+      isActive: pathname === '/scorer',
+    },
+    {
+      href: '/tv',
+      label: tNav('dartifyTv'),
+      icon: Tv,
+      isActive: pathname === '/tv' || pathname.startsWith('/tv/'),
+    },
+  ];
+
+  const mainNavItems = [
+    {
+      href: '/hub',
+      label: tNav('hub'),
+      icon: LayoutDashboard,
+      isActive: pathname === '/hub',
     },
     ...(isLoggedIn
       ? [
           {
             href: '/player',
             label: tNav('playerDashboard'),
-            fullLabel: tNav('playerDashboard'),
-            desc: tNav('playerDashboardDesc'),
             icon: User,
             isActive: pathname === '/player',
           },
         ]
       : []),
     {
-      href: '/tv',
-      label: tNav('dartifyTv'),
-      fullLabel: tNav('dartifyTv'),
-      desc: tNav('dartifyTvDesc'),
-      icon: Tv,
-      isActive: pathname === '/tv' || pathname.startsWith('/tv/'),
-    },
-    {
-      href: '/join',
-      label: tNav('joinTournament'),
-      fullLabel: tNav('joinTournament'),
-      desc: tNav('joinTournamentDesc'),
-      icon: QrCode,
-      isActive: pathname === '/join' || pathname.startsWith('/join/'),
-    },
-    {
       href: '/leagues',
       label: tNav('leagues'),
-      fullLabel: tNav('leagues'),
-      desc: tNav('leaguesDesc'),
       icon: Shield,
       isActive: pathname === '/leagues' || pathname.startsWith('/leagues/'),
     },
     {
       href: '/clubs',
       label: tNav('clubs'),
-      fullLabel: tNav('clubs'),
-      desc: tNav('clubsDesc'),
       icon: Building2,
       isActive: pathname === '/clubs' || pathname.startsWith('/clubs/'),
-    },
-    {
-      href: '/scorer',
-      label: tNav('scorer'),
-      fullLabel: tNav('scorer'),
-      desc: tNav('scorerDesc'),
-      icon: Smartphone,
-      isActive: pathname === '/scorer',
-    },
-    {
-      href: '/settings',
-      label: tNav('settings'),
-      fullLabel: tNav('settings'),
-      desc: tNav('settingsDesc'),
-      icon: Settings,
-      isActive: pathname === '/settings',
     },
   ];
 
@@ -326,8 +304,11 @@ export function AppHeader({
             )}
           </div>
 
-          {/* Right section: Standard Hub Navigation + Guest Sign In + Children + Notifications + Menu Trigger */}
+          {/* Right section: Standard Hub Navigation + Notifications + Menu Trigger (styled identically across the app) */}
           <div className="flex shrink-0 items-center gap-2">
+            {/* Custom page-specific actions/children (all standardized to h-9, max 1-2) */}
+            {children ? <div className="flex items-center gap-2">{children}</div> : null}
+
             {/* Standard Hub Launchpad button (Always displayed across all screens) */}
             {shouldShowHub && (
               <Button
@@ -335,7 +316,7 @@ export function AppHeader({
                 variant="outline"
                 size="sm"
                 className={cn(
-                  'h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5 transition-colors',
+                  'h-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs px-2.5 sm:px-3 text-xs font-semibold gap-1.5 transition-colors shrink-0',
                   pathname === '/hub' && 'bg-muted/40 text-foreground border-border/80'
                 )}
               >
@@ -346,36 +327,23 @@ export function AppHeader({
               </Button>
             )}
 
-            {/* If unauthenticated, show quick Sign In button in top bar */}
-            {!isLoggedIn && (
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="h-9 rounded-xl px-2.5 sm:px-3 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30"
-              >
-                <Link href="/auth/login">{tNav('signIn')}</Link>
-              </Button>
-            )}
-
-            {/* Custom page-specific actions/children (all standardized to h-9, max 1-2) */}
-            {children ? <div className="flex items-center gap-2">{children}</div> : null}
-
-            {/* Notification Hub Bell (Height = h-9 w-9, available to authenticated users) */}
-            {!hideNotifications && isLoggedIn && <NotificationBell />}
+            {/* Notification Hub Bell (Height = h-9 w-9, available across the whole app) */}
+            {!hideNotifications && <NotificationBell />}
 
             {/* Menu Button (Always visible on all screens and for all users) */}
             {!hideMenu && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => setMobileOpen(true)}
-                className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs"
-                aria-label={tNav('openMenu')}
-              >
-                <Menu className="size-4" />
-              </Button>
+              <TooltipGuide content={tNav('openMenu')}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setMobileOpen(true)}
+                  className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs shrink-0"
+                  aria-label={tNav('openMenu')}
+                >
+                  <Menu className="size-4" />
+                </Button>
+              </TooltipGuide>
             )}
           </div>
         </div>
@@ -396,38 +364,57 @@ export function AppHeader({
             role="dialog"
             aria-modal="true"
             aria-label={tNav('navigation')}
-            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[400px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 pb-6 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 transform-gpu"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[380px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto overscroll-contain rounded-3xl border border-border/60 bg-card/95 p-4 sm:p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-3 animate-in fade-in-0 zoom-in-95 duration-150 z-50 transform-gpu stylized-scrollbar"
           >
             {/* Header: Logo, Context & Close Button */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <BrandLink />
                 {context && (
-                  <span className="text-xs px-2 py-0.5 rounded-lg bg-muted/40 border border-border/50 text-muted-foreground font-mono truncate max-w-[150px]">
+                  <span className="text-xs px-2 py-0.5 rounded-lg bg-muted/40 border border-border/50 text-muted-foreground font-mono truncate max-w-[140px]">
                     {context}
                   </span>
                 )}
               </div>
-              <Button
-                type="button"
+              <IconButton
+                label={tNav('closeMenu')}
                 variant="ghost"
-                size="sm"
+                size="default"
                 onClick={() => setMobileOpen(false)}
-                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
-                aria-label={tNav('closeMenu')}
+                className="size-9 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 shrink-0"
               >
                 <X className="size-4" />
-              </Button>
+              </IconButton>
             </div>
 
-            {/* Navigation Category Label */}
-            <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 px-1">
-              {tNav('navigation')}
-            </div>
+            {/* Top Management Section: Organizer & Admin (when authorized) */}
+            {managementItems.length > 0 && (
+              <div className="flex flex-col gap-1.5 pb-2.5 border-b border-border/40">
+                {managementItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        'flex items-center gap-2.5 px-3 h-10 rounded-xl border text-xs font-semibold transition-all active:scale-[0.98]',
+                        item.isActive
+                          ? 'bg-primary/10 border-primary/30 text-primary font-bold'
+                          : 'bg-primary/5 hover:bg-primary/10 border-primary/20 text-foreground'
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0 text-primary" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
 
-            {/* Navigation Items List */}
-            <div className="flex flex-col gap-2">
-              {overlayNavItems.map((item) => {
+            {/* Quick Actions (2x2 Grid) */}
+            <div className="grid grid-cols-2 gap-2">
+              {quickActions.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
@@ -435,75 +422,110 @@ export function AppHeader({
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      'flex items-center justify-between p-3 rounded-2xl border transition-all active:scale-[0.98]',
+                      'flex items-center gap-2.5 px-3 h-11 rounded-xl border text-xs font-semibold transition-all active:scale-[0.98]',
                       item.isActive
-                        ? 'bg-primary/10 border-primary/30 text-foreground'
-                        : 'bg-muted/20 hover:bg-muted/40 border-border/40 text-foreground'
+                        ? 'bg-primary/10 border-primary/30 text-primary font-bold'
+                        : 'bg-muted/20 hover:bg-muted/35 border-border/40 text-foreground'
                     )}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <Icon
-                        className={cn(
-                          'size-5 shrink-0 transition-colors',
-                          item.isActive ? 'text-primary' : 'text-muted-foreground'
-                        )}
-                      />
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-sm font-bold truncate">
-                          {item.fullLabel}
-                        </span>
-                        <span className="text-xs text-muted-foreground truncate">
-                          {item.desc}
-                        </span>
-                      </div>
-                    </div>
-                    <ChevronRight className="size-4 text-muted-foreground shrink-0 rtl:-scale-x-100" />
+                    <Icon
+                      className={cn(
+                        'size-4 shrink-0',
+                        item.isActive ? 'text-primary' : 'text-muted-foreground'
+                      )}
+                    />
+                    <span className="truncate">{item.label}</span>
                   </Link>
                 );
               })}
             </div>
 
-            {/* If authenticated, show Sign Out; otherwise show Sign In */}
-            {isLoggedIn ? (
-              <form action={signOutAction} className="w-full">
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  className="w-full h-11 justify-start gap-3 rounded-2xl text-destructive hover:text-destructive hover:bg-destructive/10 font-bold text-sm"
-                >
-                  <LogOut className="size-4" />
-                  <span>{tNav('signOut')}</span>
-                </Button>
-              </form>
-            ) : (
-              <Button
-                asChild
-                className="w-full h-11 justify-center gap-2.5 rounded-2xl bg-primary-solid hover:bg-primary-solid/90 text-primary-foreground font-bold text-sm shadow-xs"
-                onClick={() => setMobileOpen(false)}
-              >
-                <Link href="/auth/login">
-                  <User className="size-4" />
-                  <span>{tNav('signIn')}</span>
-                </Link>
-              </Button>
-            )}
+            {/* Main Navigation (Unboxed Clean Rows) */}
+            <div className="flex flex-col gap-0.5 pt-1 border-t border-border/40">
+              {mainNavItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'flex items-center gap-2.5 px-3 h-9 rounded-xl text-xs font-semibold transition-colors',
+                      item.isActive
+                        ? 'bg-primary/10 text-primary font-bold border border-primary/20'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        'size-4 shrink-0',
+                        item.isActive ? 'text-primary' : 'text-muted-foreground/70'
+                      )}
+                    />
+                    <span className="truncate flex-1">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
 
-            {/* Footer Utilities Divider */}
-            <div className="border-t border-border/40 pt-3.5 pb-1 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {tCommon('theme')}
-                </span>
-                <ThemeToggle />
+            {/* Footer: Settings, Auth & Theme/Language in a Clean Structured Footer */}
+            <div className="border-t border-border/40 pt-3 flex flex-col gap-2.5 mt-auto">
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    'h-9 rounded-xl border-border/60 text-xs font-semibold gap-2 justify-center transition-colors',
+                    pathname === '/settings'
+                      ? 'bg-primary/10 text-primary border-primary/30 font-bold'
+                      : 'bg-muted/20 hover:bg-muted/40 text-foreground'
+                  )}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Link href="/settings">
+                    <Settings className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{tNav('settings')}</span>
+                  </Link>
+                </Button>
+
+                {isLoggedIn ? (
+                  <form action={signOutAction} className="w-full">
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      size="sm"
+                      className="h-9 w-full rounded-xl border-border/60 bg-muted/20 hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive text-xs font-semibold gap-2 justify-center text-destructive transition-colors"
+                    >
+                      <LogOut className="size-4 shrink-0" />
+                      <span className="truncate">{tNav('signOut')}</span>
+                    </Button>
+                  </form>
+                ) : (
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="h-9 rounded-xl border-border/60 bg-muted/20 hover:bg-primary/10 hover:border-primary/30 text-xs font-semibold gap-2 justify-center text-primary transition-colors"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Link href="/auth/login">
+                      <User className="size-4 shrink-0" />
+                      <span className="truncate">{tNav('signIn')}</span>
+                    </Link>
+                  </Button>
+                )}
               </div>
-              {!hideLanguageSwitcher && (
-                <div className="flex items-center justify-between gap-3">
+
+              <div className="flex items-center justify-between pt-0.5">
+                <div className="flex items-center gap-2">
+                  <ThemeToggle />
                   <span className="text-xs font-semibold text-muted-foreground">
-                    {tCommon('language')}
+                    {tCommon('theme')}
                   </span>
-                  <LanguageSwitcher />
                 </div>
-              )}
+                {!hideLanguageSwitcher && <LanguageSwitcher />}
+              </div>
             </div>
           </div>
         </div>

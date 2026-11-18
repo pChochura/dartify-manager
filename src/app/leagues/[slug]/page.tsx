@@ -9,7 +9,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { StatusBadge } from '@/components/StatusBadge';
 import { PlayerNameLink } from '@/components/PlayerNameLink';
 import {
-  Tv,
   Trophy,
   Building2,
   Lock,
@@ -122,19 +121,7 @@ export default async function LeagueDetailPage({ params }: Props) {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader context={league.name} backHref="/leagues" backLabel={t('allLeagues')}>
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="h-9 rounded-xl border-border/60 hover:bg-muted/40 font-semibold gap-1.5 shadow-xs"
-        >
-          <Link href={`/leagues/${league.slug}/tv`} target="_blank">
-            <Tv className="size-4 text-primary" />
-            <span className="hidden sm:inline">{t('tvView')}</span>
-          </Link>
-        </Button>
-      </AppHeader>
+      <AppHeader context={league.name} backHref="/leagues" backLabel={t('allLeagues')} />
 
       <PageContainer className="gap-8">
         <PageHeader

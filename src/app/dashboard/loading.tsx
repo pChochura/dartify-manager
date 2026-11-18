@@ -11,7 +11,8 @@ export default function DashboardLoading() {
             <div className="h-5 w-36 bg-muted/20 rounded-lg animate-pulse" />
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-9 w-28 rounded-xl bg-muted/20 animate-pulse hidden sm:block" />
+            <div className="h-9 w-9 sm:w-24 rounded-xl bg-muted/20 animate-pulse" />
+            <div className="size-9 rounded-xl bg-muted/20 animate-pulse" />
             <div className="size-9 rounded-xl bg-muted/20 animate-pulse" />
           </div>
         </div>

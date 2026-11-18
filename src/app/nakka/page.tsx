@@ -31,9 +31,7 @@ export default function NakkaLauncherPage() {
 
   return (
     <AppFrame>
-      <AppHeader context={t('headerContext')} backHref="/join">
-        <div />
-      </AppHeader>
+      <AppHeader context={t('headerContext')} backHref="/join" />
 
       <PageContainer width="max-w-xl" className="py-12 gap-6">
         <div className="flex flex-col gap-2 text-center items-center">

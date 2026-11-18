@@ -96,6 +96,8 @@
     "settingsDesc": "Customize sounds, vibration & alerts",
     "adminConsole": "Admin Console",
     "adminConsoleDesc": "Review and approve organizer requests",
+    "badgeAdmin": "Admin",
+    "badgeOrganizer": "Organizer",
     "terms": "Terms of Use",
     "privacy": "Privacy Policy"
   },

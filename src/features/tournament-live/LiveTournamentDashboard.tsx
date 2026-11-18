@@ -45,7 +45,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { RotateCcw, Trash2, AlertTriangle, Loader2, Tv } from '@/components/icons';
+import { RotateCcw, Trash2, AlertTriangle, Loader2 } from '@/components/icons';
 import { QuickScoreReconciliationDialog } from '@/features/manage-match/QuickScoreReconciliationDialog';
 import { exportNakkaTournamentAction } from '@/app/actions/nakka';
 import { isNakkaLiveTournament } from '@/domain/integrations/nakka/live-sync';
@@ -415,16 +415,7 @@ function LiveTournamentDashboardInner({
         backLabel={t('backToDashboard')}
         showPlayerNav={false}
         isAuthenticated={true}
-      >
-        <div className="flex items-center gap-1.5">
-          <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5 shadow-2xs">
-            <Link href={`/tv/${tournament.id}`} target="_blank">
-              <Tv className="size-4" />
-              <span className="hidden sm:inline">{t('tvView')}</span>
-            </Link>
-          </Button>
-        </div>
-      </AppHeader>
+      />
 
       {isNakkaLive && (
         <div className="px-4 sm:px-6 pt-3">

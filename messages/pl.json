@@ -96,6 +96,8 @@
     "settingsDesc": "Personalizuj dźwięki, wibracje i powiadomienia",
     "adminConsole": "Panel administratora",
     "adminConsoleDesc": "Weryfikacja i zatwierdzanie wniosków organizatorów",
+    "badgeAdmin": "Admin",
+    "badgeOrganizer": "Organizator",
     "terms": "Regulamin",
     "privacy": "Polityka prywatności"
   },

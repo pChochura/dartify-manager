@@ -2,11 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { requireApprovedOrganizer } from '@/infrastructure/supabase/auth-guard';
 import { loadOrganizerDashboard } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
-import { TooltipGuide } from '@/components/ui/tooltip';
-import { Tv } from '@/components/icons';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import { createSupabaseLeagueRepository } from '@/infrastructure/supabase/league-repositories';
 import { OrganizerDashboardTabs } from '@/features/organizer-dashboard/OrganizerDashboardTabs';
@@ -43,16 +39,7 @@ export default async function DashboardPage() {
 
   return (
     <AppFrame>
-      <AppHeader context={tNav('organizerConsole')} isAuthenticated={true} isOrganizer={true} isAdmin={isAdmin}>
-        <TooltipGuide content={tNav('dartifyTv')}>
-          <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5">
-            <Link href="/tv" target="_blank">
-              <Tv className="size-4" />
-              <span className="hidden sm:inline">{tNav('dartifyTv')}</span>
-            </Link>
-          </Button>
-        </TooltipGuide>
-      </AppHeader>
+      <AppHeader context={tNav('organizerConsole')} isAuthenticated={true} isOrganizer={true} isAdmin={isAdmin} />
 
       {/* Main Content */}
       <PageContainer className="gap-8">
