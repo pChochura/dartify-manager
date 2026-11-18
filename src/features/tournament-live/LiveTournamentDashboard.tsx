@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { AppHeader } from '@/components/AppHeader';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';

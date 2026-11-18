@@ -87,7 +87,6 @@ export function AppHeader({
   backLabel,
   onBack,
   useHistoryBack = false,
-  showPlayerNav = true,
   showHubNav,
   hideLanguageSwitcher = false,
   hideNotifications = false,
