@@ -156,7 +156,7 @@ const shell = (title, body, action, notice) => `<!doctype html>
                 &nbsp;·&nbsp;
                 <a href="{{ .SiteURL }}/privacy" target="_blank" style="color:#526071;text-decoration:underline;">Polityka prywatności</a>
                 &nbsp;·&nbsp;
-                <a href="mailto:dartify.contact+privacy@gmail.com" style="color:#526071;text-decoration:underline;">Kontakt</a>
+                <a href="mailto:dartos.app+privacy@gmail.com" style="color:#526071;text-decoration:underline;">Kontakt</a>
               </p>
               <p style="margin:0;font-size:10px;color:#a0abb8;">Wiadomość wygenerowana automatycznie, prosimy na nią nie odpowiadać.</p>
             </td>

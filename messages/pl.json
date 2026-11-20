@@ -3642,7 +3642,7 @@
       "dataController": "Administrator danych",
       "dataControllerDesc": "Serwis DartOS prowadzony jest przez: Paweł Chochura (Androidable), Hadle Szklarskie 374, NIP: 5170429526.",
       "contactDPO": "W sprawach ochrony danych osobowych lub żądań usunięcia danych napisz do nas:",
-      "contactEmail": "dartify.contact+privacy@gmail.com"
+      "contactEmail": "dartos.app+privacy@gmail.com"
     }
   },
   "Clubs": {
@@ -4128,7 +4128,7 @@
     "contactDesc": "Jeśli masz pytania dotyczące prywatności, archiwizacji wyników lub regulaminu, skontaktuj się z naszym zespołem.",
     "contactButton": "Napisz do administratora",
     "dataControllerName": "Paweł Chochura Androidable",
-    "contactEmail": "dartify.contact+privacy@gmail.com"
+    "contactEmail": "dartos.app+privacy@gmail.com"
   },
   "AdHocMatch": {
     "title": "Szybki mecz",
