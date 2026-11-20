@@ -10,7 +10,7 @@ import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Legal');
   return {
-    title: `${t('pageTitlePrivacy')} • Dartify`,
+    title: `${t('pageTitlePrivacy')} • DartOS`,
     description: t('pageDescPrivacy'),
   };
 }

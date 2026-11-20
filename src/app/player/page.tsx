@@ -9,7 +9,7 @@ import { getTranslations } from 'next-intl/server';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('PlayerDashboard');
   return {
-    title: `${t('title')} • Dartify`,
+    title: `${t('title')} • DartOS`,
     description: 'Player tournament entries, match records, and career stats.',
   };
 }

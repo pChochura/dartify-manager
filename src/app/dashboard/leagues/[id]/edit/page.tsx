@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const league = await repo.getById(params.id);
 
   return {
-    title: `${t('editLeagueTitle')}: ${league?.name || ''} | Dartify`,
+    title: `${t('editLeagueTitle')}: ${league?.name || ''} | DartOS`,
   };
 }
 

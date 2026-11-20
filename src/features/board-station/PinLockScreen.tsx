@@ -45,7 +45,7 @@ export function PinLockScreen({
           <div className="flex items-center gap-2.5">
             <DartifyLogo size={28} />
             <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
-              Dartify
+              DartOS
             </span>
           </div>
 

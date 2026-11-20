@@ -21,11 +21,11 @@ export async function generateMetadata({
   const tournament = await findTournamentByIdOrSlug(supabase, id);
 
   if (!tournament) {
-    return { title: 'Wydruk drabinki • Dartify' };
+    return { title: 'Wydruk drabinki • DartOS' };
   }
 
   return {
-    title: `Drabinka turniejowa • ${tournament.name} | Dartify`,
+    title: `Drabinka turniejowa • ${tournament.name} | DartOS`,
   };
 }
 

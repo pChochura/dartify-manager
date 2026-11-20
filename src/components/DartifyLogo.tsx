@@ -24,7 +24,7 @@ export function DartifyLogo({
     >
       <Image
         src="/logo-dark.png"
-        alt="Dartify"
+        alt="DartOS"
         width={size}
         height={size}
         priority={priority}
@@ -32,7 +32,7 @@ export function DartifyLogo({
       />
       <Image
         src="/logo-light.png"
-        alt="Dartify"
+        alt="DartOS"
         width={size}
         height={size}
         priority={priority}

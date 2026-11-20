@@ -1,4 +1,4 @@
-// Dartify Service Worker: Offline PWA & System Notifications
+// DartOS Service Worker: Offline PWA & System Notifications
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
   if (!event.data) return;
   try {
     const data = event.data.json();
-    const title = data.title || 'Dartify';
+    const title = data.title || 'DartOS';
     const options = {
       body: data.message || data.body || '',
       icon: data.icon || '/icons/notification-icon.svg',

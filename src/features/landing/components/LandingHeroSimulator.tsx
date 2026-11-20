@@ -723,7 +723,7 @@ function RealTvScreen() {
         <div className="flex items-center gap-2.5">
           <span className="size-2 rounded-full bg-rose-500 animate-pulse" />
           <span className="font-extrabold text-foreground tracking-wide text-xs sm:text-sm">
-            Dartify TV
+            DartOS TV
           </span>
           <span className="text-muted-foreground">• Friday Night Pub Open</span>
         </div>

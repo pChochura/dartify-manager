@@ -29,13 +29,13 @@ export async function generateMetadata({
 
   if (!tournament) {
     return {
-      title: 'Tournament Not Found • Dartify',
+      title: 'Tournament Not Found • DartOS',
     };
   }
 
   return {
-    title: `${tournament.name} • Live Bracket & Standings | Dartify`,
-    description: `Follow ${tournament.name} live. View real-time group standings, bracket progression, and turn-by-turn match throws on Dartify.`,
+    title: `${tournament.name} • Live Bracket & Standings | DartOS`,
+    description: `Follow ${tournament.name} live. View real-time group standings, bracket progression, and turn-by-turn match throws on DartOS.`,
   };
 }
 

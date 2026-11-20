@@ -101,7 +101,7 @@ export function NakkaSyncSection() {
               Venue Broadcast
             </span>
             <div className="flex items-center gap-2 text-white font-bold text-sm sm:text-base">
-              <span>Dartify Venue Engine</span>
+              <span>DartOS Venue Engine</span>
               <Tv className="size-4 text-primary" />
             </div>
             <span className="text-xs text-zinc-400">16:9 TV Displays & Board Scorer</span>

@@ -6,7 +6,7 @@ import { listOrganizerActiveTournaments } from '@/infrastructure/supabase/read-m
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Cast Scoreboard to TV • Dartify',
+  title: 'Cast Scoreboard to TV • DartOS',
   description: 'Pair and broadcast live tournament scoreboard to your venue TV screen.',
 };
 

@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Clubs');
   return {
-    title: `${t('yourClubs')} | Dartify`,
+    title: `${t('yourClubs')} | DartOS`,
   };
 }
 

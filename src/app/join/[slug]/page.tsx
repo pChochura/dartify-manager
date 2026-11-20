@@ -31,12 +31,12 @@ export async function generateMetadata({ params }: PlayerJoinPageProps): Promise
 
   if (!tournament || tournament.is_draft) {
     return {
-      title: 'Tournament Not Found • Dartify',
+      title: 'Tournament Not Found • DartOS',
     };
   }
 
   return {
-    title: `${tournament.name} • Player Check-In | Dartify`,
+    title: `${tournament.name} • Player Check-In | DartOS`,
     description: `Official check-in page for ${tournament.name}. Join the live tournament lobby right from your phone.`,
   };
 }

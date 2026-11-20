@@ -26,16 +26,17 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.dartos.app"),
   title: {
-    default: "Dartify - Live Tournament Management",
-    template: "%s | Dartify",
+    default: "DartOS - Live Tournament Management",
+    template: "%s | DartOS",
   },
   description: "Real-time Dart Tournament Management, Digital Scoring & Pub Display System",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Dartify",
+    title: "DartOS",
   },
   icons: {
     icon: [

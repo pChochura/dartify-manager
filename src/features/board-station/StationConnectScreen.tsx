@@ -102,7 +102,7 @@ export function StationConnectScreen({
           <div className="flex items-center gap-2.5">
             <DartifyLogo size={28} />
             <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
-              Dartify
+              DartOS
             </span>
           </div>
 
@@ -289,7 +289,7 @@ export function StationConnectScreen({
 
       {/* Footer Info */}
       <footer className="w-full max-w-[480px] mx-auto text-center px-4 py-3 text-[11px] text-muted-foreground font-mono">
-        Dartify Venue Station Engine
+        DartOS Venue Station Engine
       </footer>
     </div>
   );

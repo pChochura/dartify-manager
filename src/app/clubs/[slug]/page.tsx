@@ -25,12 +25,12 @@ export async function generateMetadata({ params }: ClubPageProps): Promise<Metad
   const club = (await repo.getBySlug(params.slug)) || (isUuid ? await repo.getById(params.slug) : null);
 
   if (!club) {
-    return { title: 'Club Not Found | Dartify' };
+    return { title: 'Club Not Found | DartOS' };
   }
 
   return {
-    title: `${club.name} • Darts Club | Dartify`,
-    description: club.description || `${club.name} official member roster and club details on Dartify.`,
+    title: `${club.name} • Darts Club | DartOS`,
+    description: club.description || `${club.name} official member roster and club details on DartOS.`,
   };
 }
 

@@ -33,7 +33,7 @@ interface BoardQRCodeModalProps {
 
 export function BoardQRCodeModal({
   board,
-  tournamentName = 'Dartify Tournament',
+  tournamentName = 'DartOS Tournament',
   tournamentPassword,
   isOpen,
   onClose,

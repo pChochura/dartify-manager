@@ -1,6 +1,6 @@
 {
-  "name": "Dartify Manager",
-  "short_name": "Dartify",
+  "name": "DartOS",
+  "short_name": "DartOS",
   "description": "System zarządzania turniejami darta na żywo",
   "start_url": "/",
   "scope": "/",

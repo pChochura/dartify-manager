@@ -12,7 +12,7 @@ import type { UserDeviceSession } from '@/domain/user/user-session';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Settings');
   return {
-    title: `${t('pageTitle')} • Dartify`,
+    title: `${t('pageTitle')} • DartOS`,
     description: 'Customize sounds, vibrations, active devices, and tournament alerts.',
   };
 }

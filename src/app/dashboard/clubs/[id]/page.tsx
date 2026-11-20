@@ -21,11 +21,11 @@ export async function generateMetadata({ params }: ManageClubPageProps): Promise
   const club = await repo.getById(params.id);
 
   if (!club) {
-    return { title: 'Club Not Found | Dartify' };
+    return { title: 'Club Not Found | DartOS' };
   }
 
   return {
-    title: `Manage ${club.name} | Dartify`,
+    title: `Manage ${club.name} | DartOS`,
   };
 }
 

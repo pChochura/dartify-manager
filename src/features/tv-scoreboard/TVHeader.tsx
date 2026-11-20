@@ -137,7 +137,7 @@ export function TVHeader({
           <div className="flex items-center gap-2 shrink-0">
             <DartifyLogo size={32} />
             <span className="text-xs font-black tracking-widest text-foreground uppercase hidden md:inline">
-              DARTIFY TV
+              DARTOS TV
             </span>
           </div>
 
@@ -320,7 +320,7 @@ export function TVHeader({
                 <DartifyLogo size={28} />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[10px] font-mono font-bold tracking-widest text-primary uppercase">
-                    DARTIFY TV
+                    DARTOS TV
                   </span>
                   <span className="text-sm font-bold text-foreground truncate max-w-[200px]">
                     {tournament.name}

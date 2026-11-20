@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PlayerPublicPageProps): Promi
   const name = profile?.fullName || profile?.nickname || t('defaultPlayerName');
 
   return {
-    title: `${name} • ${t('publicProfile')} | Dartify`,
+    title: `${name} • ${t('publicProfile')} | DartOS`,
     description: `${name}'s official player profile, tournament placements, and career darts statistics.`,
   };
 }

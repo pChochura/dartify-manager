@@ -91,7 +91,7 @@ export function PrivacyPolicyContent({ locale }: { locale: 'en' | 'pl' }) {
             <span>4. Wyniki sportowe i publiczne tabele turniejowe</span>
           </h2>
           <p>
-            Dartify jest platformą zawodów sportowych. Z natury rywalizacji sportowej wyniki poszczególnych legów, średnie meczowe, przynależność ligowa i miejsca w drabinkach turniejowych są publicznie widoczne dla uczestników oraz kibiców (w tym na ekranach TV oraz stronach turnieju).
+            DartOS jest platformą zawodów sportowych. Z natury rywalizacji sportowej wyniki poszczególnych legów, średnie meczowe, przynależność ligowa i miejsca w drabinkach turniejowych są publicznie widoczne dla uczestników oraz kibiców (w tym na ekranach TV oraz stronach turnieju).
           </p>
           <div className="rounded-xl border border-border/60 bg-card/25 p-4 text-xs sm:text-sm">
             <strong className="text-foreground block mb-1">Archiwizacja i prawo do usunięcia danych (&quot;bycia zapomnianym&quot;):</strong>
@@ -104,7 +104,7 @@ export function PrivacyPolicyContent({ locale }: { locale: 'en' | 'pl' }) {
             <span>5. Pliki cookies i technologie pamięci lokalnej</span>
           </h2>
           <p>
-            Dartify korzysta wyłącznie z <strong>technicznych, niezbędnych plików cookies</strong> oraz lokalnego magazynu przeglądarki (localStorage), koniecznych do działania aplikacji:
+            DartOS korzysta wyłącznie z <strong>technicznych, niezbędnych plików cookies</strong> oraz lokalnego magazynu przeglądarki (localStorage), koniecznych do działania aplikacji:
           </p>
           <ul className="list-disc list-inside space-y-2 ps-2">
             <li><code className="font-mono text-xs bg-muted/40 px-1 py-0.5 rounded">dartify_session_token</code> – zabezpieczony, szyfrowany token autoryzacji sesji użytkownika.</li>
@@ -163,7 +163,7 @@ export function PrivacyPolicyContent({ locale }: { locale: 'en' | 'pl' }) {
             <span>9. Środki bezpieczeństwa danych</span>
           </h2>
           <p>
-            Wszystkie połączenia z Dartify są szyfrowane przy użyciu nowoczesnych protokołów SSL/TLS. Hasła przechowywane są w postaci jednostronnych, solonych funkcji skrótu. Dostęp do tarcz na tabletach stanowiskowych chroniony jest indywidualnymi kodami PIN, a sesje logowania podlegają ciągłemu audytowi urządzeń.
+            Wszystkie połączenia z DartOS są szyfrowane przy użyciu nowoczesnych protokołów SSL/TLS. Hasła przechowywane są w postaci jednostronnych, solonych funkcji skrótu. Dostęp do tarcz na tabletach stanowiskowych chroniony jest indywidualnymi kodami PIN, a sesje logowania podlegają ciągłemu audytowi urządzeń.
           </p>
         </section>
 
@@ -244,7 +244,7 @@ export function PrivacyPolicyContent({ locale }: { locale: 'en' | 'pl' }) {
           <span>4. Sports Records & Public Brackets</span>
         </h2>
         <p>
-          Dartify is a competitive sports management platform. By nature of organized darts competitions, match results, 3-dart averages, tournament placements, and league standings are publicly viewable by participants, organizers, and audience spectators.
+          DartOS is a competitive sports management platform. By nature of organized darts competitions, match results, 3-dart averages, tournament placements, and league standings are publicly viewable by participants, organizers, and audience spectators.
         </p>
         <div className="rounded-xl border border-border/60 bg-card/25 p-4 text-xs sm:text-sm">
           <strong className="text-foreground block mb-1">Sports Archiving vs. Right to Erasure:</strong>
@@ -257,7 +257,7 @@ export function PrivacyPolicyContent({ locale }: { locale: 'en' | 'pl' }) {
           <span>5. Cookies & Local Storage</span>
         </h2>
         <p>
-          Dartify relies exclusively on <strong>strictly necessary, functional cookies</strong> and browser local storage required for operating the service:
+          DartOS relies exclusively on <strong>strictly necessary, functional cookies</strong> and browser local storage required for operating the service:
         </p>
         <ul className="list-disc list-inside space-y-2 ps-2">
           <li><code className="font-mono text-xs bg-muted/40 px-1 py-0.5 rounded">dartify_session_token</code> – Secure encrypted authentication cookie.</li>

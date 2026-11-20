@@ -730,7 +730,7 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
   }
 
   if (!match.player1_id || !match.player2_id) {
-    return { error: 'Match does not have both players assigned in Dartify.' };
+    return { error: 'Match does not have both players assigned in DartOS.' };
   }
 
   const tmid = match.active_station_name.replace(/^nakka:/, '');

@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Leagues');
   return {
-    title: `${t('title')} | Dartify`,
+    title: `${t('title')} | DartOS`,
     description: t('subtitle'),
   };
 }

@@ -47,11 +47,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const league = await repo.getBySlug(params.slug);
 
   if (!league) {
-    return { title: 'League Not Found | Dartify' };
+    return { title: 'League Not Found | DartOS' };
   }
 
   return {
-    title: `${league.name} - Standings | Dartify`,
+    title: `${league.name} - Standings | DartOS`,
     description: league.description || `Live league standings for ${league.name}`,
   };
 }

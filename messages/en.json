@@ -1,6 +1,6 @@
 {
   "Common": {
-    "appName": "Dartify",
+    "appName": "DartOS",
     "appTagline": "Real-time Pub Tournament Engine",
     "manager": "Manager",
     "loading": "Loading...",
@@ -77,7 +77,7 @@
     "register": "Register",
     "dashboard": "Organizer Dashboard",
     "playerDashboard": "Player Dashboard",
-    "dartifyTv": "Dartify TV",
+    "dartifyTv": "DartOS TV",
     "joinTournament": "Join Tournament",
     "scorer": "Board Scorer",
     "leagues": "Leagues",
@@ -172,7 +172,7 @@
       "nakkaSampleId": "t_winter_pub_open_2026",
       "nakkaSampleMatch": "Miller (3) vs. Wilson (2)",
       "nakkaSampleAvg": "3-Dart Avg: 78.4 vs. 74.1",
-      "nakkaCaption": "Stream any public n01 tournament live without an account, or import an active bracket to manage it with Dartify's venue tools."
+      "nakkaCaption": "Stream any public n01 tournament live without an account, or import an active bracket to manage it with DartOS's venue tools."
     },
     "capabilities": {
       "tagline": "System Capabilities",
@@ -186,7 +186,7 @@
       "tvTitle": "Venue TV Displays",
       "tvDesc": "Live fullscreen scoreboards and automated board calls that sync seamlessly to any television, tablet, or monitor in the room.",
       "nakkaTitle": "Nakka (n01) Compatibility",
-      "nakkaDesc": "View public Nakka tournaments live with high-contrast legibility, or import existing brackets to manage them directly in Dartify."
+      "nakkaDesc": "View public Nakka tournaments live with high-contrast legibility, or import existing brackets to manage them directly in DartOS."
     },
     "heroScattered": {
       "tagline": "The Operating System for Darts",
@@ -230,7 +230,7 @@
     },
     "nakkaCurated": {
       "tagline": "Nakka (n01) Ecosystem Bridge",
-      "heading": "Watch public Nakka tournaments live in Dartify",
+      "heading": "Watch public Nakka tournaments live in DartOS",
       "subheading": "Browse active tournaments ready to open immediately, or paste your own URL or ID to stream without an account.",
       "openStreamBtn": "Open Live Stream",
       "liveBadge": "LIVE NOW",
@@ -314,7 +314,7 @@
       "heading": "Retire the clipboard, the chalkboard & the spreadsheet",
       "subheading": "Experience the precision of an automated tournament engine built specifically for real venue conditions.",
       "oldWayBadge": "The Old Way",
-      "newWayBadge": "With Dartify",
+      "newWayBadge": "With DartOS",
       "card1Title": "Chalkboard Scoring",
       "card1Tag": "0ms Engine",
       "card2Title": "Tournament Engine",
@@ -340,11 +340,11 @@
     },
     "nakkaStrip": {
       "tagline": "Nakka Integration",
-      "heading": "Watch any Nakka tournament live in Dartify",
+      "heading": "Watch any Nakka tournament live in DartOS",
       "subheading": "Paste a tournament link or identifier to stream real-time brackets, throws, and averages without logging in.",
       "placeholder": "Enter Nakka URL or ID (e.g. t_...)",
       "openBtn": "Open Live",
-      "importNotice": "Organizers can also import existing tournaments to maintain them with Dartify's TV displays and board management.",
+      "importNotice": "Organizers can also import existing tournaments to maintain them with DartOS's TV displays and board management.",
       "invalidInput": "Please enter a valid Nakka URL or tournament ID (e.g. t_...)"
     },
     "entryPoints": {
@@ -357,11 +357,11 @@
       "playerCta": "Browse Live Events",
       "playerNotice": "Practice against local bot levels or join tournament lobbies with a code."
     },
-    "footer": "Dartify Tournament Platform • Progressive Web Application"
+    "footer": "DartOS Tournament Platform • Progressive Web Application"
   },
   "Hub": {
-    "guestEyebrow": "Dartify • Guest Mode",
-    "userEyebrow": "Dartify Launchpad",
+    "guestEyebrow": "DartOS • Guest Mode",
+    "userEyebrow": "DartOS Launchpad",
     "guestTitle": "Game & Tournament Hub",
     "userTitle": "Welcome, {name}",
     "guestSubtitle": "Play vs bot, score at the board, or join a live tournament — all match tools available instantly.",
@@ -397,7 +397,7 @@
     "cardJoinTitle": "Join Tournament",
     "cardJoinDesc": "Enter a 4-letter PIN or scan a QR code from a board to check into a lobby.",
     "cardJoinCta": "Enter PIN",
-    "cardTvTitle": "Dartify TV",
+    "cardTvTitle": "DartOS TV",
     "cardTvDesc": "Arena scoreboard for pub screens, split-screen multi-board views, and spectator displays.",
     "cardTvCta": "Launch TV",
     "cardTournamentsTitle": "Browse Tournaments",
@@ -483,7 +483,7 @@
     "special": "Special character",
     "passwordsDoNotMatch": "Passwords do not match",
     "checkEmailTitle": "Check Your Email",
-    "checkEmailDesc": "We have sent an activation link to your email address. Please click the link to confirm your account and get started with Dartify.",
+    "checkEmailDesc": "We have sent an activation link to your email address. Please click the link to confirm your account and get started with DartOS.",
     "didntReceive": "Didn't receive the email?",
     "checkSpam": "Check your spam or junk folder",
     "checkEmailCorrect": "Ensure the email address you entered was correct",
@@ -643,8 +643,8 @@
       "fetchError": "Failed to load tournaments from Nakka.",
       "copyIdTooltip": "Copy ID",
       "openInNakka": "Open in Nakka",
-      "watchInDartify": "Watch in Dartify",
-      "importToDartify": "Import to Dartify",
+      "watchInDartify": "Watch in DartOS",
+      "importToDartify": "Import to DartOS",
       "import": "Import",
       "status": {
         "preparing": "Preparing",
@@ -676,7 +676,7 @@
       "fetchError": "Failed to load leagues from Nakka.",
       "copyIdTooltip": "Copy ID",
       "openInNakka": "Open in Nakka",
-      "importLeagueBtn": "Import to Dartify",
+      "importLeagueBtn": "Import to DartOS",
       "import": "Import",
       "leagueBadge": "Nakka League"
     }
@@ -723,7 +723,7 @@
       "previewHeading": "Print Preview (A4 Landscape)",
       "formatSingle": "Single Elimination",
       "formatDouble": "Double Elimination",
-      "documentSubtitle": "Dartify Tournament Bracket",
+      "documentSubtitle": "DartOS Tournament Bracket",
       "dateLabel": "Date",
       "playersLabel": "Players",
       "winnerLabel": "Winner",
@@ -741,7 +741,7 @@
       "printBtn": "Print / Download PDF (A4 Portrait)",
       "previewHeading": "Print Preview (A4 Portrait)",
       "groupsCount": "{count, plural, =1 {1 Group} other {# Groups}}",
-      "documentSubtitle": "Dartify Group Stage",
+      "documentSubtitle": "DartOS Group Stage",
       "groupsLabel": "Groups",
       "dateLabel": "Date",
       "groupTitle": "Group {letter}",
@@ -757,7 +757,7 @@
       "tbd": "TBD"
     },
     "printableScorecard": {
-      "documentTitle": "Dartify Match Scoresheet",
+      "documentTitle": "DartOS Match Scoresheet",
       "defaultTournament": "Darts Tournament",
       "board": "Board",
       "matchNumber": "Match #",
@@ -1636,7 +1636,7 @@
       "refreshNakkaHistory": "Sync Nakka",
       "nakkaSyncing": "Syncing Nakka online match history...",
       "nakkaSyncedLabel": "Combined with {count, plural, one {# Nakka online match} other {# Nakka online matches}}",
-      "nakkaSyncError": "Could not load Nakka online history right now. Showing local Dartify matches.",
+      "nakkaSyncError": "Could not load Nakka online history right now. Showing local DartOS matches.",
       "nakkaSyncProgress": "Downloading ({current}/{total})..."
     },
     "rosterFilter": {
@@ -1728,8 +1728,8 @@
     },
     "nakkaSyncNotice": "This tournament is synced live with Nakka (n01). Brackets and match scores update automatically.",
     "nakkaSyncNoticeCompleted": "This tournament from Nakka (n01) is finished. Final brackets and stats are preserved.",
-    "nakkaEphemeralNotice": "Live preview from Nakka (n01). Data is cached locally and not saved to Dartify.",
-    "nakkaEphemeralNoticeCompleted": "Tournament from Nakka (n01) has concluded. Data is cached locally and not saved to Dartify.",
+    "nakkaEphemeralNotice": "Live preview from Nakka (n01). Data is cached locally and not saved to DartOS.",
+    "nakkaEphemeralNoticeCompleted": "Tournament from Nakka (n01) has concluded. Data is cached locally and not saved to DartOS.",
     "nakkaSyncingProgress": "Updating from Nakka...",
     "nakkaDownloadingThrows": "Downloading extended stats from Nakka...",
     "nakkaAutoSyncNotice": "Match throws are syncing automatically in the background ({downloaded}/{total}).",
@@ -2065,7 +2065,7 @@
       "linkCopied": "Link Copied",
       "openPanel": "Open Station",
       "downloadSticker": "Download Sticker",
-      "stickerTitle": "DARTIFY SCOREKEEPER",
+      "stickerTitle": "DARTOS SCOREKEEPER",
       "stickerBoard": "BOARD #{number}",
       "stickerInstruction1": "1. SCAN WITH PHONE AT THE BOARD",
       "stickerInstruction2": "Enter the password below to unlock scorekeeping:",
@@ -2415,7 +2415,7 @@
       "invalidPassword": "Incorrect tournament password. Please try again.",
       "checkInClosed": "Check-in deadline has passed and late registrations are not allowed."
     },
-    "termsDisclaimer": "By joining, you agree to Dartify's {terms} and {privacy}."
+    "termsDisclaimer": "By joining, you agree to DartOS's {terms} and {privacy}."
   },
   "TV": {
     "startsAtPrefix": "Starts: {date}",
@@ -2562,7 +2562,7 @@
     "scanToJoin": "Scan to join tournament",
     "scanToFollow": "Scan to follow live scores",
     "sponsor": "Sponsor",
-    "defaultSponsorText": "Dartify • Darts Tournament Management",
+    "defaultSponsorText": "DartOS • Darts Tournament Management",
     "defaultSponsorSubtext": "Live scores streamed in your venue",
     "registeredPlayers": "Registered Players ({count}/{max})",
     "noPlayersYet": "Waiting for players to join...",
@@ -2690,7 +2690,7 @@
     "noTournamentsFound": "No active tournaments found",
     "noTournamentsDesc": "Create or start a tournament first to assign boards to stations.",
     "signInToPair": "Sign In as Organizer",
-    "signInToPairDesc": "Sign in to Dartify with your organizer account to assign tournament boards to this computer.",
+    "signInToPairDesc": "Sign in to DartOS with your organizer account to assign tournament boards to this computer.",
     "switchTournament": "Switch Tournament",
     "permanentBindingNote": "Remember this station permanently on this computer",
     "stationListening": "Computer is online and listening",
@@ -2887,7 +2887,7 @@
     "editProfile": "Edit Profile",
     "viewPublicProfile": "View Public Profile",
     "backToMyDashboard": "My Dashboard",
-    "publicStatsDesc": "Career performance and tournament history across Dartify events.",
+    "publicStatsDesc": "Career performance and tournament history across DartOS events.",
     "tabs": {
       "tournaments": "My Tournaments",
       "publicTournaments": "Tournaments",
@@ -3003,7 +3003,7 @@
       "bestMatchAvg": "Best Match Avg",
       "bestMatchAvgDesc": "single match record",
       "originAll": "All Sources",
-      "originDartify": "Dartify",
+      "originDartify": "DartOS",
       "originNakka": "Nakka",
       "formatAll": "All Formats",
       "formatSingles": "Singles",
@@ -3036,7 +3036,7 @@
       "clearBucket": "Clear period filter",
       "nakkaSyncing": "Syncing Nakka online match history...",
       "nakkaSyncedLabel": "Combined with {count, plural, one {# Nakka online match} other {# Nakka online matches}}",
-      "nakkaSyncError": "Could not load Nakka online history right now. Showing local Dartify matches.",
+      "nakkaSyncError": "Could not load Nakka online history right now. Showing local DartOS matches.",
       "refreshNakkaHistory": "Sync Nakka",
       "kpiAvg3": "3-Dart Avg",
       "kpiFirst9": "First 9 Avg",
@@ -3044,7 +3044,7 @@
       "kpiCheckoutPct": "Double %",
       "kpiAvgDartsLeg": "Darts / Leg",
       "kpiMaximums": "180s",
-      "originComparisonSummary": "Dartify: {dartifyAvg} ({dartifyCount}) · Nakka: {nakkaAvg} ({nakkaCount})",
+      "originComparisonSummary": "DartOS: {dartifyAvg} ({dartifyCount}) · Nakka: {nakkaAvg} ({nakkaCount})",
       "oneDartAvgNote": "{oneDart} per dart · {visits} turns",
       "trendSectionTitle": "Performance Trend",
       "resolutionLabel": "Group By",
@@ -3151,7 +3151,7 @@
       "winLabel": "Victory",
       "lossLabel": "Defeat",
       "drawLabel": "Draw",
-      "originBadgeDartify": "Dartify",
+      "originBadgeDartify": "DartOS",
       "originBadgeNakka": "Nakka",
       "avgShort": "Avg",
       "coShort": "Checkout",
@@ -3200,7 +3200,7 @@
       "identityDesc": "Your public player profile, avatar and contact details",
       "clubAffiliationTitle": "Club Affiliation",
       "organizerAccessTitle": "Organizer Console Access",
-      "organizerAccessDesc": "Permissions to manage tournaments and leagues in Dartify",
+      "organizerAccessDesc": "Permissions to manage tournaments and leagues in DartOS",
       "nakkaSectionTitle": "Nakka (n01) Cloud Integration",
       "nakkaSectionDesc": "Connect your n01 account and import your throwing statistics and averages",
       "nakkaIdLabel": "Nakka Player ID, Name, or Profile URL",
@@ -3230,7 +3230,7 @@
       "oneHundreds": "100+",
       "legsWon": "Legs Won",
       "matchesWon": "Matches Won",
-      "updateNicknameOption": "Update my Dartify nickname to \"{name}\"",
+      "updateNicknameOption": "Update my DartOS nickname to \"{name}\"",
       "nakkaImportSuccess": "Nakka stats imported and linked successfully!",
       "nakkaUnlinkSuccess": "Nakka account unlinked.",
       "nakkaNotFound": "Could not find player stats on Nakka. Verify the ID or URL.",
@@ -3245,7 +3245,7 @@
     },
     "organizerSection": {
       "title": "Organizer Console Access",
-      "subtitle": "Host dart tournaments, leagues, and manage venues on Dartify",
+      "subtitle": "Host dart tournaments, leagues, and manage venues on DartOS",
       "applyBtn": "Apply for Organizer Access",
       "reapplyBtn": "Re-apply for Organizer Access",
       "goToConsoleBtn": "Organizer Dashboard",
@@ -3634,13 +3634,13 @@
       "title": "Legal & Privacy",
       "desc": "Review terms of service, privacy practices, and data controller information.",
       "termsCardTitle": "Terms of Use",
-      "termsCardDesc": "Rules governing the use of Dartify tournament management and scoring services.",
+      "termsCardDesc": "Rules governing the use of DartOS tournament management and scoring services.",
       "privacyCardTitle": "Privacy Policy",
       "privacyCardDesc": "How we process user data, tournament stats, cookies, and your GDPR/RODO rights.",
       "readTerms": "Read Terms of Use",
       "readPrivacy": "Read Privacy Policy",
       "dataController": "Data Controller",
-      "dataControllerDesc": "Dartify is operated by Paweł Chochura (Androidable), Hadle Szklarskie 374, NIP: 5170429526.",
+      "dataControllerDesc": "DartOS is operated by Paweł Chochura (Androidable), Hadle Szklarskie 374, NIP: 5170429526.",
       "contactDPO": "For data protection inquiries or data removal requests, contact:",
       "contactEmail": "dartify.contact+privacy@gmail.com"
     }
@@ -3763,7 +3763,7 @@
     }
   },
   "Leagues": {
-    "title": "Dartify Leagues",
+    "title": "DartOS Leagues",
     "subtitle": "Seasonal competitions, multi-week leaderboards, and pub championships",
     "availableLeagues": "Available leagues",
     "searchPlaceholder": "Search by league name, description or slug...",
@@ -3894,9 +3894,9 @@
     "creating": "Creating...",
     "privacyMismatchModalTitle": "Privacy Status Mismatch",
     "privateTournInPublicLeagueTitle": "Private Tournament in Public League",
-    "privateTournInPublicLeagueDesc": "You are linking a Private Tournament to a Public League.\n\nUnder Dartify's privacy rules:\n• Player points and standings will be publicly counted on the league leaderboard.\n• The tournament schedule entry will appear as a locked 'Private Round' to public spectators, keeping your bracket and roster restricted.",
+    "privateTournInPublicLeagueDesc": "You are linking a Private Tournament to a Public League.\n\nUnder DartOS's privacy rules:\n• Player points and standings will be publicly counted on the league leaderboard.\n• The tournament schedule entry will appear as a locked 'Private Round' to public spectators, keeping your bracket and roster restricted.",
     "publicTournInPrivateLeagueTitle": "Public Tournament in Private League",
-    "publicTournInPrivateLeagueDesc": "You are linking a Public Tournament to a Private League.\n\nUnder Dartify's privacy rules:\n• The tournament remains open and discoverable on the public /join directory.\n• The private league affiliation will be hidden from public spectators and only visible to registered participants.",
+    "publicTournInPrivateLeagueDesc": "You are linking a Public Tournament to a Private League.\n\nUnder DartOS's privacy rules:\n• The tournament remains open and discoverable on the public /join directory.\n• The private league affiliation will be hidden from public spectators and only visible to registered participants.",
     "proceedWithLink": "Proceed with Link",
     "privateRoundBadge": "Private Round",
     "viewPrivateRound": "Private Round",
@@ -3958,7 +3958,7 @@
     "importWholeNakka": {
       "button": "Import from Nakka",
       "dialogTitle": "Import Whole League from Nakka (n01)",
-      "dialogDesc": "Enter the public Nakka league URL or ID to import its full structure, schedule, points system, and player statistics directly into Dartify.",
+      "dialogDesc": "Enter the public Nakka league URL or ID to import its full structure, schedule, points system, and player statistics directly into DartOS.",
       "inputLabel": "Nakka (n01) League URL or ID",
       "inputPlaceholder": "e.g. lg_mNSD_5050 or https://n01darts.com/n01/league/portal.php?lgid=...",
       "fetchBtn": "Fetch data",
@@ -3982,7 +3982,7 @@
       "participantsCount": "players",
       "importTournamentsCheckboxLabel": "Also import connected tournaments with matches & results",
       "importTournamentsCheckboxDesc": "Downloads all connected tournaments from Nakka and links them directly to the league rounds.",
-      "confirmBtn": "Import League to Dartify",
+      "confirmBtn": "Import League to DartOS",
       "creating": "Importing league..."
     }
   },
@@ -4118,9 +4118,9 @@
   },
   "Legal": {
     "pageTitlePrivacy": "Privacy Policy",
-    "pageDescPrivacy": "How Dartify collects, uses, and safeguards your personal data, tournament records, and device sessions.",
+    "pageDescPrivacy": "How DartOS collects, uses, and safeguards your personal data, tournament records, and device sessions.",
     "pageTitleTerms": "Terms of Use",
-    "pageDescTerms": "Terms and conditions governing the use of Dartify tournament organizer platform and live scoring.",
+    "pageDescTerms": "Terms and conditions governing the use of DartOS tournament organizer platform and live scoring.",
     "lastUpdated": "Last updated: November 2026",
     "tableOfContents": "Table of Contents",
     "backToHome": "Home",
@@ -4194,14 +4194,14 @@
     "highestCheckout": "Highest Checkout",
     "mprLabel": "Marks Per Round (MPR)",
     "finalPoints": "Points",
-    "claimMatchTitle": "Save to Dartify Profile",
+    "claimMatchTitle": "Save to DartOS Profile",
     "claimMatchDescGuest": "Sign in or register to link this match to your player account.",
     "claimMatchDescLoggedIn": "Save this match and its stats to your player dashboard.",
     "saveToProfile": "Save to Profile",
     "linkAccount": "Link Account",
     "saved": "Saved",
     "matchClaimedSuccess": "Match Saved to Profile",
-    "matchClaimedSuccessDesc": "This match is now recorded in your Dartify account.",
+    "matchClaimedSuccessDesc": "This match is now recorded in your DartOS account.",
     "newMatch": "New Match",
     "rematch": "Rematch",
     "matchNotFoundTitle": "Match Not Found",
@@ -4211,7 +4211,7 @@
   "NakkaViewer": {
     "headerContext": "Nakka Live Viewer",
     "title": "Watch Any Nakka (n01) Match Live",
-    "description": "Paste any Nakka tournament or match URL to watch scores, brackets, and throws update live inside Dartify with zero latency.",
+    "description": "Paste any Nakka tournament or match URL to watch scores, brackets, and throws update live inside DartOS with zero latency.",
     "placeholder": "https://n01darts.com/n01/tournament/comp.php?id=... or t_...",
     "openBtn": "Open",
     "invalidUrl": "Please enter a valid Nakka (n01) tournament or match link or ID.",

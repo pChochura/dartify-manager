@@ -77,7 +77,7 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
             Organizator ponosi wyłączną odpowiedzialność za prawidłowy przebieg turnieju w lokalu, w tym potwierdzanie obecności zawodników (*check-in*), zatwierdzanie protokołów meczowych oraz przestrzeganie lokalnych zasad bezpieczeństwa w klubie.
           </p>
           <p>
-            System Dartify automatyzuje generowanie drabinek, przydział wolnych tarcz i synchronizację na ekranach TV zgodnie ze zdefiniowanymi parametrami rozgrywek.
+            System DartOS automatyzuje generowanie drabinek, przydział wolnych tarcz i synchronizację na ekranach TV zgodnie ze zdefiniowanymi parametrami rozgrywek.
           </p>
         </section>
 
@@ -99,10 +99,10 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
             <span>5. Wpisowe i opłaty turniejowe</span>
           </h2>
           <p>
-            Dartify dostarcza oprogramowanie usprawniające organizację i liczenie turniejów. Wszelkie opłaty wpisowe pobierane od graczy na miejscu przez organizatorów turniejów są rozliczane bezpośrednio pomiędzy organizatorem a zawodnikami.
+            DartOS dostarcza oprogramowanie usprawniające organizację i liczenie turniejów. Wszelkie opłaty wpisowe pobierane od graczy na miejscu przez organizatorów turniejów są rozliczane bezpośrednio pomiędzy organizatorem a zawodnikami.
           </p>
           <p>
-            Dartify nie jest pośrednikiem płatności ani depozytariuszem nagród finansowych turniejów lokalnych, chyba że odrębny moduł komercyjny stanowi inaczej.
+            DartOS nie jest pośrednikiem płatności ani depozytariuszem nagród finansowych turniejów lokalnych, chyba że odrębny moduł komercyjny stanowi inaczej.
           </p>
         </section>
 
@@ -114,7 +114,7 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
             Serwis świadczony jest w formule &quot;as-is&quot; (w stanie, w jakim się znajduje). Dokładamy najwyższych starań, aby system działał nieprzerwanie, stabilnie i z minimalnym opóźnieniem.
           </p>
           <p>
-            Dartify nie ponosi odpowiedzialności za przerwy w turnieju wynikające z awarii lokalnych sieci Wi-Fi w klubach, przerw w dostawie prądu, uszkodzeń fizycznych tabletów ani za decyzje sędziowskie podejmowane przez organizatorów turnieju.
+            DartOS nie ponosi odpowiedzialności za przerwy w turnieju wynikające z awarii lokalnych sieci Wi-Fi w klubach, przerw w dostawie prądu, uszkodzeń fizycznych tabletów ani za decyzje sędziowskie podejmowane przez organizatorów turnieju.
           </p>
         </section>
 
@@ -123,7 +123,7 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
             <span>7. Własność intelektualna</span>
           </h2>
           <p>
-            Wszelkie prawa do Serwisu Dartify, w tym do kodu źródłowego, architektury, rozwiązań interfejsowych, logotypów i elementów wizualnych, przysługują podmiotowi prowadzącemu Serwis i podlegają ochronie prawnej. Zabronione jest kopiowanie, dekompilacja lub wykorzystywanie elementów serwisu bez uprzedniej zgody.
+            Wszelkie prawa do Serwisu DartOS, w tym do kodu źródłowego, architektury, rozwiązań interfejsowych, logotypów i elementów wizualnych, przysługują podmiotowi prowadzącemu Serwis i podlegają ochronie prawnej. Zabronione jest kopiowanie, dekompilacja lub wykorzystywanie elementów serwisu bez uprzedniej zgody.
           </p>
         </section>
 
@@ -208,7 +208,7 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
           Tournament organizers remain solely responsible for local venue operations, attendee verification (*check-in*), physical safety standards, and refereeing decisions during matches.
         </p>
         <p>
-          Dartify automates match pairings, board allocations, and real-time live displays according to organizer parameters.
+          DartOS automates match pairings, board allocations, and real-time live displays according to organizer parameters.
         </p>
       </section>
 
@@ -230,10 +230,10 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
           <span>5. Tournament Fees & Monetary Policies</span>
         </h2>
         <p>
-          Dartify is a software management platform. Any entry fees collected by independent organizers at local venues are handled directly between organizers and players.
+          DartOS is a software management platform. Any entry fees collected by independent organizers at local venues are handled directly between organizers and players.
         </p>
         <p>
-          Dartify does not hold entry fees or prize pools in escrow unless explicit integrated checkout features are contracted under a separate billing agreement.
+          DartOS does not hold entry fees or prize pools in escrow unless explicit integrated checkout features are contracted under a separate billing agreement.
         </p>
       </section>
 
@@ -242,7 +242,7 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
           <span>6. Service Availability & Disclaimer</span>
         </h2>
         <p>
-          The Service is provided on an &quot;as is&quot; and &quot;as available&quot; basis. While we strive for maximum reliability, Dartify is not liable for tournament delays caused by local venue Wi-Fi instability, tablet hardware failures, or power disruptions.
+          The Service is provided on an &quot;as is&quot; and &quot;as available&quot; basis. While we strive for maximum reliability, DartOS is not liable for tournament delays caused by local venue Wi-Fi instability, tablet hardware failures, or power disruptions.
         </p>
       </section>
 
@@ -251,7 +251,7 @@ export function TermsContent({ locale }: { locale: 'en' | 'pl' }) {
           <span>7. Intellectual Property</span>
         </h2>
         <p>
-          All copyrights, trademarks, software code, graphic designs, and algorithms embedded in Dartify are the proprietary property of the Service operator. Unauthorized reproduction or reverse engineering is prohibited.
+          All copyrights, trademarks, software code, graphic designs, and algorithms embedded in DartOS are the proprietary property of the Service operator. Unauthorized reproduction or reverse engineering is prohibited.
         </p>
       </section>
 

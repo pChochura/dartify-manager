@@ -3,7 +3,7 @@
  * Single source of truth for Privacy Policy, Terms of Use, Settings, and footers.
  */
 export const LEGAL_CONFIG = {
-  brandName: 'Dartify',
+  brandName: 'DartOS',
   legalEntityName: 'Paweł Chochura prowadzący działalność gospodarczą pod firmą Androidable',
   legalEntityShort: 'Androidable Paweł Chochura',
   nip: '5170429526',

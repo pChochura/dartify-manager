@@ -7,8 +7,8 @@ import { HubDashboardClient } from "@/features/hub/HubDashboardClient";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Nav");
   return {
-    title: `${t("hub")} • Dartify`,
-    description: "Launchpad with all Dartify game modes, spectator displays, and tournament tools.",
+    title: `${t("hub")} • DartOS`,
+    description: "Launchpad with all DartOS game modes, spectator displays, and tournament tools.",
   };
 }
 

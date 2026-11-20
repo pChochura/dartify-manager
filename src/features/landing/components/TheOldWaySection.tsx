@@ -213,7 +213,7 @@ export function TheOldWaySection() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">
                   <Check className="size-3" />
-                  <span>The Dartify Way</span>
+                  <span>The DartOS Way</span>
                 </span>
               </div>
               <h3 className="text-sm sm:text-base font-bold text-foreground">

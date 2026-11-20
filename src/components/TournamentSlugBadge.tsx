@@ -54,7 +54,7 @@ export function TournamentSlugBadge({
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: tournamentName || 'Dartify',
+          title: tournamentName || 'DartOS',
           url: fullUrl,
         });
         return;

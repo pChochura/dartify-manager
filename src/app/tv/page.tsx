@@ -6,7 +6,7 @@ import { listOrganizerActiveTournaments } from '@/infrastructure/supabase/read-m
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Smart TV Quick Connect • Dartify TV',
+  title: 'Smart TV Quick Connect • DartOS TV',
   description: 'Pair your Smart TV or venue display with your organizer device, or launch a live scoreboard by slug.',
 };
 

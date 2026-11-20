@@ -18,7 +18,7 @@ interface Props {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `TV Leaderboard - Dartify`,
+    title: `TV Leaderboard - DartOS`,
   };
 }
 
@@ -166,7 +166,7 @@ export default async function LeagueTvPage({ params }: Props) {
 
       {/* TV Footer Bar */}
       <footer className="pt-4 flex items-center justify-between text-xs text-muted-foreground border-t border-border/40">
-        <span>Dartify Live Scoreboard</span>
+        <span>DartOS Live Scoreboard</span>
         <span>{new Date().toLocaleTimeString()}</span>
       </footer>
     </div>

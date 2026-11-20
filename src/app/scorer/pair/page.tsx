@@ -7,7 +7,7 @@ import { StationPairClient } from '@/features/board-station/StationPairClient';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Pair Board Station • Dartify',
+  title: 'Pair Board Station • DartOS',
   description: 'Pair and launch tournament boards to a station screen.',
 };
 

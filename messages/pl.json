@@ -1,6 +1,6 @@
 {
   "Common": {
-    "appName": "Dartify",
+    "appName": "DartOS",
     "appTagline": "Silnik turniejów darta w czasie rzeczywistym",
     "manager": "Manager",
     "loading": "Ładowanie...",
@@ -77,7 +77,7 @@
     "register": "Zarejestruj się",
     "dashboard": "Panel organizatora",
     "playerDashboard": "Panel Gracza",
-    "dartifyTv": "Dartify TV",
+    "dartifyTv": "DartOS TV",
     "joinTournament": "Dołącz do turnieju",
     "scorer": "Licznik tarczy",
     "leagues": "Ligi",
@@ -172,7 +172,7 @@
       "nakkaSampleId": "t_winter_pub_open_2026",
       "nakkaSampleMatch": "Miller (3) vs. Wilson (2)",
       "nakkaSampleAvg": "Średnia 3 lotek: 78.4 vs. 74.1",
-      "nakkaCaption": "Śledź dowolny publiczny turniej n01 na żywo bez logowania lub zaimportuj trwający turniej, by zarządzać nim w Dartify."
+      "nakkaCaption": "Śledź dowolny publiczny turniej n01 na żywo bez logowania lub zaimportuj trwający turniej, by zarządzać nim w DartOS."
     },
     "capabilities": {
       "tagline": "Możliwości systemu",
@@ -186,7 +186,7 @@
       "tvTitle": "Venue TV Displays",
       "tvDesc": "Tablice wyników na żywo i automatyczne wywołania tarcz synchronizowane na dowolnym telewizorze, monitorze czy tablecie.",
       "nakkaTitle": "Zgodność z Nakka (n01)",
-      "nakkaDesc": "Oglądaj publiczne turnieje Nakka na żywo w czytelnym widoku lub importuj trwające zawody, by kontynuować je w Dartify."
+      "nakkaDesc": "Oglądaj publiczne turnieje Nakka na żywo w czytelnym widoku lub importuj trwające zawody, by kontynuować je w DartOS."
     },
     "heroScattered": {
       "tagline": "System operacyjny dla darta",
@@ -230,7 +230,7 @@
     },
     "nakkaCurated": {
       "tagline": "Most z ekosystemem Nakka (n01)",
-      "heading": "Oglądaj publiczne turnieje Nakka na żywo w Dartify",
+      "heading": "Oglądaj publiczne turnieje Nakka na żywo w DartOS",
       "subheading": "Przeglądaj aktywne turnieje gotowe do otwarcia od zaraz lub wklej link i śledź mecze bez logowania.",
       "openStreamBtn": "Otwórz transmisję",
       "liveBadge": "NA ŻYWO",
@@ -314,7 +314,7 @@
       "heading": "Pożegnaj tablicę kredową, kartki i arkusze Excela",
       "subheading": "Postaw na precyzję automatycznego silnika turniejowego stworzonego na realne warunki w lokalu.",
       "oldWayBadge": "Tradycyjnie",
-      "newWayBadge": "Z Dartify",
+      "newWayBadge": "Z DartOS",
       "card1Title": "Liczenie na tablicy",
       "card1Tag": "Silnik 0ms",
       "card2Title": "Silnik turniejowy",
@@ -340,11 +340,11 @@
     },
     "nakkaStrip": {
       "tagline": "Integracja z Nakka",
-      "heading": "Oglądaj dowolny turniej Nakka na żywo w Dartify",
+      "heading": "Oglądaj dowolny turniej Nakka na żywo w DartOS",
       "subheading": "Wklej link lub identyfikator turnieju, aby śledzić drabinki, rzuty i średnie na żywo bez logowania.",
       "placeholder": "Wpisz link lub identyfikator Nakka (np. t_...)",
       "openBtn": "Otwórz na żywo",
-      "importNotice": "Organizatorzy mogą również zaimportować trwające zawody i prowadzić je przy użyciu ekranów TV i tarcz Dartify.",
+      "importNotice": "Organizatorzy mogą również zaimportować trwające zawody i prowadzić je przy użyciu ekranów TV i tarcz DartOS.",
       "invalidInput": "Podaj poprawny adres URL lub identyfikator turnieju Nakka (np. t_...)"
     },
     "entryPoints": {
@@ -357,11 +357,11 @@
       "playerCta": "Przeglądaj zawody na żywo",
       "playerNotice": "Trenuj z botami na różnych poziomach lub dołączaj do turnieju kodem PIN."
     },
-    "footer": "Dartify Tournament Platform • Progresywna Aplikacja Webowa"
+    "footer": "DartOS Tournament Platform • Progresywna Aplikacja Webowa"
   },
   "Hub": {
-    "guestEyebrow": "Dartify • Tryb gościa",
-    "userEyebrow": "Centrum Dartify",
+    "guestEyebrow": "DartOS • Tryb gościa",
+    "userEyebrow": "Centrum DartOS",
     "guestTitle": "Centrum Gry i Turniejów",
     "userTitle": "Witaj, {name}",
     "guestSubtitle": "Graj z botem, licz mecze przy tarczy lub dołącz do turnieju — wszystkie narzędzia meczowe są dostępne od ręki.",
@@ -397,7 +397,7 @@
     "cardJoinTitle": "Dołącz do Turnieju",
     "cardJoinDesc": "Wpisz 4-literowy kod PIN lub zeskanuj kod QR z tarczy, aby dołączyć do lobby.",
     "cardJoinCta": "Wpisz PIN",
-    "cardTvTitle": "Dartify TV",
+    "cardTvTitle": "DartOS TV",
     "cardTvDesc": "Tablica arenna na telewizor w pubie, widok split-screen dla wielu tarcz i kibiców.",
     "cardTvCta": "Uruchom TV",
     "cardTournamentsTitle": "Baza Turniejów",
@@ -483,7 +483,7 @@
     "special": "Znak specjalny",
     "passwordsDoNotMatch": "Hasła nie są identyczne",
     "checkEmailTitle": "Sprawdź swoją skrzynkę e-mail",
-    "checkEmailDesc": "Wysłaliśmy link aktywacyjny na Twój adres e-mail. Kliknij go, aby potwierdzić konto i zacząć korzystać z Dartify.",
+    "checkEmailDesc": "Wysłaliśmy link aktywacyjny na Twój adres e-mail. Kliknij go, aby potwierdzić konto i zacząć korzystać z DartOS.",
     "didntReceive": "Nie otrzymałeś wiadomości e-mail?",
     "checkSpam": "Sprawdź folder spam lub kosz",
     "checkEmailCorrect": "Upewnij się, że wpisany adres e-mail był poprawny",
@@ -643,8 +643,8 @@
       "fetchError": "Nie udało się pobrać turniejów z Nakka.",
       "copyIdTooltip": "Kopiuj ID",
       "openInNakka": "Otwórz w Nakka",
-      "watchInDartify": "Oglądaj w Dartify",
-      "importToDartify": "Zaimportuj do Dartify",
+      "watchInDartify": "Oglądaj w DartOS",
+      "importToDartify": "Zaimportuj do DartOS",
       "import": "Importuj",
       "status": {
         "preparing": "Przygotowanie",
@@ -676,7 +676,7 @@
       "fetchError": "Nie udało się pobrać lig z Nakka.",
       "copyIdTooltip": "Kopiuj ID",
       "openInNakka": "Otwórz w Nakka",
-      "importLeagueBtn": "Importuj do Dartify",
+      "importLeagueBtn": "Importuj do DartOS",
       "import": "Importuj",
       "leagueBadge": "Liga Nakka"
     }
@@ -723,7 +723,7 @@
       "previewHeading": "Podgląd wydruku (A4 Poziomo)",
       "formatSingle": "Pojedyncza eliminacja",
       "formatDouble": "Podwójna eliminacja",
-      "documentSubtitle": "Drabinka Turniejowa Dartify",
+      "documentSubtitle": "Drabinka Turniejowa DartOS",
       "dateLabel": "Data",
       "playersLabel": "Uczestnicy",
       "winnerLabel": "Zwycięzca",
@@ -741,7 +741,7 @@
       "printBtn": "Drukuj / Pobierz PDF (A4 Pionowo)",
       "previewHeading": "Podgląd wydruku (A4 Pionowo)",
       "groupsCount": "{count, plural, one {1 grupa} few {# grupy} many {# grup} other {# grup}}",
-      "documentSubtitle": "Faza Grupowa Dartify",
+      "documentSubtitle": "Faza Grupowa DartOS",
       "groupsLabel": "Liczba grup",
       "dateLabel": "Data",
       "groupTitle": "Grupa {letter}",
@@ -757,7 +757,7 @@
       "tbd": "TBD"
     },
     "printableScorecard": {
-      "documentTitle": "Protokół Meczowy Dartify",
+      "documentTitle": "Protokół Meczowy DartOS",
       "defaultTournament": "Turniej Darta",
       "board": "Tarcza",
       "matchNumber": "Mecz #",
@@ -1636,7 +1636,7 @@
       "refreshNakkaHistory": "Synchronizuj Nakka",
       "nakkaSyncing": "Pobieranie historii meczów online z Nakka...",
       "nakkaSyncedLabel": "Połączono z {count, plural, one {# meczem online Nakka} few {# meczami online Nakka} other {# meczami online Nakka}}",
-      "nakkaSyncError": "Nie udało się teraz pobrać historii z Nakka. Wyświetlono lokalne mecze Dartify.",
+      "nakkaSyncError": "Nie udało się teraz pobrać historii z Nakka. Wyświetlono lokalne mecze DartOS.",
       "nakkaSyncProgress": "Pobieranie ({current}/{total})..."
     },
     "rosterFilter": {
@@ -2065,7 +2065,7 @@
       "linkCopied": "Skopiowano link",
       "openPanel": "Otwórz stację",
       "downloadSticker": "Pobierz naklejkę",
-      "stickerTitle": "DARTIFY SCOREKEEPER",
+      "stickerTitle": "DARTOS SCOREKEEPER",
       "stickerBoard": "TARCZA #{number}",
       "stickerInstruction1": "1. ZESKANUJ APARATEM PRZY TARCZY",
       "stickerInstruction2": "Wprowadź hasło poniżej, aby odblokować panel wpisywania punktów:",
@@ -2415,7 +2415,7 @@
       "invalidPassword": "Nieprawidłowe hasło turnieju. Spróbuj ponownie.",
       "checkInClosed": "Termin odprawy minął, a zapisy po terminie nie są dozwolone."
     },
-    "termsDisclaimer": "Dołączając, akceptujesz {terms} oraz {privacy} serwisu Dartify."
+    "termsDisclaimer": "Dołączając, akceptujesz {terms} oraz {privacy} serwisu DartOS."
   },
   "TV": {
     "startsAtPrefix": "Start: {date}",
@@ -2562,7 +2562,7 @@
     "scanToJoin": "Zeskanuj, aby dołączyć",
     "scanToFollow": "Zeskanuj, aby śledzić na żywo",
     "sponsor": "Sponsor",
-    "defaultSponsorText": "Dartify • System Zarządzania Turniejami Darta",
+    "defaultSponsorText": "DartOS • System Zarządzania Turniejami Darta",
     "defaultSponsorSubtext": "Wyniki na żywo na ekranach Twojego lokalu",
     "registeredPlayers": "Zapisani gracze ({count}/{max})",
     "noPlayersYet": "Czekamy na pierwszych graczy...",
@@ -2690,7 +2690,7 @@
     "noTournamentsFound": "Brak aktywnych turniejów",
     "noTournamentsDesc": "Utwórz lub uruchom turniej, aby przypisywać tarcze do stanowisk.",
     "signInToPair": "Zaloguj się jako organizator",
-    "signInToPairDesc": "Zaloguj się na konto organizatora w Dartify, aby przypisać tarcze do tego komputera.",
+    "signInToPairDesc": "Zaloguj się na konto organizatora w DartOS, aby przypisać tarcze do tego komputera.",
     "switchTournament": "Zmień turniej",
     "permanentBindingNote": "Zapamiętaj tę stację na stałe na tym komputerze",
     "stationListening": "Komputer czuwa i oczekuje na sygnał",
@@ -2880,14 +2880,14 @@
     "title": "Panel Gracza",
     "defaultPlayerName": "Gracz",
     "joinAnotherTournament": "Dołącz do turnieju",
-    "memberSince": "W Dartify od {date}",
+    "memberSince": "W DartOS od {date}",
     "publicProfile": "Profil publiczny",
     "shareProfile": "Udostępnij profil",
     "profileCopied": "Skopiowano link do profilu!",
     "editProfile": "Edytuj profil",
     "viewPublicProfile": "Zobacz profil publiczny",
     "backToMyDashboard": "Mój profil",
-    "publicStatsDesc": "Statystyki kariery i historia turniejów w Dartify.",
+    "publicStatsDesc": "Statystyki kariery i historia turniejów w DartOS.",
     "tabs": {
       "tournaments": "Moje turnieje",
       "publicTournaments": "Turnieje",
@@ -3003,7 +3003,7 @@
       "bestMatchAvg": "Najlepsza średnia meczu",
       "bestMatchAvgDesc": "rekord w pojedynczym meczu",
       "originAll": "Wszystkie",
-      "originDartify": "Dartify",
+      "originDartify": "DartOS",
       "originNakka": "Nakka",
       "formatAll": "Wszystkie formaty",
       "formatSingles": "Single",
@@ -3036,7 +3036,7 @@
       "clearBucket": "Wyczyść filtr okresu",
       "nakkaSyncing": "Pobieranie historii meczów online z Nakka...",
       "nakkaSyncedLabel": "Połączono z {count, plural, one {# meczem online Nakka} few {# meczami online Nakka} other {# meczami online Nakka}}",
-      "nakkaSyncError": "Nie udało się teraz pobrać historii z Nakka. Wyświetlono lokalne mecze Dartify.",
+      "nakkaSyncError": "Nie udało się teraz pobrać historii z Nakka. Wyświetlono lokalne mecze DartOS.",
       "refreshNakkaHistory": "Synchronizuj Nakka",
       "kpiAvg3": "Średnia 3 lotek",
       "kpiFirst9": "Śr. pierwszych 9",
@@ -3044,7 +3044,7 @@
       "kpiCheckoutPct": "Double %",
       "kpiAvgDartsLeg": "Śr. lotek / leg",
       "kpiMaximums": "180-tki",
-      "originComparisonSummary": "Dartify: {dartifyAvg} ({dartifyCount}) · Nakka: {nakkaAvg} ({nakkaCount})",
+      "originComparisonSummary": "DartOS: {dartifyAvg} ({dartifyCount}) · Nakka: {nakkaAvg} ({nakkaCount})",
       "oneDartAvgNote": "{oneDart} na lotkę · {visits} kolejek",
       "trendSectionTitle": "Trend formy",
       "resolutionLabel": "Grupowanie",
@@ -3151,7 +3151,7 @@
       "winLabel": "Wygrana",
       "lossLabel": "Porażka",
       "drawLabel": "Remis",
-      "originBadgeDartify": "Dartify",
+      "originBadgeDartify": "DartOS",
       "originBadgeNakka": "Nakka",
       "avgShort": "Śr.",
       "coShort": "Finisz",
@@ -3200,7 +3200,7 @@
       "identityDesc": "Twoje publiczne dane gracza, awatar i informacje kontaktowe",
       "clubAffiliationTitle": "Przynależność klubowa",
       "organizerAccessTitle": "Dostęp do konsoli organizatora",
-      "organizerAccessDesc": "Uprawnienia do zarządzania turniejami i ligami w Dartify",
+      "organizerAccessDesc": "Uprawnienia do zarządzania turniejami i ligami w DartOS",
       "nakkaSectionTitle": "Integracja z Nakka (n01)",
       "nakkaSectionDesc": "Połącz swoje konto n01 i zaimportuj statystyki rzutów oraz średnie",
       "nakkaIdLabel": "ID gracza, imię i nazwisko lub adres URL Nakka",
@@ -3230,7 +3230,7 @@
       "oneHundreds": "100+",
       "legsWon": "Wygrane legi",
       "matchesWon": "Wygrane mecze",
-      "updateNicknameOption": "Zaktualizuj mój pseudonim w Dartify na \"{name}\"",
+      "updateNicknameOption": "Zaktualizuj mój pseudonim w DartOS na \"{name}\"",
       "nakkaImportSuccess": "Statystyki Nakka zostały pomyślnie zaimportowane i powiązane!",
       "nakkaUnlinkSuccess": "Konto Nakka zostało odłączone.",
       "nakkaNotFound": "Nie znaleziono statystyk gracza w Nakka. Sprawdź identyfikator lub adres URL.",
@@ -3245,7 +3245,7 @@
     },
     "organizerSection": {
       "title": "Dostęp do konsoli organizatora",
-      "subtitle": "Organizuj turnieje, ligi i zarządzaj lokalami w Dartify",
+      "subtitle": "Organizuj turnieje, ligi i zarządzaj lokalami w DartOS",
       "applyBtn": "Wnioskuj o dostęp organizatora",
       "reapplyBtn": "Złóż wniosek ponownie",
       "goToConsoleBtn": "Panel organizatora",
@@ -3634,13 +3634,13 @@
       "title": "Prawne i prywatność",
       "desc": "Zapoznaj się z regulaminem świadczenia usług, polityką prywatności i danymi administratora.",
       "termsCardTitle": "Regulamin serwisu",
-      "termsCardDesc": "Zasady korzystania z systemu zarządzania turniejami i elektronicznego liczenia punktów Dartify.",
+      "termsCardDesc": "Zasady korzystania z systemu zarządzania turniejami i elektronicznego liczenia punktów DartOS.",
       "privacyCardTitle": "Polityka prywatności",
       "privacyCardDesc": "Jak przetwarzamy dane użytkowników, wyniki turniejowe, pliki cookies oraz Twoje prawa RODO.",
       "readTerms": "Przeczytaj regulamin",
       "readPrivacy": "Przeczytaj politykę prywatności",
       "dataController": "Administrator danych",
-      "dataControllerDesc": "Serwis Dartify prowadzony jest przez: Paweł Chochura (Androidable), Hadle Szklarskie 374, NIP: 5170429526.",
+      "dataControllerDesc": "Serwis DartOS prowadzony jest przez: Paweł Chochura (Androidable), Hadle Szklarskie 374, NIP: 5170429526.",
       "contactDPO": "W sprawach ochrony danych osobowych lub żądań usunięcia danych napisz do nas:",
       "contactEmail": "dartify.contact+privacy@gmail.com"
     }
@@ -3763,7 +3763,7 @@
     }
   },
   "Leagues": {
-    "title": "Ligi Dartify",
+    "title": "Ligi DartOS",
     "subtitle": "Rozgrywki sezonowe, wielotygodniowe tabele i mistrzostwa pubowe",
     "availableLeagues": "Dostępne ligi",
     "searchPlaceholder": "Szukaj po nazwie ligi, opisie lub skrócie...",
@@ -3894,9 +3894,9 @@
     "creating": "Tworzenie...",
     "privacyMismatchModalTitle": "Niezgodność statusu prywatności",
     "privateTournInPublicLeagueTitle": "Prywatny turniej w publicznej lidze",
-    "privateTournInPublicLeagueDesc": "Łączysz prywatny turniej z ligą publiczną.\n\nZgodnie z zasadami prywatności Dartify:\n• Punkty i pozycje graczy będą publicznie wliczane do tabeli ligowej.\n• W terminarzu ligi runda będzie oznaczona jako zablokowana „Runda prywatna”, chroniąc drabinkę i listę graczy.",
+    "privateTournInPublicLeagueDesc": "Łączysz prywatny turniej z ligą publiczną.\n\nZgodnie z zasadami prywatności DartOS:\n• Punkty i pozycje graczy będą publicznie wliczane do tabeli ligowej.\n• W terminarzu ligi runda będzie oznaczona jako zablokowana „Runda prywatna”, chroniąc drabinkę i listę graczy.",
     "publicTournInPrivateLeagueTitle": "Publiczny turniej w prywatnej lidze",
-    "publicTournInPrivateLeagueDesc": "Łączysz publiczny turniej z ligą prywatną.\n\nZgodnie z zasadami prywatności Dartify:\n• Turniej pozostaje publiczny i widoczny na liście /join dla wszystkich.\n• Przynależność do prywatnej ligi będzie ukryta przed widzami i widoczna tylko dla zarejestrowanych uczestników.",
+    "publicTournInPrivateLeagueDesc": "Łączysz publiczny turniej z ligą prywatną.\n\nZgodnie z zasadami prywatności DartOS:\n• Turniej pozostaje publiczny i widoczny na liście /join dla wszystkich.\n• Przynależność do prywatnej ligi będzie ukryta przed widzami i widoczna tylko dla zarejestrowanych uczestników.",
     "proceedWithLink": "Połącz mimo to",
     "privateRoundBadge": "Runda prywatna",
     "viewPrivateRound": "Runda prywatna",
@@ -3958,7 +3958,7 @@
     "importWholeNakka": {
       "button": "Import z Nakka",
       "dialogTitle": "Importuj całą ligę z Nakka (n01)",
-      "dialogDesc": "Wprowadź publiczny link lub identyfikator ligi Nakka (n01), aby zaimportować jej pełną strukturę, terminarz, system punktowy oraz statystyki graczy bezpośrednio do Dartify.",
+      "dialogDesc": "Wprowadź publiczny link lub identyfikator ligi Nakka (n01), aby zaimportować jej pełną strukturę, terminarz, system punktowy oraz statystyki graczy bezpośrednio do DartOS.",
       "inputLabel": "Link lub identyfikator ligi Nakka (n01)",
       "inputPlaceholder": "np. lg_mNSD_5050 lub https://n01darts.com/n01/league/portal.php?lgid=...",
       "fetchBtn": "Pobierz dane",
@@ -3982,7 +3982,7 @@
       "participantsCount": "graczy",
       "importTournamentsCheckboxLabel": "Zaimportuj również powiązane turnieje z meczami i drabinkami",
       "importTournamentsCheckboxDesc": "Pobierze wszystkie powiązane turnieje z Nakka i automatycznie połączy je z poszczególnymi kolejkami ligi.",
-      "confirmBtn": "Zaimportuj ligę do Dartify",
+      "confirmBtn": "Zaimportuj ligę do DartOS",
       "creating": "Importowanie ligi..."
     }
   },
@@ -4118,9 +4118,9 @@
   },
   "Legal": {
     "pageTitlePrivacy": "Polityka prywatności",
-    "pageDescPrivacy": "W jaki sposób Dartify gromadzi, wykorzystuje i chroni Twoje dane osobowe, wyniki turniejowe i sesje urządzeń.",
+    "pageDescPrivacy": "W jaki sposób DartOS gromadzi, wykorzystuje i chroni Twoje dane osobowe, wyniki turniejowe i sesje urządzeń.",
     "pageTitleTerms": "Regulamin serwisu",
-    "pageDescTerms": "Zasady i warunki korzystania z platformy organizatora turniejów oraz elektronicznej tarczy Dartify.",
+    "pageDescTerms": "Zasady i warunki korzystania z platformy organizatora turniejów oraz elektronicznej tarczy DartOS.",
     "lastUpdated": "Ostatnia aktualizacja: Listopad 2026",
     "tableOfContents": "Spis treści",
     "backToHome": "Strona główna",
@@ -4194,14 +4194,14 @@
     "highestCheckout": "Najwyższe wyzerowanie",
     "mprLabel": "Trafienia na rundę (MPR)",
     "finalPoints": "Punkty",
-    "claimMatchTitle": "Zapisz w profilu Dartify",
+    "claimMatchTitle": "Zapisz w profilu DartOS",
     "claimMatchDescGuest": "Zaloguj się lub zarejestruj, aby przypisać ten mecz do swojego konta.",
     "claimMatchDescLoggedIn": "Zapisz ten mecz i jego statystyki w swoim profilu gracza.",
     "saveToProfile": "Zapisz w profilu",
     "linkAccount": "Połącz konto",
     "saved": "Zapisano",
     "matchClaimedSuccess": "Mecz zapisany w profilu",
-    "matchClaimedSuccessDesc": "Ten mecz został pomyślnie dopisany do Twojego konta Dartify.",
+    "matchClaimedSuccessDesc": "Ten mecz został pomyślnie dopisany do Twojego konta DartOS.",
     "newMatch": "Nowy mecz",
     "rematch": "Rewanż",
     "matchNotFoundTitle": "Nie znaleziono meczu",
@@ -4211,7 +4211,7 @@
   "NakkaViewer": {
     "headerContext": "Podgląd Nakka na żywo",
     "title": "Oglądaj dowolny mecz Nakka (n01) na żywo",
-    "description": "Wklej link do turnieju lub meczu Nakka, aby śledzić wyniki, drabinki i rzuty na żywo w Dartify bez opóźnień.",
+    "description": "Wklej link do turnieju lub meczu Nakka, aby śledzić wyniki, drabinki i rzuty na żywo w DartOS bez opóźnień.",
     "placeholder": "https://n01darts.com/n01/tournament/comp.php?id=... lub t_...",
     "openBtn": "Otwórz",
     "invalidUrl": "Wprowadź prawidłowy link lub identyfikator turnieju/meczu Nakka (n01).",

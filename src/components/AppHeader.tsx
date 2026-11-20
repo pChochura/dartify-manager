@@ -35,7 +35,7 @@ import { lockPageScroll } from '@/lib/browser/scroll-lock';
 
 export function BrandLink({
   href = '/',
-  label = 'Dartify',
+  label = 'DartOS',
   className,
 }: {
   href?: string;
