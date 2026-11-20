@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createInitialMatchSession,
   reduceMatchSession,
+  sessionThrowFromRow,
   sessionThrowToRow,
   sessionStateToMatchRow,
   type MatchSessionState,
@@ -363,8 +364,6 @@ export function useStationController({
     if (!isDoubles || !session) return null;
     const currentLegThrows = session.throws.filter((th) => th.legNumber === session.currentLeg);
     const throwsInLeg = currentLegThrows.length;
-    const currentActiveTeamId = session.currentTurnPlayerId || session.player1Id || '';
-    const teamThrows = session.throws.filter((th) => th.playerId === currentActiveTeamId).length;
     const starterTeamId = session.starterPlayerId || session.player1Id || '';
 
     const p1 = {
@@ -382,7 +381,7 @@ export function useStationController({
       starterTeamId,
       legNumber: session.currentLeg,
       throwsInCurrentLeg: throwsInLeg,
-      cumulativeMatchThrows: teamThrows,
+      cumulativeMatchThrows: session.throws.length,
       rotationMode,
       pair1: p1,
       pair2: p2,
@@ -403,6 +402,7 @@ export function useStationController({
         dartsThrown,
       });
       setSession(res.state);
+      sessionRef.current = res.state;
     },
     []
   );
@@ -474,7 +474,63 @@ export function useStationController({
       const res = await syncMatchSnapshotAction(payload);
       if (res.success) {
         setIsOffline(false);
+        if (res.code === 'SYNCED') {
+          lastSyncedVersionRef.current = versionToSync;
+        } else if (res.code === 'OUTDATED_VERSION') {
+          lastSyncedVersionRef.current = Math.max(versionToSync, res.currentServerVersion ?? versionToSync);
+          void fetchMatchSnapshotClient(cur.matchId).then((snap) => {
+            if (!snap.match) return;
+            const serverThrows = (snap.throws || []).map(sessionThrowFromRow);
+            const serverVer = snap.match.station_version != null ? Number(snap.match.station_version) : 0;
+            setSession((prev) => {
+              if (!prev) return null;
+              const nextState = {
+                ...prev,
+                player1Score: snap.match!.player1_score,
+                player2Score: snap.match!.player2_score,
+                player1LegsWon: snap.match!.player1_legs_won,
+                player2LegsWon: snap.match!.player2_legs_won,
+                currentLeg: snap.match!.current_leg,
+                currentTurnPlayerId: snap.match!.current_turn_player_id || prev.currentTurnPlayerId,
+                currentThrowerSlot: (snap.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+                starterPlayerId: snap.match!.starter_player_id || prev.starterPlayerId,
+                stationVersion: Math.max(prev.stationVersion, serverVer),
+                throws: serverThrows.length > 0 ? serverThrows : prev.throws,
+              };
+              sessionRef.current = nextState;
+              return nextState;
+            });
+          });
+        }
+      } else if (res.code === 'LEASE_SUPERSEDED') {
         lastSyncedVersionRef.current = versionToSync;
+        void fetchMatchSnapshotClient(cur.matchId).then((snap) => {
+          if (!snap.match) return;
+          const serverThrows = (snap.throws || []).map(sessionThrowFromRow);
+          const serverVer = snap.match.station_version != null ? Number(snap.match.station_version) : 0;
+          const serverEpoch = snap.match.station_lease_epoch != null ? Number(snap.match.station_lease_epoch) : 1;
+          setSession((prev) => {
+            if (!prev) return null;
+            const nextState = {
+              ...prev,
+              leaseEpoch: serverEpoch,
+              stationSessionId: snap.match!.station_session_id || prev.stationSessionId,
+              activeStationName: snap.match!.active_station_name ?? null,
+              player1Score: snap.match!.player1_score,
+              player2Score: snap.match!.player2_score,
+              player1LegsWon: snap.match!.player1_legs_won,
+              player2LegsWon: snap.match!.player2_legs_won,
+              currentLeg: snap.match!.current_leg,
+              currentTurnPlayerId: snap.match!.current_turn_player_id || prev.currentTurnPlayerId,
+              currentThrowerSlot: (snap.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+              starterPlayerId: snap.match!.starter_player_id || prev.starterPlayerId,
+              stationVersion: Math.max(prev.stationVersion, serverVer),
+              throws: serverThrows.length > 0 ? serverThrows : prev.throws,
+            };
+            sessionRef.current = nextState;
+            return nextState;
+          });
+        });
       }
     } catch {
       setIsOffline(true);
@@ -803,23 +859,27 @@ export function useStationController({
               return;
             }
 
-            setSession((prev) => {
-              if (!prev) return null;
-              return {
-                ...prev,
-                player1Score: updatedMatch.player1_score,
-                player2Score: updatedMatch.player2_score,
-                player1LegsWon: updatedMatch.player1_legs_won,
-                player2LegsWon: updatedMatch.player2_legs_won,
-                currentLeg: updatedMatch.current_leg,
-                currentTurnPlayerId: updatedMatch.current_turn_player_id || prev.currentTurnPlayerId,
-                currentThrowerSlot: (updatedMatch.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
-                starterPlayerId: updatedMatch.starter_player_id || prev.starterPlayerId,
-                stationVersion: Math.max(
-                  prev.stationVersion,
-                  serverVer
-                ),
-              };
+            void fetchMatchSnapshotClient(updatedMatch.id).then((snap) => {
+              const serverThrows = (snap.throws || []).map(sessionThrowFromRow);
+              setSession((prev) => {
+                if (!prev) return null;
+                const nextState = {
+                  ...prev,
+                  player1Score: updatedMatch.player1_score,
+                  player2Score: updatedMatch.player2_score,
+                  player1LegsWon: updatedMatch.player1_legs_won,
+                  player2LegsWon: updatedMatch.player2_legs_won,
+                  currentLeg: updatedMatch.current_leg,
+                  currentTurnPlayerId: updatedMatch.current_turn_player_id || prev.currentTurnPlayerId,
+                  currentThrowerSlot: (updatedMatch.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+                  starterPlayerId: updatedMatch.starter_player_id || prev.starterPlayerId,
+                  stationVersion: Math.max(prev.stationVersion, serverVer),
+                  throws: serverThrows.length > 0 ? serverThrows : prev.throws,
+                };
+                sessionRef.current = nextState;
+                return nextState;
+              });
+              lastSyncedVersionRef.current = Math.max(lastSyncedVersionRef.current, serverVer);
             });
           }
         }
@@ -1030,6 +1090,7 @@ export function useStationController({
     }
 
     setSession(res.state);
+    sessionRef.current = res.state;
     setBustAlert({
       restoredScore: activeScore,
       playerNickname: activePlayerName,
@@ -1084,6 +1145,7 @@ export function useStationController({
 
       triggerHaptic(20);
       setSession(res.state);
+      sessionRef.current = res.state;
       if (res.state.throws[0]) {
         throwExpressionMapRef.current.set(res.state.throws[0].id, {
           rawExpression: inputScore || String(raw),
@@ -1174,8 +1236,10 @@ export function useStationController({
     triggerHaptic(20);
     setRedoStack([]); // Committing an out-of-order past throw edit resets the redo queue (Option 1)
     setSession(res.state);
+    sessionRef.current = res.state;
+    void flushSync();
     return true;
-  }, []);
+  }, [flushSync]);
 
   const setStarter = useCallback(
     (starter: string | number) => {
@@ -1518,6 +1582,7 @@ export function useStationController({
 
       triggerHaptic(20);
       setSession(res.state);
+      sessionRef.current = res.state;
       setRedoStack([]);
 
       if (res.event) {

@@ -93,6 +93,10 @@ interface MatchScorerClientProps {
   backHref?: string;
   returnHref?: string;
   onMatchFinalized?: () => void;
+  isInitiallyAuthorized?: boolean;
+  isOrganizer?: boolean;
+  isParticipant?: boolean;
+  participantPlayerId?: string | null;
 }
 
 export function MatchScorerClient({
@@ -109,6 +113,10 @@ export function MatchScorerClient({
   backHref,
   returnHref,
   onMatchFinalized,
+  isInitiallyAuthorized = false,
+  isOrganizer = false,
+  isParticipant = false,
+  participantPlayerId = null,
 }: MatchScorerClientProps) {
   const router = useRouter();
   const t = useTranslations('MatchScorer');
@@ -283,6 +291,10 @@ export function MatchScorerClient({
     initialThrows,
     returnHref,
     onMatchFinalized,
+    isInitiallyAuthorized,
+    isOrganizer,
+    isParticipant,
+    participantPlayerId,
   });
 
   useMatchKeyboardInput({

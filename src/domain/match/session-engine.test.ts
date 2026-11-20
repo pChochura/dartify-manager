@@ -120,11 +120,35 @@ describe('session-engine', () => {
         thrower_slot: 1,
         created_at: '2026-10-29T10:00:00.000Z',
       };
-      // When initialThrows contains p1's throw, the turn should automatically be p2
+      // When initialThrows contains p1's throw mid-leg, the turn should automatically be p2
       const state = createTestState({
         initialTurnPlayerId: undefined,
         initialThrows: [p1Throw],
       });
+      expect(state.currentTurnPlayerId).toBe('p2');
+    });
+
+    it('alternates leg starter correctly when the latest throw was a leg checkout', () => {
+      // Player 2 checked out Leg 1 (score_after: 0). Leg 2 must start with Player 2 (even leg)
+      const p2Checkout: ThrowRow = {
+        id: 'th-checkout',
+        match_id: 'm-1',
+        player_id: 'p2',
+        leg_number: 1,
+        round_number: 3,
+        score_before: 32,
+        points_scored: 32,
+        score_after: 0,
+        is_bust: false,
+        thrower_slot: 1,
+        created_at: '2026-10-29T10:05:00.000Z',
+      };
+      const state = createTestState({
+        starterPlayerId: 'p1',
+        initialTurnPlayerId: undefined,
+        initialThrows: [p2Checkout],
+      });
+      // In Leg 2, starter alternates to Player 2 (even leg)
       expect(state.currentTurnPlayerId).toBe('p2');
     });
   });

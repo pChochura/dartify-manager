@@ -13,6 +13,7 @@ export interface UseMatchSessionSyncOptions {
   isAuthoritative?: boolean;
   isPendingFinalizeConfirmation?: boolean;
   onSyncSuccess?: (version: number) => void;
+  onOutdatedVersion?: (serverVersion: number) => void;
   onLeaseSuperseded?: (serverEpoch: number, stationName: string | null) => void;
   debounceMs?: number;
 }
@@ -55,6 +56,7 @@ export function useMatchSessionSync({
   isAuthoritative = true,
   isPendingFinalizeConfirmation = false,
   onSyncSuccess,
+  onOutdatedVersion,
   onLeaseSuperseded,
   debounceMs = 400,
 }: UseMatchSessionSyncOptions) {
@@ -113,6 +115,7 @@ export function useMatchSessionSync({
           onSyncSuccess?.(versionToSync);
         } else if (res.code === 'OUTDATED_VERSION' && res.currentServerVersion != null) {
           setLastSyncedVersion(Math.max(versionToSync, res.currentServerVersion));
+          onOutdatedVersion?.(res.currentServerVersion);
         }
       } else if (res.code === 'LEASE_SUPERSEDED') {
         // Displaced writer: align synced version to drop pendingSync block and notify handler
@@ -131,7 +134,7 @@ export function useMatchSessionSync({
         flushSync();
       }
     }
-  }, [lastSyncedVersion, onSyncSuccess, onLeaseSuperseded]);
+  }, [lastSyncedVersion, onSyncSuccess, onOutdatedVersion, onLeaseSuperseded]);
 
   // Schedule instant LAN emit + debounced cloud sync on station version increment
   useEffect(() => {

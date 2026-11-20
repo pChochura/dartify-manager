@@ -63,6 +63,10 @@ export interface UseMatchScorerOptions {
   initialThrows: ThrowRow[];
   returnHref?: string;
   onMatchFinalized?: () => void;
+  isOrganizer?: boolean;
+  isParticipant?: boolean;
+  participantPlayerId?: string | null;
+  isInitiallyAuthorized?: boolean;
 }
 
 export function useMatchScorer({
@@ -73,6 +77,10 @@ export function useMatchScorer({
   initialThrows,
   returnHref,
   onMatchFinalized,
+  isOrganizer = false,
+  isParticipant = false,
+  participantPlayerId = null,
+  isInitiallyAuthorized = false,
 }: UseMatchScorerOptions) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -164,7 +172,17 @@ export function useMatchScorer({
     }
   }, [initialMatch.id, isAdHoc, tournament.id]);
 
-  const isViewerMode = !isAdHoc && Boolean(
+  const isParticipantUser = Boolean(
+    isParticipant ||
+    isOrganizer ||
+    isInitiallyAuthorized ||
+    (participantPlayerId &&
+      (participantPlayerId === initialMatch.player1_id ||
+        participantPlayerId === initialMatch.player2_id ||
+        participantPlayerId === initialMatch.referee_id))
+  );
+
+  const isViewerMode = !isAdHoc && !isParticipantUser && Boolean(
     session.stationSessionId &&
     session.stationSessionId !== localSessionId &&
     session.status !== 'completed' &&
@@ -328,6 +346,10 @@ export function useMatchScorer({
     session,
     isAuthoritative: !isViewerMode,
     isPendingFinalizeConfirmation: Boolean(matchWonData),
+    onOutdatedVersion: () => {
+      // Local version was behind or concurrent with server; catch up to cloud authoritative snapshot
+      void resyncFromServerRef.current({ force: true });
+    },
     onLeaseSuperseded: (serverEpoch, stationName) => {
       triggerHaptic(50);
       setSession((prev) => ({
@@ -398,8 +420,6 @@ export function useMatchScorer({
   const doublesTurn = useMemo(() => {
     if (!isDoubles) return null;
     const throwsInLeg = session.throws.filter((th) => th.legNumber === session.currentLeg).length;
-    const currentActiveTeamId = session.currentTurnPlayerId || session.player1Id || '';
-    const teamThrows = session.throws.filter((th) => th.playerId === currentActiveTeamId).length;
     const starterTeamId = session.starterPlayerId || session.player1Id || '';
 
     const p1 = {
@@ -417,7 +437,7 @@ export function useMatchScorer({
       starterTeamId,
       legNumber: session.currentLeg,
       throwsInCurrentLeg: throwsInLeg,
-      cumulativeMatchThrows: teamThrows,
+      cumulativeMatchThrows: session.throws.length,
       rotationMode,
       pair1: p1,
       pair2: p2,
@@ -444,7 +464,7 @@ export function useMatchScorer({
 
     const isTakeover =
       serverEpoch > current.leaseEpoch ||
-      Boolean(snapshot.match.station_session_id && snapshot.match.station_session_id !== localSessionId);
+      (!isParticipantUser && Boolean(snapshot.match.station_session_id && snapshot.match.station_session_id !== localSessionId));
     const isExternalReset =
       snapshot.match.status === 'completed' ||
       snapshot.match.status === 'walkover' ||
@@ -472,64 +492,76 @@ export function useMatchScorer({
     }
 
     if (isTakeover || (options?.force && !isLocalAhead)) {
-      setSession((prev) => ({
-        ...prev,
-        status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
-        player1Score: snapshot.match!.player1_score,
-        player2Score: snapshot.match!.player2_score,
-        player1LegsWon: snapshot.match!.player1_legs_won,
-        player2LegsWon: snapshot.match!.player2_legs_won,
-        currentLeg: snapshot.match!.current_leg,
-        currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
-        currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
-        starterPlayerId: snapshot.match!.starter_player_id || prev.starterPlayerId,
-        stationVersion: serverVer,
-        leaseEpoch: serverEpoch,
-        stationSessionId: snapshot.match!.station_session_id || prev.stationSessionId,
-        activeStationName: snapshot.match!.active_station_name ?? null,
-        throws: (snapshot.throws || []).map((th) => sessionThrowFromRow(th as unknown as ThrowRow)),
-      }));
+      setSession((prev) => {
+        const next = {
+          ...prev,
+          status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
+          player1Score: snapshot.match!.player1_score,
+          player2Score: snapshot.match!.player2_score,
+          player1LegsWon: snapshot.match!.player1_legs_won,
+          player2LegsWon: snapshot.match!.player2_legs_won,
+          currentLeg: snapshot.match!.current_leg,
+          currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
+          currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+          starterPlayerId: snapshot.match!.starter_player_id || prev.starterPlayerId,
+          stationVersion: serverVer,
+          leaseEpoch: serverEpoch,
+          stationSessionId: snapshot.match!.station_session_id || prev.stationSessionId,
+          activeStationName: snapshot.match!.active_station_name ?? null,
+          throws: (snapshot.throws || []).map((th) => sessionThrowFromRow(th as unknown as ThrowRow)),
+        };
+        sessionRef.current = next;
+        return next;
+      });
       sync.resetSyncedVersion(serverVer);
       return;
     }
 
     if (isExternalReset) {
-      setSession((prev) => ({
-        ...prev,
-        status: snapshot.match!.status as MatchSessionState['status'],
-        stationVersion: Math.max(prev.stationVersion, serverVer),
-      }));
+      setSession((prev) => {
+        const next = {
+          ...prev,
+          status: snapshot.match!.status as MatchSessionState['status'],
+          stationVersion: Math.max(prev.stationVersion, serverVer),
+        };
+        sessionRef.current = next;
+        return next;
+      });
       sync.resetSyncedVersion(Math.max(current.stationVersion, serverVer));
       return;
     }
 
     // The active master station is authoritative for scores & throws; never overwrite with older/equal server snapshot
-    if (isMasterWriter) {
+    if (isMasterWriter && !isParticipantUser) {
       return;
     }
 
-    // Viewer station: catch up to master if server has advanced
+    // Viewer station or peer participant station: catch up to cloud if server has advanced
     if (serverVer > current.stationVersion || serverEpoch > current.leaseEpoch) {
-      setSession((prev) => ({
-        ...prev,
-        status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
-        player1Score: snapshot.match!.player1_score,
-        player2Score: snapshot.match!.player2_score,
-        player1LegsWon: snapshot.match!.player1_legs_won,
-        player2LegsWon: snapshot.match!.player2_legs_won,
-        currentLeg: snapshot.match!.current_leg,
-        currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
-        currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
-        starterPlayerId: snapshot.match!.starter_player_id || prev.starterPlayerId,
-        stationVersion: serverVer,
-        leaseEpoch: serverEpoch,
-        stationSessionId: snapshot.match!.station_session_id || prev.stationSessionId,
-        activeStationName: snapshot.match!.active_station_name ?? null,
-        throws: (snapshot.throws || []).map((th) => sessionThrowFromRow(th as unknown as ThrowRow)),
-      }));
+      setSession((prev) => {
+        const next = {
+          ...prev,
+          status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
+          player1Score: snapshot.match!.player1_score,
+          player2Score: snapshot.match!.player2_score,
+          player1LegsWon: snapshot.match!.player1_legs_won,
+          player2LegsWon: snapshot.match!.player2_legs_won,
+          currentLeg: snapshot.match!.current_leg,
+          currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
+          currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+          starterPlayerId: snapshot.match!.starter_player_id || prev.starterPlayerId,
+          stationVersion: serverVer,
+          leaseEpoch: serverEpoch,
+          stationSessionId: snapshot.match!.station_session_id || prev.stationSessionId,
+          activeStationName: snapshot.match!.active_station_name ?? null,
+          throws: (snapshot.throws || []).map((th) => sessionThrowFromRow(th as unknown as ThrowRow)),
+        };
+        sessionRef.current = next;
+        return next;
+      });
       sync.resetSyncedVersion(serverVer);
     }
-  }, [sync, localSessionId, isAdHoc]);
+  }, [sync, localSessionId, isAdHoc, isParticipantUser]);
   resyncFromServerRef.current = resyncFromServer;
 
   useEffect(() => {
@@ -824,7 +856,7 @@ export function useMatchScorer({
 
   // Start match handler for calling matches (0ms local transition)
   const handleStartMatch = async () => {
-    if (session.status !== 'calling' || isStartingMatch) return;
+    if (sessionRef.current.status !== 'calling' || isStartingMatch) return;
     if (isViewerMode) {
       setShowTakeOverDialog(true);
       return;
@@ -833,7 +865,8 @@ export function useMatchScorer({
     setErrorMessage(null);
     triggerHaptic(20);
 
-    const res = reduceMatchSession(session, { type: 'START_MATCH' });
+    const res = reduceMatchSession(sessionRef.current, { type: 'START_MATCH' });
+    sessionRef.current = res.state;
     setSession(res.state);
     setIsStartingMatch(false);
   };
@@ -859,14 +892,17 @@ export function useMatchScorer({
 
     setErrorMessage(null);
     triggerHaptic(15);
-    const activeScoreBefore = activeScore;
-    const activePlayerName = activePlayer?.nickname || 'Player';
+    const curSession = sessionRef.current;
+    const isP1 = (curSession.currentTurnPlayerId || curSession.player1Id) === curSession.player1Id;
+    const activeScoreBefore = isP1 ? curSession.player1Score : curSession.player2Score;
+    const currentActivePlayer = isP1 ? player1 : player2;
+    const activePlayerName = currentActivePlayer?.nickname || 'Player';
     const submittedExpression = inputScore;
     const submittedMode = inputColumn;
     setInputScore('');
     setInputColumn('scored');
 
-    const res = reduceMatchSession(session, {
+    const res = reduceMatchSession(curSession, {
       type: 'RECORD_THROW',
       points: enteredNum,
     });
@@ -886,6 +922,7 @@ export function useMatchScorer({
     // Submitting a new score creates a new timeline branch, resetting forward redo queue
     setRedoStack([]);
 
+    sessionRef.current = res.state;
     setSession(res.state);
 
     if (res.event) {
@@ -958,8 +995,9 @@ export function useMatchScorer({
     setErrorMessage(null);
     triggerHaptic(15);
 
-    const variant = resolveCricketVariant(session.gameMode);
-    const res = reduceMatchSession(session, {
+    const curSession = sessionRef.current;
+    const variant = resolveCricketVariant(curSession.gameMode);
+    const res = reduceMatchSession(curSession, {
       type: 'RECORD_CRICKET_TURN',
       darts,
       variant,
@@ -972,6 +1010,7 @@ export function useMatchScorer({
     }
 
     setRedoStack([]);
+    sessionRef.current = res.state;
     setSession(res.state);
 
     if (res.event) {
@@ -1007,11 +1046,14 @@ export function useMatchScorer({
     if (isBotTurn) return;
     setErrorMessage(null);
     triggerHaptic(30);
-    const activeScoreBefore = activeScore;
-    const activePlayerName = activePlayer?.nickname || 'Player';
+    const curSession = sessionRef.current;
+    const isP1 = (curSession.currentTurnPlayerId || curSession.player1Id) === curSession.player1Id;
+    const activeScoreBefore = isP1 ? curSession.player1Score : curSession.player2Score;
+    const currentActivePlayer = isP1 ? player1 : player2;
+    const activePlayerName = currentActivePlayer?.nickname || 'Player';
     setInputScore('');
 
-    const res = reduceMatchSession(session, {
+    const res = reduceMatchSession(curSession, {
       type: 'RECORD_THROW',
       points: 0,
       isManualBust: true,
@@ -1022,6 +1064,7 @@ export function useMatchScorer({
       return;
     }
 
+    sessionRef.current = res.state;
     setSession(res.state);
     setBustAlert({
       restoredScore: activeScore,
@@ -1154,9 +1197,10 @@ export function useMatchScorer({
       clearTimeout(botTimeoutRef.current);
       botTimeoutRef.current = null;
     }
-    if (session.throws.length === 0) return;
+    const curSession = sessionRef.current;
+    if (curSession.throws.length === 0) return;
 
-    const throwToUndo = session.throws[0];
+    const throwToUndo = curSession.throws[0];
     const meta = throwToUndo ? throwExpressionMapRef.current.get(throwToUndo.id) : undefined;
 
     isUndoingRef.current = true;
@@ -1165,7 +1209,7 @@ export function useMatchScorer({
       setErrorMessage(null);
       triggerHaptic(20);
 
-      const res = reduceMatchSession(session, { type: 'UNDO_LAST_THROW' });
+      const res = reduceMatchSession(curSession, { type: 'UNDO_LAST_THROW' });
       if (res.error) {
         setErrorMessage(res.error);
         return;
@@ -1183,6 +1227,7 @@ export function useMatchScorer({
         ]);
       }
 
+      sessionRef.current = res.state;
       setSession(res.state);
       setLegWonData(null);
       setMatchWonData(null);
@@ -1217,8 +1262,9 @@ export function useMatchScorer({
     const [nextRedo, ...remaining] = redoStack;
     setRedoStack(remaining);
 
+    const curSession = sessionRef.current;
     // Commit the undone throw back into the match session
-    const res = reduceMatchSession(session, {
+    const res = reduceMatchSession(curSession, {
       type: 'RECORD_THROW',
       points: nextRedo.points,
     });
@@ -1236,6 +1282,7 @@ export function useMatchScorer({
       });
     }
 
+    sessionRef.current = res.state;
     setSession(res.state);
 
     // If there is another undone throw forward in the queue, forward-fill the newly focused input
@@ -1301,8 +1348,9 @@ export function useMatchScorer({
     }
     setErrorMessage(null);
     triggerHaptic(15);
+    const curSession = sessionRef.current;
 
-    const res = reduceMatchSession(session, {
+    const res = reduceMatchSession(curSession, {
       type: 'EDIT_THROW',
       throwId,
       newPoints: points,
@@ -1316,6 +1364,7 @@ export function useMatchScorer({
 
     // Committing an out-of-order past throw edit resets the redo queue (Option 1)
     setRedoStack([]);
+    sessionRef.current = res.state;
     setSession(res.state);
     return true;
   };
@@ -1560,7 +1609,8 @@ export function useMatchScorer({
 
   // Starter Selection Handler (0ms instant local transition)
   const handleSetStarter = async (starterPlayerId: string) => {
-    if (isSettingStarter || session.throws.length > 0) return;
+    const cur = sessionRef.current;
+    if (isSettingStarter || cur.throws.length > 0) return;
     if (isViewerMode) {
       setShowTakeOverDialog(true);
       return;
@@ -1569,7 +1619,7 @@ export function useMatchScorer({
     setErrorMessage(null);
     triggerHaptic(15);
 
-    const res = reduceMatchSession(session, {
+    const res = reduceMatchSession(cur, {
       type: 'SET_STARTER',
       starterPlayerId,
     });
@@ -1578,6 +1628,7 @@ export function useMatchScorer({
       setErrorMessage(res.error);
       triggerHaptic(50);
     } else {
+      sessionRef.current = res.state;
       setSession(res.state);
     }
     setIsSettingStarter(false);
@@ -1594,8 +1645,9 @@ export function useMatchScorer({
     }
     setIsSwappingScores(true);
     triggerHaptic(20);
+    const cur = sessionRef.current;
 
-    const res = reduceMatchSession(session, {
+    const res = reduceMatchSession(cur, {
       type: 'SWAP_SCORES',
     });
 
@@ -1603,6 +1655,7 @@ export function useMatchScorer({
       setErrorMessage(res.error);
       triggerHaptic(50);
     } else {
+      sessionRef.current = res.state;
       setSession(res.state);
     }
     setIsSwappingScores(false);
@@ -1619,9 +1672,10 @@ export function useMatchScorer({
     }
     setIsResolvingTiebreaker(true);
     triggerHaptic(30);
+    const cur = sessionRef.current;
 
     const winner = winnerPlayerId === player1?.id ? player1 : player2;
-    const res = reduceMatchSession(session, {
+    const res = reduceMatchSession(cur, {
       type: 'RESOLVE_DRAW',
       winnerPlayerId,
     });
@@ -1630,6 +1684,7 @@ export function useMatchScorer({
       setErrorMessage(res.error);
       triggerHaptic(50);
     } else {
+      sessionRef.current = res.state;
       setSession(res.state);
       setDrawTiebreakerData(null);
       if (res.event?.kind === 'match_won') {
@@ -1644,7 +1699,7 @@ export function useMatchScorer({
         triggerHaptic(30);
         setLegWonData({
           winnerName: winner?.nickname || 'Player',
-          legNumber: session.currentLeg,
+          legNumber: cur.currentLeg,
           checkoutScore: drawTiebreakerData?.tiedScore ?? 0,
         });
       }
@@ -1661,6 +1716,7 @@ export function useMatchScorer({
           dartsAtDouble,
           dartsThrown,
         });
+        sessionRef.current = res.state;
         return res.state;
       });
     },

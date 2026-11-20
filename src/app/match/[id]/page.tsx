@@ -111,6 +111,14 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
     isParticipantByQuery ||
     isCookieAuthorized;
 
+  const isParticipant = isParticipantUser || isParticipantByQuery;
+  const resolvedParticipantPlayerId =
+    (user && (user.id === player1?.user_id || user.id === player1?.team_player1_user_id || user.id === player1?.team_player2_user_id) && player1?.id) ||
+    (user && (user.id === player2?.user_id || user.id === player2?.team_player1_user_id || user.id === player2?.team_player2_user_id) && player2?.id) ||
+    (user && user.id === referee?.user_id && referee?.id) ||
+    queryPlayerId ||
+    null;
+
   const isCompleted = match.status === 'completed' || match.status === 'walkover';
   const showScorerExplicitly = searchParams?.scorer === 'true';
 
@@ -145,6 +153,8 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
       returnHref={backHref}
       isInitiallyAuthorized={isInitiallyAuthorized}
       isOrganizer={isOrganizer}
+      isParticipant={isParticipant}
+      participantPlayerId={resolvedParticipantPlayerId}
     />
   );
 }

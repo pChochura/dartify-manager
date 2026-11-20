@@ -22,6 +22,22 @@ export default async function PlayMatchPage({ params }: PlayMatchPageProps) {
   const result = await loadScorerView(supabase, params.id);
 
   if (result.status === 'ok') {
+    const { tournament, player1, player2 } = result.context;
+    const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
+    const isParticipant = Boolean(
+      user &&
+        (user.id === player1?.user_id ||
+          user.id === player2?.user_id ||
+          user.id === player1?.team_player1_user_id ||
+          user.id === player1?.team_player2_user_id ||
+          user.id === player2?.team_player1_user_id ||
+          user.id === player2?.team_player2_user_id)
+    );
+    const resolvedParticipantPlayerId =
+      (user && (user.id === player1?.user_id || user.id === player1?.team_player1_user_id || user.id === player1?.team_player2_user_id) && player1?.id) ||
+      (user && (user.id === player2?.user_id || user.id === player2?.team_player1_user_id || user.id === player2?.team_player2_user_id) && player2?.id) ||
+      null;
+
     return (
       <MatchScorerClient
         initialMatch={result.context.match}
@@ -32,6 +48,9 @@ export default async function PlayMatchPage({ params }: PlayMatchPageProps) {
         initialThrows={result.context.throws}
         backHref="/play"
         returnHref="/play"
+        isOrganizer={isOrganizer}
+        isParticipant={isParticipant}
+        participantPlayerId={resolvedParticipantPlayerId}
       />
     );
   }

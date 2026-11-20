@@ -32,6 +32,8 @@ interface MatchScorerPageClientProps {
   returnHref?: string;
   isInitiallyAuthorized?: boolean;
   isOrganizer?: boolean;
+  isParticipant?: boolean;
+  participantPlayerId?: string | null;
 }
 
 export function MatchScorerPageClient({
@@ -49,6 +51,8 @@ export function MatchScorerPageClient({
   returnHref,
   isInitiallyAuthorized = false,
   isOrganizer = false,
+  isParticipant = false,
+  participantPlayerId = null,
 }: MatchScorerPageClientProps) {
   // Keep the match header data (status, scores) live even before the scorer mounts,
   // so a match that is called/started elsewhere is reflected immediately.
@@ -200,6 +204,10 @@ export function MatchScorerPageClient({
       backHref={backHref}
       returnHref={returnHref}
       onMatchFinalized={handleMatchFinalized}
+      isInitiallyAuthorized={isInitiallyAuthorized}
+      isOrganizer={isOrganizer}
+      isParticipant={isParticipant}
+      participantPlayerId={participantPlayerId}
     />
   );
 }

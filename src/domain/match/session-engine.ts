@@ -286,8 +286,16 @@ export function createInitialMatchSession(input: CreateMatchSessionInput): Match
   if (!turnPlayerId) {
     if (initialThrows.length > 0) {
       const lastThrow = initialThrows[0];
-      const isP1 = lastThrow.playerId === input.player1Id;
-      turnPlayerId = isP1 ? input.player2Id : input.player1Id;
+      const isLegWon = !lastThrow.isBust && lastThrow.scoreAfter === 0;
+      if (isLegWon) {
+        // If the last throw checked out and completed the leg, alternate starter for the next leg
+        const nextLeg = lastThrow.legNumber + 1;
+        const opponentOfStarterId = starterId === input.player1Id ? input.player2Id : input.player1Id;
+        turnPlayerId = nextLeg % 2 === 1 ? starterId : opponentOfStarterId;
+      } else {
+        const isP1 = lastThrow.playerId === input.player1Id;
+        turnPlayerId = isP1 ? input.player2Id : input.player1Id;
+      }
     } else {
       turnPlayerId = starterId;
     }

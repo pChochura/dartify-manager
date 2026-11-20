@@ -33,7 +33,10 @@ async function loadThrows(db: Db, matchId: string): Promise<ThrowRow[]> {
     .from('throws')
     .select('*')
     .eq('match_id', matchId)
-    .order('created_at', { ascending: false });
+    .order('leg_number', { ascending: false })
+    .order('round_number', { ascending: false })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false });
   return data ?? [];
 }
 
