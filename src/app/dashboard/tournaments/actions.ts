@@ -120,6 +120,9 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const whoStartsResolverRaw = formData.get('who_starts_resolver');
   const whoStartsResolver =
     whoStartsResolverRaw === 'true' || whoStartsResolverRaw === 'on';
+  const askDartsAtDoubleRaw = formData.get('ask_darts_at_double');
+  const askDartsAtDouble =
+    askDartsAtDoubleRaw === 'true' || askDartsAtDoubleRaw === 'on';
   const teamFormat = text('team_format');
   const doublesRegistrationMode = text('doubles_registration_mode');
   const doublesRotationMode = text('doubles_rotation_mode');
@@ -148,6 +151,7 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     entryFeeAmount,
     maxTurnsPerLeg,
     whoStartsResolver,
+    askDartsAtDouble,
     teamFormat,
     doublesRegistrationMode,
     doublesRotationMode,
@@ -295,6 +299,7 @@ export async function addTournamentDivisionAction(
     entryFeeAmount: input.entryFeeAmount !== undefined ? input.entryFeeAmount : (parent.entry_fee_amount ?? null),
     maxTurnsPerLeg: parent.max_turns_per_leg ?? null,
     whoStartsResolver: parent.who_starts_resolver ?? false,
+    askDartsAtDouble: parent.ask_darts_at_double ?? false,
     teamFormat: (parent.team_format as 'singles' | 'doubles') ?? 'singles',
     doublesRegistrationMode:
       (parent.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only',
@@ -1911,6 +1916,7 @@ export async function updateLiveTournamentComprehensiveAction(
     entryFeeAmount?: string | null;
     maxTurnsPerLeg?: number | null;
     whoStartsResolver?: boolean;
+  askDartsAtDouble?: boolean;
     resetActivePhaseMatches?: boolean;
   }
 ) {
@@ -1935,6 +1941,7 @@ export async function updateLiveTournamentComprehensiveAction(
     : null;
   const effectiveMaxTurnsPerLeg = data.maxTurnsPerLeg !== undefined ? data.maxTurnsPerLeg : tournament.max_turns_per_leg;
   const effectiveWhoStartsResolver = data.whoStartsResolver !== undefined ? data.whoStartsResolver : tournament.who_starts_resolver;
+  const effectiveAskDartsAtDouble = data.askDartsAtDouble !== undefined ? data.askDartsAtDouble : (tournament.ask_darts_at_double ?? false);
 
   const { error: updateErr } = await supabase
     .from('tournaments')
@@ -1953,6 +1960,7 @@ export async function updateLiveTournamentComprehensiveAction(
       entry_fee_amount: effectiveEntryFeeAmount,
       max_turns_per_leg: effectiveMaxTurnsPerLeg,
       who_starts_resolver: effectiveWhoStartsResolver,
+      ask_darts_at_double: effectiveAskDartsAtDouble,
       updated_at: now,
     })
     .eq('id', tournamentId);

@@ -1,6 +1,8 @@
 // Pure TypeScript domain logic for player stats, tournament placements, and history calculations.
 // Zero imports from React, Next.js, or Supabase.
 
+import { estimateVisitDoubleAttempts } from '@/domain/match/stats';
+
 export type PlacementKey =
   | 'winner'
   | 'runner_up'
@@ -307,14 +309,18 @@ export function calculateTurnStats(throws: ThrowSummary[]): {
     }
 
     // Checkout detection: turn ended the leg (scoreAfter === 0 and not a bust)
+    doublesAttempts += estimateVisitDoubleAttempts({
+      scoreBefore: th.scoreBefore ?? null,
+      scoreAfter: th.scoreAfter ?? null,
+      pointsScored: pts,
+      isBust: Boolean(th.isBust),
+      dartsAtDouble: th.dartsAtDouble ?? null,
+    });
     if (th.scoreAfter === 0 && !th.isBust) {
       if (pts > highestCheckout) {
         highestCheckout = pts;
       }
       doublesHit++;
-      doublesAttempts++;
-    } else if (th.scoreBefore !== undefined && th.scoreBefore !== null && th.scoreBefore <= 50) {
-      doublesAttempts++;
     }
   }
 

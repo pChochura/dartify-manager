@@ -65,6 +65,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           entry_fee_amount: input.entryFeeAmount ?? null,
           max_turns_per_leg: input.maxTurnsPerLeg ?? null,
           who_starts_resolver: input.whoStartsResolver ?? false,
+          ask_darts_at_double: input.askDartsAtDouble ?? false,
           team_format: input.teamFormat ?? 'singles',
           doubles_registration_mode: input.doublesRegistrationMode ?? 'pairs_only',
           doubles_rotation_mode: input.doublesRotationMode ?? 'leg_reset',
@@ -148,6 +149,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         entryFeeAmount: data.entry_fee_amount ?? null,
         maxTurnsPerLeg: data.max_turns_per_leg ?? null,
         whoStartsResolver: data.who_starts_resolver ?? false,
+        askDartsAtDouble: data.ask_darts_at_double ?? false,
         teamFormat: (data.team_format as 'singles' | 'doubles') ?? 'singles',
         doublesRegistrationMode:
           (data.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only',
@@ -181,6 +183,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           entry_fee_amount: settings.entryFeeAmount ?? null,
           max_turns_per_leg: settings.maxTurnsPerLeg ?? null,
           who_starts_resolver: settings.whoStartsResolver ?? false,
+          ask_darts_at_double: settings.askDartsAtDouble ?? false,
           team_format: settings.teamFormat ?? 'singles',
           doubles_registration_mode: settings.doublesRegistrationMode ?? 'pairs_only',
           doubles_rotation_mode: settings.doublesRotationMode ?? 'leg_reset',
@@ -254,6 +257,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
       if (settings.boardDispatchMode !== undefined) updates.board_dispatch_mode = settings.boardDispatchMode;
       if (settings.maxTurnsPerLeg !== undefined) updates.max_turns_per_leg = settings.maxTurnsPerLeg;
       if (settings.whoStartsResolver !== undefined) updates.who_starts_resolver = settings.whoStartsResolver;
+      if (settings.askDartsAtDouble !== undefined) updates.ask_darts_at_double = settings.askDartsAtDouble;
 
       const { error } = await db
         .from('tournaments')

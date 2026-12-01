@@ -179,6 +179,9 @@ export function EditTournamentClient({
   const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(
     tournament.who_starts_resolver ?? false
   );
+  const [askDartsAtDouble, setAskDartsAtDouble] = useState<boolean>(
+    tournament.ask_darts_at_double ?? false
+  );
   const [teamFormat, setTeamFormat] = useState<'singles' | 'doubles'>(
     (tournament.team_format as 'singles' | 'doubles') ?? 'singles'
   );
@@ -392,6 +395,7 @@ export function EditTournamentClient({
     formData.append('registration_fields', JSON.stringify(registrationFields));
     formData.append('max_turns_per_leg', maxTurnsPerLeg !== null ? maxTurnsPerLeg.toString() : '');
     formData.append('who_starts_resolver', whoStartsResolver ? 'true' : 'false');
+    formData.append('ask_darts_at_double', askDartsAtDouble ? 'true' : 'false');
     formData.append('team_format', teamFormat);
     formData.append('doubles_registration_mode', doublesRegistrationMode);
     formData.append('doubles_rotation_mode', doublesRotationMode);
@@ -615,6 +619,8 @@ export function EditTournamentClient({
               setMaxTurnsPerLeg={setMaxTurnsPerLeg}
               whoStartsResolver={whoStartsResolver}
               setWhoStartsResolver={setWhoStartsResolver}
+              askDartsAtDouble={askDartsAtDouble}
+              setAskDartsAtDouble={setAskDartsAtDouble}
               hasGroupReferees={hasGroupReferees}
               setHasGroupReferees={setHasGroupReferees}
               teamFormat={teamFormat}

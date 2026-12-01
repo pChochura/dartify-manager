@@ -88,6 +88,7 @@ export async function cloneTournament(
     entryFeeAmount: source.entryFeeAmount,
     maxTurnsPerLeg: source.maxTurnsPerLeg,
     whoStartsResolver: source.whoStartsResolver,
+    askDartsAtDouble: source.askDartsAtDouble,
     teamFormat: source.teamFormat,
     doublesRegistrationMode: source.doublesRegistrationMode,
     doublesRotationMode: source.doublesRotationMode,

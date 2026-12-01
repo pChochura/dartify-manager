@@ -172,11 +172,11 @@ describe('computeTournamentPlayerStats', () => {
     const bob = result.allPlayerStats.find((s) => s.player.id === 'p2');
 
     expect(alice?.doublesHit).toBe(2);
-    expect(alice?.doublesAttempts).toBe(3);
-    expect(alice?.doublePercentage).toBe(66.7);
+    expect(alice?.doublesAttempts).toBe(4);
+    expect(alice?.doublePercentage).toBe(50);
 
     expect(bob?.doublesHit).toBe(0);
-    expect(bob?.doublesAttempts).toBe(1);
+    expect(bob?.doublesAttempts).toBe(3);
     expect(bob?.doublePercentage).toBe(0);
   });
 

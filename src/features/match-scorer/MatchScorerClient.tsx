@@ -39,6 +39,7 @@ import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialo
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { EmptyState } from '@/components/EmptyState';
 import {
   Dialog,
@@ -227,6 +228,8 @@ export function MatchScorerClient({
     matchWonData,
     doublePromptData,
     setDoublePromptData,
+    askDartsAtDouble,
+    setAskDartsAtDouble,
     showHistory,
     setShowHistory,
     showStats,
@@ -943,6 +946,33 @@ export function MatchScorerClient({
                   ({throws.length})
                 </span>
               </Button>
+
+              {/* Ask Darts at Double Toggle */}
+              {!isCricket && (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setAskDartsAtDouble(!askDartsAtDouble)}
+                  onKeyDown={(e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      setAskDartsAtDouble(!askDartsAtDouble);
+                    }
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer w-full select-none"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                    <Target className="size-4 text-primary shrink-0" />
+                    <span className="truncate">{t('askDartsAtDoubleToggle')}</span>
+                  </div>
+                  <Checkbox
+                    checked={askDartsAtDouble}
+                    onCheckedChange={(checked) => setAskDartsAtDouble(Boolean(checked))}
+                    className="size-5 rounded-full shrink-0"
+                    aria-label={t('askDartsAtDoubleToggle')}
+                  />
+                </div>
+              )}
 
               {/* Swap Scores Between Players */}
               {match.status !== 'completed' && match.status !== 'walkover' && (

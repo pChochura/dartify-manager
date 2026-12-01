@@ -192,6 +192,24 @@ describe('Match Live Stats Domain', () => {
     expect(statsP2.doublePercentage).toBe(100.0);
   });
 
+  it('estimates double attempts on unrecorded visits from scoreBefore/scoreAfter/dartsThrown', () => {
+    const throws: RawOrDomainThrow[] = [
+      // Missed all 3 darts at D16 (32 -> 0 scored) => 3 attempts
+      { playerId: 'p1', scoreBefore: 32, pointsScored: 0, scoreAfter: 32, legNumber: 1 },
+      // Split 32 -> 16 (missed D16, hit S16, aimed D8) => 2 attempts
+      { playerId: 'p1', scoreBefore: 32, pointsScored: 16, scoreAfter: 16, legNumber: 1 },
+      // Setup from 45 -> 32 => 1 attempt
+      { playerId: 'p1', scoreBefore: 45, pointsScored: 13, scoreAfter: 32, legNumber: 1 },
+      // Checked out 16 on 2nd dart => 2 attempts, 1 hit
+      { playerId: 'p1', scoreBefore: 16, pointsScored: 16, scoreAfter: 0, legNumber: 1, dartsThrown: 2 },
+    ];
+
+    const statsP1 = calculatePlayerLiveStats('p1', throws, 1);
+    expect(statsP1.doublesHit).toBe(1);
+    expect(statsP1.doublesAttempts).toBe(8); // 3 + 2 + 1 + 2
+    expect(statsP1.doublePercentage).toBe(12.5); // (1 / 8) * 100
+  });
+
   it('tracks exact 19-dart best leg and total darts without assuming 3 darts on finishing visit', () => {
     const throws: RawOrDomainThrow[] = [
       { playerId: 'p1', legNumber: 1, roundNumber: 1, scoreBefore: 501, pointsScored: 100, scoreAfter: 401 },

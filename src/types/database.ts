@@ -964,6 +964,7 @@ export type Database = {
           entry_fee_amount: string | null
           max_turns_per_leg: number | null
           who_starts_resolver: boolean
+          ask_darts_at_double?: boolean
           league_season_id: string | null
           club_id?: string | null
           round_number: number | null
@@ -1008,6 +1009,7 @@ export type Database = {
           entry_fee_amount?: string | null
           max_turns_per_leg?: number | null
           who_starts_resolver?: boolean
+          ask_darts_at_double?: boolean
           league_season_id?: string | null
           club_id?: string | null
           round_number?: number | null
@@ -1052,6 +1054,7 @@ export type Database = {
           entry_fee_amount?: string | null
           max_turns_per_leg?: number | null
           who_starts_resolver?: boolean
+          ask_darts_at_double?: boolean
           league_season_id?: string | null
           club_id?: string | null
           round_number?: number | null

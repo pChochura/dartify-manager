@@ -346,6 +346,9 @@ export function useMatchScorer({
     scoreBefore: number;
     playerNickname: string;
   } | null>(null);
+  const [askDartsAtDouble, setAskDartsAtDouble] = useState<boolean>(() =>
+    isAdHoc ? true : Boolean(tournament.ask_darts_at_double)
+  );
 
   // Background Snapshot Sync Hook (replaces old throw-by-throw offline queue)
   const sync = useMatchSessionSync({
@@ -1019,6 +1022,7 @@ export function useMatchScorer({
     }
 
     if (
+      askDartsAtDouble &&
       activeScoreBefore <= 50 &&
       res.state.status === 'in_progress' &&
       res.event?.kind !== 'leg_won' &&
@@ -1124,7 +1128,7 @@ export function useMatchScorer({
     });
     setTimeout(() => setBustAlert(null), 2500);
 
-    if (activeScoreBefore <= 50 && res.state.status === 'in_progress' && res.state.throws[0]) {
+    if (askDartsAtDouble && activeScoreBefore <= 50 && res.state.status === 'in_progress' && res.state.throws[0]) {
       setDoublePromptData({
         throwId: res.state.throws[0].id,
         scoreBefore: activeScoreBefore,
@@ -1813,6 +1817,8 @@ export function useMatchScorer({
     matchWonData,
     doublePromptData,
     setDoublePromptData,
+    askDartsAtDouble,
+    setAskDartsAtDouble,
     showHistory,
     setShowHistory,
     showStats,

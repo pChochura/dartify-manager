@@ -101,6 +101,8 @@ export interface TournamentConfigurationFieldsProps {
   setMaxTurnsPerLeg?: Dispatch<SetStateAction<number | null>>;
   whoStartsResolver?: boolean;
   setWhoStartsResolver?: Dispatch<SetStateAction<boolean>>;
+  askDartsAtDouble?: boolean;
+  setAskDartsAtDouble?: Dispatch<SetStateAction<boolean>>;
   teamFormat?: 'singles' | 'doubles';
   setTeamFormat?: Dispatch<SetStateAction<'singles' | 'doubles'>>;
   doublesRegistrationMode?: 'pairs_only' | 'open_individuals';
@@ -166,6 +168,8 @@ export function TournamentConfigurationFields({
   setMaxTurnsPerLeg,
   whoStartsResolver = true,
   setWhoStartsResolver,
+  askDartsAtDouble = false,
+  setAskDartsAtDouble,
   teamFormat = 'singles',
   setTeamFormat,
   doublesRegistrationMode = 'pairs_only',
@@ -580,6 +584,7 @@ export function TournamentConfigurationFields({
             <div className="pt-2 border-t border-border/40 flex flex-col gap-4">
               <input type="hidden" name="max_turns_per_leg" value={maxTurnsPerLeg ?? ''} />
               <input type="hidden" name="who_starts_resolver" value={whoStartsResolver ? 'true' : 'false'} />
+              <input type="hidden" name="ask_darts_at_double" value={askDartsAtDouble ? 'true' : 'false'} />
 
               {/* Max Throws / Rounds Per Leg */}
               <div className="flex flex-col gap-2">
@@ -710,6 +715,36 @@ export function TournamentConfigurationFields({
                   aria-label={t('whoStartsResolver')}
                 />
               </div>
+
+              {/* Ask Darts at Double (<= 50) */}
+              {setAskDartsAtDouble && (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setAskDartsAtDouble(!askDartsAtDouble)}
+                  onKeyDown={(e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      setAskDartsAtDouble(!askDartsAtDouble);
+                    }
+                  }}
+                  className="flex items-center justify-between p-3 rounded-xl border border-border/40 bg-card/50 hover:bg-muted/20 hover:border-border/60 transition-colors cursor-pointer select-none"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 pr-3">
+                    <Target className="size-4 text-primary shrink-0" />
+                    <div className="flex flex-col">
+                      <span className="text-xs font-semibold text-foreground">{t('askDartsAtDouble')}</span>
+                      <span className="text-[11px] text-muted-foreground">{t('askDartsAtDoubleDesc')}</span>
+                    </div>
+                  </div>
+                  <Checkbox
+                    checked={askDartsAtDouble}
+                    onCheckedChange={(checked) => setAskDartsAtDouble(Boolean(checked))}
+                    className="size-5 rounded-full shrink-0"
+                    aria-label={t('askDartsAtDouble')}
+                  />
+                </div>
+              )}
 
               {/* Group / Match Referees Segmented Switch */}
               {setHasGroupReferees && (

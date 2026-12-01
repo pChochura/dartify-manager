@@ -42,6 +42,7 @@ import { lockPageScroll } from '@/lib/browser/scroll-lock';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -56,6 +57,7 @@ import {
   ChevronRight,
   LayoutGrid,
   RotateCcw,
+  Target,
   Trophy,
   X,
 } from '@/components/icons';
@@ -795,6 +797,33 @@ export function StationScorerView({
                 </div>
               </Button>
 
+              {/* Ask Darts at Double Toggle */}
+              {!controller.isCricket && (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => controller.setAskDartsAtDouble(!controller.askDartsAtDouble)}
+                  onKeyDown={(e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      controller.setAskDartsAtDouble(!controller.askDartsAtDouble);
+                    }
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer w-full select-none"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                    <Target className="size-4 text-primary shrink-0" />
+                    <span className="truncate">{t('askDartsAtDoubleToggle')}</span>
+                  </div>
+                  <Checkbox
+                    checked={controller.askDartsAtDouble}
+                    onCheckedChange={(checked) => controller.setAskDartsAtDouble(Boolean(checked))}
+                    className="size-5 rounded-full shrink-0"
+                    aria-label={t('askDartsAtDoubleToggle')}
+                  />
+                </div>
+              )}
+
               {/* Swap Scores Between Players */}
               {!controller.isCricket && controller.currentMatch?.status !== 'completed' && (
                 <Button
@@ -1125,7 +1154,7 @@ export function StationScorerView({
       >
         <DialogContent
           disableBackDismiss
-          className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
+          className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 flex flex-col items-center text-center shadow-2xl"
         >
           <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
             {t('legWonTitle')}
@@ -1135,7 +1164,7 @@ export function StationScorerView({
           </p>
 
           {/* Current Match Score Display */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-4 sm:my-6">
+          <div className="p-5 sm:p-6 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-4 sm:my-6 w-full">
             <div className="grid grid-cols-2 gap-4 items-center mb-2">
               <span className="font-bold text-sm sm:text-lg text-foreground break-words text-left">
                 {controller.player1?.nickname || 'Player 1'}
@@ -1155,7 +1184,7 @@ export function StationScorerView({
 
           {/* Darts at Double in Winning Turn */}
           {possibleDartOptions.length > 0 && (
-            <div className="my-4 sm:my-6 text-left">
+            <div className="my-4 sm:my-6 text-left w-full">
               <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground block mb-2 sm:mb-3 text-center">
                 {t('dartsAtDoublePrompt')}
               </span>
@@ -1194,8 +1223,10 @@ export function StationScorerView({
           )}
 
           <Button
+            type="button"
             autoFocus
-            className="w-full h-14 sm:h-16 rounded-2xl font-black text-base sm:text-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg enabled:active:scale-[0.97] transition-all flex items-center justify-center gap-2 mt-4"
+            size="display"
+            className="w-full h-14 sm:h-16 rounded-2xl font-black text-base sm:text-xl shadow-lg flex items-center justify-center gap-2 mt-4"
             onClick={() => controller.setLegWonData(null)}
           >
             <span>{t('continueMatch')}</span>

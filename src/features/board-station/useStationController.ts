@@ -197,6 +197,9 @@ export function useStationController({
     scoreBefore: number;
     playerNickname: string;
   } | null>(null);
+  const [askDartsAtDouble, setAskDartsAtDouble] = useState<boolean>(() =>
+    Boolean(tournament.ask_darts_at_double)
+  );
 
   // Scorer Input Buffer (0ms latency)
   const [inputScore, setInputScore] = useState<string>('');
@@ -1151,7 +1154,7 @@ export function useStationController({
     });
     setTimeout(() => setBustAlert(null), 2500);
 
-    if (activeScoreBefore <= 50 && res.state.status === 'in_progress' && res.state.throws[0]) {
+    if (askDartsAtDouble && activeScoreBefore <= 50 && res.state.status === 'in_progress' && res.state.throws[0]) {
       setDoublePromptData({
         throwId: res.state.throws[0].id,
         scoreBefore: activeScoreBefore,
@@ -1159,7 +1162,7 @@ export function useStationController({
       });
     }
     void flushSync();
-  }, [activeScore, flushSync, isP1Active, player1, player2]);
+  }, [activeScore, askDartsAtDouble, flushSync, isP1Active, player1, player2]);
 
   const submitScore = useCallback(
     (customScore?: number) => {
@@ -1256,6 +1259,7 @@ export function useStationController({
       }
 
       if (
+        askDartsAtDouble &&
         activeScoreBefore <= 50 &&
         res.state.status === 'in_progress' &&
         res.event?.kind !== 'leg_won' &&
@@ -1269,7 +1273,7 @@ export function useStationController({
         });
       }
     },
-    [activeScore, inputColumn, inputScore, isP1Active, parsedExpression, player1, player2]
+    [activeScore, askDartsAtDouble, inputColumn, inputScore, isP1Active, parsedExpression, player1, player2]
   );
 
   const editThrow = useCallback(async (throwId: string, newPoints: number): Promise<boolean> => {
@@ -1831,6 +1835,8 @@ export function useStationController({
     setMatchWonData,
     doublePromptData,
     setDoublePromptData,
+    askDartsAtDouble,
+    setAskDartsAtDouble,
     drawTiebreakerData,
     setDrawTiebreakerData,
 

@@ -53,6 +53,60 @@ export function resolveVisitDarts(th: RawOrDomainThrow): number {
   return 3;
 }
 
+function isDirectSingleDartFinish(score: number): boolean {
+  return score === 50 || (score > 0 && score <= 40 && score % 2 === 0);
+}
+
+/**
+ * Resolves or estimates darts thrown at a double for a single visit.
+ * Uses explicit `dartsAtDouble` when recorded; otherwise estimates from
+ * `scoreBefore`, `scoreAfter`, `pointsScored`, and explicit `dartsThrown`.
+ */
+export function estimateVisitDoubleAttempts(input: {
+  scoreBefore: number | null;
+  scoreAfter: number | null;
+  pointsScored: number;
+  isBust: boolean;
+  dartsAtDouble: number | null;
+  explicitDartsThrown?: number | null;
+}): number {
+  const { scoreBefore, scoreAfter, pointsScored, isBust, dartsAtDouble, explicitDartsThrown } = input;
+
+  if (dartsAtDouble != null) {
+    if (scoreAfter === 0 && !isBust) {
+      return dartsAtDouble > 0 ? dartsAtDouble : 1;
+    }
+    return Math.max(0, dartsAtDouble);
+  }
+
+  if (scoreAfter === 0 && !isBust) {
+    if (
+      scoreBefore != null &&
+      isDirectSingleDartFinish(scoreBefore) &&
+      (explicitDartsThrown === 2 || explicitDartsThrown === 3)
+    ) {
+      return explicitDartsThrown;
+    }
+    return 1;
+  }
+
+  if (scoreBefore == null || scoreBefore > 50 || scoreBefore < 2) {
+    return 0;
+  }
+
+  if (isDirectSingleDartFinish(scoreBefore)) {
+    if (pointsScored === 0 || isBust) {
+      return 3;
+    }
+    if (scoreAfter != null && scoreAfter > 0 && scoreAfter % 2 === 0) {
+      return 2;
+    }
+    return 1;
+  }
+
+  return 1;
+}
+
 export interface HighCheckoutDetail {
   finish: number;
   legNumber: number;
@@ -102,6 +156,7 @@ export const EMPTY_PLAYER_STATS: PlayerLiveStats = {
  * Normalizes a throw entry from either domain Throw or database ThrowRow.
  */
 function normalizeThrow(th: RawOrDomainThrow) {
+  const explicitDartsThrown = th.dartsThrown ?? th.darts_thrown ?? null;
   return {
     playerId: th.playerId ?? th.player_id ?? '',
     pointsScored: th.pointsScored ?? th.points_scored ?? 0,
@@ -112,6 +167,10 @@ function normalizeThrow(th: RawOrDomainThrow) {
     roundNumber: th.roundNumber ?? th.round_number ?? 1,
     throwerSlot: th.throwerSlot ?? th.thrower_slot ?? null,
     dartsAtDouble: th.dartsAtDouble ?? th.darts_at_double ?? null,
+    explicitDartsThrown:
+      explicitDartsThrown === 1 || explicitDartsThrown === 2 || explicitDartsThrown === 3
+        ? explicitDartsThrown
+        : null,
     dartsThrown: resolveVisitDarts(th),
   };
 }
@@ -169,14 +228,16 @@ export function calculatePlayerLiveStats(
     }
 
     // Checkout & double attempts detection
-    const dartsAtDouble = th.dartsAtDouble;
+    doublesAttempts += estimateVisitDoubleAttempts({
+      scoreBefore: th.scoreBefore,
+      scoreAfter: th.scoreAfter,
+      pointsScored: pts,
+      isBust: th.isBust,
+      dartsAtDouble: th.dartsAtDouble,
+      explicitDartsThrown: th.explicitDartsThrown,
+    });
     if (th.scoreAfter === 0 && !th.isBust) {
       doublesHit++;
-      if (dartsAtDouble != null && dartsAtDouble > 0) {
-        doublesAttempts += dartsAtDouble;
-      } else {
-        doublesAttempts += 1;
-      }
       if (pts > highestCheckout) {
         highestCheckout = pts;
       }
@@ -186,10 +247,6 @@ export function calculatePlayerLiveStats(
         highCheckoutDetails.push({ finish: pts, legNumber: th.legNumber });
       }
       legsWon.push(th.legNumber);
-    } else if (dartsAtDouble != null && dartsAtDouble > 0) {
-      doublesAttempts += dartsAtDouble;
-    } else if (th.scoreBefore !== null && th.scoreBefore !== undefined && th.scoreBefore <= 50) {
-      doublesAttempts += 1;
     }
 
     legPoints[th.legNumber] = (legPoints[th.legNumber] || 0) + pts;

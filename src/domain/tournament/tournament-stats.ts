@@ -1,5 +1,5 @@
 import type { MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
-import { resolveVisitDarts, type RawOrDomainThrow } from '@/domain/match/stats';
+import { estimateVisitDoubleAttempts, resolveVisitDarts, type RawOrDomainThrow } from '@/domain/match/stats';
 import type { TournamentPhase } from './phases';
 import { getTournamentPodium, type TournamentPodium } from './podium';
 
@@ -173,13 +173,21 @@ export function computeTournamentPlayerStats(
       const matchLegKey = `${th.match_id}_${th.leg_number ?? 1}`;
 
       // Checkout attempt & hit detection
+      const explicitDartsThrown =
+        th.darts_thrown === 1 || th.darts_thrown === 2 || th.darts_thrown === 3
+          ? th.darts_thrown
+          : null;
+      doublesAttempts += estimateVisitDoubleAttempts({
+        scoreBefore,
+        scoreAfter,
+        pointsScored: pts,
+        isBust,
+        dartsAtDouble,
+        explicitDartsThrown,
+      });
+
       if (scoreAfter === 0 && !isBust) {
         doublesHit += 1;
-        if (dartsAtDouble != null && dartsAtDouble > 0) {
-          doublesAttempts += dartsAtDouble;
-        } else {
-          doublesAttempts += 1;
-        }
         if (highestCheckout === null || pts > highestCheckout) {
           highestCheckout = pts;
         }
@@ -201,10 +209,6 @@ export function computeTournamentPlayerStats(
             legDartsWon[matchLegKey] = totalLegDarts;
           }
         }
-      } else if (dartsAtDouble != null && dartsAtDouble > 0) {
-        doublesAttempts += dartsAtDouble;
-      } else if (dartsAtDouble === null && scoreBefore !== null && scoreBefore <= 50) {
-        doublesAttempts += 1;
       }
 
       if (!isBust && pts >= 100) {

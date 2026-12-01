@@ -107,6 +107,7 @@ export function NewTournamentClient({
   const [roundNumber, setRoundNumber] = useState<number | null>(null);
   const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(15);
   const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(true);
+  const [askDartsAtDouble, setAskDartsAtDouble] = useState<boolean>(false);
   const [teamFormat, setTeamFormat] = useState<'singles' | 'doubles'>('singles');
   const [doublesRegistrationMode, setDoublesRegistrationMode] = useState<'pairs_only' | 'open_individuals'>('pairs_only');
   const [doublesRotationMode, setDoublesRotationMode] = useState<'leg_reset' | 'continuous'>('leg_reset');
@@ -396,6 +397,7 @@ export function NewTournamentClient({
     formData.append('registration_fields', JSON.stringify(registrationFields));
     formData.append('max_turns_per_leg', maxTurnsPerLeg !== null ? maxTurnsPerLeg.toString() : '');
     formData.append('who_starts_resolver', whoStartsResolver ? 'true' : 'false');
+    formData.append('ask_darts_at_double', askDartsAtDouble ? 'true' : 'false');
     formData.append('team_format', teamFormat);
     formData.append('doubles_registration_mode', doublesRegistrationMode);
     formData.append('doubles_rotation_mode', doublesRotationMode);
@@ -584,6 +586,8 @@ export function NewTournamentClient({
                 setMaxTurnsPerLeg={setMaxTurnsPerLeg}
                 whoStartsResolver={whoStartsResolver}
                 setWhoStartsResolver={setWhoStartsResolver}
+                askDartsAtDouble={askDartsAtDouble}
+                setAskDartsAtDouble={setAskDartsAtDouble}
                 hasGroupReferees={hasGroupReferees}
                 setHasGroupReferees={setHasGroupReferees}
                 teamFormat={teamFormat}

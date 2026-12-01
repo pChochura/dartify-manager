@@ -43,6 +43,7 @@ export interface TournamentRepository {
       boardDispatchMode?: string;
       maxTurnsPerLeg?: number | null;
       whoStartsResolver?: boolean;
+      askDartsAtDouble?: boolean;
     }
   ): Promise<Result<true>>;
   setStatus?(tournamentId: string, ownerId: string, status: string): Promise<Result<true>>;

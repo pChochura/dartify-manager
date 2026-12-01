@@ -93,7 +93,7 @@ export function ChalkboardBottomScoreboard({
                     isCompact
                       ? 'text-sm sm:text-base'
                       : 'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl',
-                    'font-black truncate transition-colors leading-tight tracking-tight',
+                    'font-black truncate transition-colors leading-normal py-0.5 tracking-tight',
                     isP1Active ? 'text-foreground' : 'text-foreground/90'
                   )}
                 >
@@ -221,7 +221,7 @@ export function ChalkboardBottomScoreboard({
                     isCompact
                       ? 'text-sm sm:text-base'
                       : 'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl',
-                    'font-black text-right truncate transition-colors leading-tight tracking-tight',
+                    'font-black text-right truncate transition-colors leading-normal py-0.5 tracking-tight',
                     !isP1Active ? 'text-foreground' : 'text-foreground/90'
                   )}
                 >

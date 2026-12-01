@@ -203,7 +203,7 @@ export function CricketScoreboard({
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-tight tracking-tight',
+                      'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-normal py-0.5 tracking-tight',
                       activeThrowerSlot === 1 ? 'text-foreground' : 'text-foreground/80'
                     )}
                   >
@@ -286,7 +286,7 @@ export function CricketScoreboard({
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-tight tracking-tight',
+                      'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-normal py-0.5 tracking-tight',
                       activeThrowerSlot === 2 ? 'text-foreground' : 'text-foreground/80'
                     )}
                   >

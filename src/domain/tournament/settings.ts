@@ -32,6 +32,7 @@ export interface TournamentSettingsInput {
   entryFeeAmount?: string | null;
   maxTurnsPerLeg?: number | string | null;
   whoStartsResolver?: boolean | string | null;
+  askDartsAtDouble?: boolean | string | null;
   teamFormat?: 'singles' | 'doubles' | string | null;
   doublesRegistrationMode?: 'pairs_only' | 'open_individuals' | string | null;
   doublesRotationMode?: 'leg_reset' | 'continuous' | string | null;
@@ -67,6 +68,7 @@ export interface TournamentSettings {
   entryFeeAmount: string | null;
   maxTurnsPerLeg: number | null;
   whoStartsResolver: boolean;
+  askDartsAtDouble?: boolean;
   teamFormat: 'singles' | 'doubles';
   doublesRegistrationMode: 'pairs_only' | 'open_individuals';
   doublesRotationMode: 'leg_reset' | 'continuous';
@@ -205,6 +207,11 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     input.whoStartsResolver === 'true' ||
     input.whoStartsResolver === 'on';
 
+  const askDartsAtDouble =
+    input.askDartsAtDouble === true ||
+    input.askDartsAtDouble === 'true' ||
+    input.askDartsAtDouble === 'on';
+
   const phases = parsePhasesJson(input.phasesJson, maxPlayers);
   if (!phases) {
     return err('invalid_input', 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.');
@@ -238,6 +245,7 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     entryFeeAmount,
     maxTurnsPerLeg,
     whoStartsResolver,
+    askDartsAtDouble,
     teamFormat: input.teamFormat === 'doubles' ? 'doubles' : 'singles',
     doublesRegistrationMode:
       input.doublesRegistrationMode === 'open_individuals' ? 'open_individuals' : 'pairs_only',
