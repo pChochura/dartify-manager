@@ -11,6 +11,8 @@ type CookieMethods = {
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
+  getSession: vi.fn(),
+  refreshSession: vi.fn(),
   signOut: vi.fn(),
   maybeSingle: vi.fn(),
   rpc: vi.fn(),
@@ -27,6 +29,8 @@ describe('updateSession cookie propagation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.getUser.mockResolvedValue({ data: { user: null } });
+    mocks.getSession.mockResolvedValue({ data: { session: null } });
+    mocks.refreshSession.mockResolvedValue({ data: { session: null, user: null }, error: null });
     mocks.signOut.mockResolvedValue({ error: null });
     mocks.maybeSingle.mockResolvedValue({ data: null });
     mocks.rpc.mockResolvedValue({ error: null });
@@ -38,7 +42,12 @@ describe('updateSession cookie propagation', () => {
         maybeSingle: mocks.maybeSingle,
       };
       return {
-        auth: { getUser: mocks.getUser, signOut: mocks.signOut },
+        auth: {
+          getUser: mocks.getUser,
+          getSession: mocks.getSession,
+          refreshSession: mocks.refreshSession,
+          signOut: mocks.signOut,
+        },
         from: () => query,
         rpc: mocks.rpc,
       };
@@ -99,5 +108,21 @@ describe('updateSession cookie propagation', () => {
     expect(response.cookies.get('auth.1')?.value).toBe('');
     expect(response.cookies.get('dartify_session_token')?.value).toBe('');
     expect(response.headers.get('cache-control')).toBe('private, no-store');
+  });
+
+  it('proactively refreshes near-expiry sessions in middleware', async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { id: 'user-id' } } });
+    mocks.getSession.mockResolvedValue({
+      data: { session: { expires_at: Math.floor(Date.now() / 1000) + 60 } },
+    });
+    mocks.refreshSession.mockImplementation(async () => {
+      cookies.setAll([{ name: 'sb-auth', value: 'refreshed', options: { path: '/' } }], {});
+      return { data: { session: null, user: null }, error: null };
+    });
+
+    const response = await updateSession(new NextRequest('https://example.com/dashboard'));
+
+    expect(mocks.refreshSession).toHaveBeenCalledTimes(1);
+    expect(response.cookies.get('sb-auth')?.value).toBe('refreshed');
   });
 });

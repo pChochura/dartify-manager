@@ -92,6 +92,16 @@ export async function updateSession(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
+  // Proactively refresh near-expiry sessions in middleware where Set-Cookie is persisted,
+  // preventing Server Components from rotating a refresh token they cannot save.
+  if (user && typeof supabase.auth.getSession === 'function' && typeof supabase.auth.refreshSession === 'function') {
+    const { data: { session } } = await supabase.auth.getSession();
+    const fiveMinutesSec = 5 * 60;
+    if (session?.expires_at && session.expires_at - Math.floor(Date.now() / 1000) < fiveMinutesSec) {
+      await supabase.auth.refreshSession();
+    }
+  }
+
   const isProtectedPath =
     request.nextUrl.pathname.startsWith('/dashboard') ||
     request.nextUrl.pathname.startsWith('/settings') ||
