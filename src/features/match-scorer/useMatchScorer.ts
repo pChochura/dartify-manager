@@ -318,11 +318,17 @@ export function useMatchScorer({
     p2Legs: number;
     checkoutScore?: number;
   } | null>(() => {
-    if (initialMatch.status === 'completed' && initialMatch.winner_id) {
-      const winP = initialMatch.winner_id === player1?.id ? player1 : player2;
+    const legsToWin = initialMatch.legs_to_win || tournament.legs_to_win || 3;
+    const p1Won = initialMatch.player1_legs_won >= legsToWin;
+    const p2Won = initialMatch.player2_legs_won >= legsToWin;
+    const resolvedWinnerId =
+      initialMatch.winner_id ||
+      (p1Won ? initialMatch.player1_id || player1?.id : p2Won ? initialMatch.player2_id || player2?.id : null);
+    if ((initialMatch.status === 'completed' || p1Won || p2Won) && resolvedWinnerId) {
+      const winP = resolvedWinnerId === player1?.id ? player1 : player2;
       return {
         winnerName: winP?.nickname || 'Champion',
-        winnerId: initialMatch.winner_id,
+        winnerId: resolvedWinnerId,
         p1Legs: initialMatch.player1_legs_won,
         p2Legs: initialMatch.player2_legs_won,
       };
@@ -492,10 +498,12 @@ export function useMatchScorer({
     }
 
     if (isTakeover || (options?.force && !isLocalAhead)) {
+      const nextThrows = (snapshot.throws || []).map((th) => sessionThrowFromRow(th as unknown as ThrowRow));
       setSession((prev) => {
-        const next = {
+        const next: MatchSessionState = {
           ...prev,
           status: (snapshot.match!.status as MatchSessionState['status']) || prev.status,
+          winnerId: snapshot.match!.winner_id ?? null,
           player1Score: snapshot.match!.player1_score,
           player2Score: snapshot.match!.player2_score,
           player1LegsWon: snapshot.match!.player1_legs_won,
@@ -503,31 +511,73 @@ export function useMatchScorer({
           currentLeg: snapshot.match!.current_leg,
           currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
           currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
-          starterPlayerId: snapshot.match!.starter_player_id || prev.starterPlayerId,
+          starterPlayerId: snapshot.match!.starter_player_id ?? null,
           stationVersion: serverVer,
           leaseEpoch: serverEpoch,
           stationSessionId: snapshot.match!.station_session_id || prev.stationSessionId,
           activeStationName: snapshot.match!.active_station_name ?? null,
-          throws: (snapshot.throws || []).map((th) => sessionThrowFromRow(th as unknown as ThrowRow)),
+          throws: nextThrows,
         };
         sessionRef.current = next;
         return next;
       });
       sync.resetSyncedVersion(serverVer);
+      if (nextThrows.length === 0) {
+        void deleteMatchSession(current.matchId);
+        setMatchWonData(null);
+        setLegWonData(null);
+        setDrawTiebreakerData(null);
+        setBustAlert(null);
+        setInputScore('');
+      } else if (
+        snapshot.match!.player1_legs_won >= current.legsToWin ||
+        snapshot.match!.player2_legs_won >= current.legsToWin
+      ) {
+        const winnerId =
+          snapshot.match!.winner_id ||
+          (snapshot.match!.player1_legs_won >= current.legsToWin ? current.player1Id : current.player2Id);
+        const winP = winnerId === player1?.id ? player1 : player2;
+        setMatchWonData({
+          winnerName: winP?.nickname || 'Champion',
+          winnerId,
+          p1Legs: snapshot.match!.player1_legs_won,
+          p2Legs: snapshot.match!.player2_legs_won,
+        });
+      }
       return;
     }
 
     if (isExternalReset) {
+      const nextThrows = (snapshot.throws || []).map((th) => sessionThrowFromRow(th as unknown as ThrowRow));
       setSession((prev) => {
-        const next = {
+        const next: MatchSessionState = {
           ...prev,
           status: snapshot.match!.status as MatchSessionState['status'],
-          stationVersion: Math.max(prev.stationVersion, serverVer),
+          winnerId: snapshot.match!.winner_id ?? null,
+          player1Score: snapshot.match!.player1_score,
+          player2Score: snapshot.match!.player2_score,
+          player1LegsWon: snapshot.match!.player1_legs_won,
+          player2LegsWon: snapshot.match!.player2_legs_won,
+          currentLeg: snapshot.match!.current_leg,
+          currentTurnPlayerId: snapshot.match!.current_turn_player_id || prev.currentTurnPlayerId,
+          currentThrowerSlot: (snapshot.match!.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
+          starterPlayerId: snapshot.match!.starter_player_id ?? null,
+          stationVersion: serverVer,
+          leaseEpoch: Math.max(prev.leaseEpoch, serverEpoch),
+          throws: nextThrows,
         };
         sessionRef.current = next;
         return next;
       });
-      sync.resetSyncedVersion(Math.max(current.stationVersion, serverVer));
+      sync.resetSyncedVersion(serverVer);
+      if (nextThrows.length === 0) {
+        void deleteMatchSession(current.matchId);
+        setMatchWonData(null);
+        setLegWonData(null);
+        setDrawTiebreakerData(null);
+        setBustAlert(null);
+        setInputScore('');
+      }
       return;
     }
 
@@ -568,17 +618,19 @@ export function useMatchScorer({
     if (isAdHoc) return;
     return subscribeToMatch(session.matchId, {
       onMatchUpdate: (updated) => {
-        // Echo suppression: Ignore broadcasts originated by our own station session
+        const serverEpoch = updated.station_lease_epoch != null ? Number(updated.station_lease_epoch) : 1;
+        const serverVer = updated.station_version != null ? Number(updated.station_version) : 0;
+
+        // Echo suppression: Ignore broadcasts originated by our own station session at same/older epoch & version
         if (
           updated.station_session_id === localSessionId &&
-          updated.station_version != null &&
-          Number(updated.station_version) <= sessionRef.current.stationVersion
+          serverEpoch <= sessionRef.current.leaseEpoch &&
+          serverVer <= sessionRef.current.stationVersion &&
+          updated.status === sessionRef.current.status
         ) {
           return;
         }
 
-        const serverEpoch = updated.station_lease_epoch != null ? Number(updated.station_lease_epoch) : 1;
-        const serverVer = updated.station_version != null ? Number(updated.station_version) : 0;
         const cur = sessionRef.current;
         const isMaster =
           cur.stationSessionId === localSessionId &&
@@ -1561,12 +1613,14 @@ export function useMatchScorer({
       } else {
         await deleteMatchSession(session.matchId);
         const startingScore = session.startingScore;
+        const nextEpoch = res?.stationLeaseEpoch ?? (sessionRef.current.leaseEpoch + 1);
+        sync.resetSyncedVersion(0);
         const existing = loadAdHocMatch(session.matchId);
         if (existing) {
           saveAdHocMatch(
             {
               ...session,
-              status: 'pending',
+              status: 'in_progress',
               winnerId: null,
               player1LegsWon: 0,
               player2LegsWon: 0,
@@ -1574,26 +1628,35 @@ export function useMatchScorer({
               player2Score: startingScore,
               currentLeg: 1,
               throws: [],
-              stationVersion: session.stationVersion + 1,
+              stationVersion: 0,
+              leaseEpoch: nextEpoch,
             },
             existing.config
           );
         }
-        setSession((prev) => ({
-          ...prev,
-          status: 'pending',
-          winnerId: null,
-          player1LegsWon: 0,
-          player2LegsWon: 0,
-          player1Score: startingScore,
-          player2Score: startingScore,
-          currentLeg: 1,
-          throws: [],
-          stationVersion: prev.stationVersion + 1,
-        }));
+        setSession((prev) => {
+          const next: MatchSessionState = {
+            ...prev,
+            status: 'in_progress',
+            winnerId: null,
+            player1LegsWon: 0,
+            player2LegsWon: 0,
+            player1Score: startingScore,
+            player2Score: startingScore,
+            currentLeg: 1,
+            throws: [],
+            stationVersion: 0,
+            leaseEpoch: nextEpoch,
+          };
+          sessionRef.current = next;
+          return next;
+        });
         setMatchWonData(null);
         setLegWonData(null);
+        setBustAlert(null);
+        setDrawTiebreakerData(null);
         setInputScore('');
+        setInputColumn('scored');
         setShowResetDialog(false);
         triggerHaptic(20);
       }

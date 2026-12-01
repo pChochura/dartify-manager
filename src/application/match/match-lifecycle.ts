@@ -9,6 +9,9 @@ export async function startMatch(
   const { matches, clock } = deps;
   const match = await matches.findById(matchId);
   if (!match) return err('not_found', 'Match not found.');
+  if (match.status === 'completed' || match.status === 'walkover') {
+    return err('invalid_state', 'Match is already completed.');
+  }
 
   const now = clock.now();
   const effectiveBoardId = boardId || match.boardId;

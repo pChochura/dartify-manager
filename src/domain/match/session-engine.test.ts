@@ -592,4 +592,41 @@ describe('RECORD_CRICKET_TURN', () => {
     expect(hydrated.dartsThrown).toBe(1);
     expect(hydrated.dartsAtDouble).toBe(2);
   });
+
+  it('blocks RECORD_THROW and RECORD_CRICKET_TURN when winning legs were already reached', () => {
+    const x01Resumed = createInitialMatchSession({
+      matchId: 'm-won-x01',
+      tournamentId: 't1',
+      boardId: 'b1',
+      stationSessionId: 's1',
+      player1Id: 'p1',
+      player2Id: 'p2',
+      gameMode: '501',
+      legsToWin: 2,
+      initialStatus: 'in_progress',
+      initialPlayer1LegsWon: 2,
+      initialPlayer2LegsWon: 0,
+    });
+    const x01Throw = reduceMatchSession(x01Resumed, { type: 'RECORD_THROW', points: 60 });
+    expect(x01Throw.error).toBe('Match is already completed.');
+
+    const cricketResumed = createInitialMatchSession({
+      matchId: 'm-won-cricket',
+      tournamentId: 't1',
+      boardId: 'b1',
+      stationSessionId: 's1',
+      player1Id: 'p1',
+      player2Id: 'p2',
+      gameMode: 'cricket',
+      legsToWin: 2,
+      initialStatus: 'in_progress',
+      initialPlayer1LegsWon: 0,
+      initialPlayer2LegsWon: 2,
+    });
+    const cricketThrow = reduceMatchSession(cricketResumed, {
+      type: 'RECORD_CRICKET_TURN',
+      darts: [{ target: 20, multiplier: 1 }],
+    });
+    expect(cricketThrow.error).toBe('Match is already completed.');
+  });
 });

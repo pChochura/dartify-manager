@@ -279,7 +279,7 @@ async function applyMatchResolutionAndCascade(
   tournamentId: string,
   matchId: string,
   resolution: MatchResolution
-): Promise<{ error?: string; success?: boolean }> {
+): Promise<{ error?: string; success?: boolean; stationLeaseEpoch?: number }> {
   const { data: tournament, error: tournError } = await supabase
     .from('tournaments')
     .select('*')
@@ -343,7 +343,8 @@ async function applyMatchResolutionAndCascade(
   if (phaseResult.error) return { error: phaseResult.error };
 
   await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
-  return { success: true };
+  const stationLeaseEpoch = plan.value.matchUpdates.get(matchId)?.station_lease_epoch ?? undefined;
+  return { success: true, ...(stationLeaseEpoch != null ? { stationLeaseEpoch } : {}) };
 }
 
 /**

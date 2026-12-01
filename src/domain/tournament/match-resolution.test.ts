@@ -281,6 +281,26 @@ describe('getEffectiveMatchLegs', () => {
     expect(p2Win).toEqual({ player1Legs: 0, player2Legs: 5, isWalkover: true });
   });
 
+  it('bumps station_lease_epoch and resets station_version on match reset', () => {
+    const matches = bracket();
+    matches[0].station_lease_epoch = 3;
+    matches[0].station_version = 12;
+    matches[0].station_session_id = 'sess-1';
+    const res = planMatchResolution({
+      tournamentGameMode: '501',
+      matches,
+      matchId: 'a',
+      resolution: { type: 'reset', keepBoard: true },
+      now: NOW,
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const update = res.value.matchUpdates.get('a');
+    expect(update?.station_lease_epoch).toBe(4);
+    expect(update?.station_version).toBe(0);
+    expect(update?.status).toBe('in_progress');
+  });
+
   it('falls back to 1 leg shutout if legs_to_win is missing or 0', () => {
     const score = getEffectiveMatchLegs({
       status: 'walkover',

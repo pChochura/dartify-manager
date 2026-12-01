@@ -367,7 +367,7 @@ export async function resetMatchScorerAction(
   matchId: string,
   authToken?: string,
   options?: { keepBoard?: boolean }
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; stationLeaseEpoch?: number }> {
   const supabase = createClient();
   const { data: match, error: matchError } = await supabase
     .from('matches')
@@ -386,7 +386,7 @@ export async function resetMatchScorerAction(
 
   revalidateMatchPaths(matchId, match.tournament_id);
   revalidatePath(`/tournaments/${match.tournament_id}`);
-  return { success: true };
+  return { success: true, stationLeaseEpoch: result.stationLeaseEpoch };
 }
 
 /** Manually starts a called match, transitioning it to in_progress and board to active. */

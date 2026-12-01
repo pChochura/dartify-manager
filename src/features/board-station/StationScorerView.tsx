@@ -1289,6 +1289,7 @@ export function StationScorerView({
             <Button
               type="button"
               variant="outline"
+              disabled={controller.isFinalizingMatch}
               className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base border-2 border-border/80 flex items-center justify-center gap-2 hover:bg-muted/30"
               onClick={() => {
                 controller.undoLastThrow();
@@ -1301,6 +1302,7 @@ export function StationScorerView({
             <Button
               type="button"
               autoFocus
+              disabled={controller.isFinalizingMatch}
               className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg flex items-center justify-center gap-2"
               onClick={() => {
                 void controller.finalizeMatch();

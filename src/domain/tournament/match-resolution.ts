@@ -229,6 +229,7 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     targetMatch.status = 'in_progress';
     clearNextMatchRefereeIfAssignedBySource(targetMatch, originalMatchMap.get(targetMatch.id)!.winner_id, matchMap, matchUpdates, now);
   } else {
+    const nextLeaseEpoch = (targetMatch.station_lease_epoch ?? 1) + 1;
     matchUpdates.set(targetMatch.id, {
       status: keepBoard ? 'in_progress' : 'pending',
       winner_id: null,
@@ -241,10 +242,15 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
       board_id: keepBoard ? targetMatch.board_id : null,
       started_at: keepBoard ? (targetMatch.started_at || now) : null,
       ended_at: null,
+      station_lease_epoch: nextLeaseEpoch,
+      station_version: 0,
+      ...(keepBoard ? {} : { station_session_id: null, active_station_name: null }),
       updated_at: now,
     });
     targetMatch.winner_id = null;
     targetMatch.status = keepBoard ? 'in_progress' : 'pending';
+    targetMatch.station_lease_epoch = nextLeaseEpoch;
+    targetMatch.station_version = 0;
     if (!keepBoard) {
       targetMatch.board_id = null;
     }

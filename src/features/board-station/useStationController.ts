@@ -36,6 +36,7 @@ import { getStationSessionId, getStationDeviceName } from '@/lib/browser/station
 import {
   saveMatchSession,
   loadMatchSessionSync,
+  deleteMatchSession,
 } from '@/lib/browser/match-session-storage';
 import {
   startMatchAction,
@@ -149,6 +150,8 @@ export function useStationController({
     return typeof navigator !== 'undefined' ? !navigator.onLine : false;
   });
   const [isStartingMatch, setIsStartingMatch] = useState(false);
+  const [isFinalizingMatch, setIsFinalizingMatch] = useState(false);
+  const isFinalizingMatchRef = useRef(false);
   const [isPausedToIdle, setIsPausedToIdle] = useState(false);
 
   // Dialog / Overlays
@@ -293,7 +296,7 @@ export function useStationController({
     if (currentMatch.status === 'calling' || currentMatch.status === 'pending') {
       return 'idle';
     }
-    if (currentMatch.status === 'completed' || session?.status === 'completed') {
+    if (currentMatch.status === 'completed' || session?.status === 'completed' || matchWonData) {
       return matchWonData ? 'completed' : 'idle';
     }
     if (currentMatch.status === 'in_progress' || session?.status === 'in_progress') {
@@ -624,9 +627,13 @@ export function useStationController({
         setBoard(snap.board);
 
         if (snap.match) {
+          const curSession = sessionRef.current;
+          const snapEpoch = snap.match.station_lease_epoch != null ? Number(snap.match.station_lease_epoch) : 1;
+          const epochBumped = Boolean(curSession && curSession.matchId === snap.match.id && snapEpoch > curSession.leaseEpoch);
           const matchChanged =
             snap.match.id !== currentMatch?.id ||
-            snap.match.status !== currentMatch?.status;
+            snap.match.status !== currentMatch?.status ||
+            epochBumped;
 
           if (matchChanged) {
             setCurrentMatch(snap.match);
@@ -635,11 +642,15 @@ export function useStationController({
 
             if (snap.match.status === 'calling' || snap.match.status === 'pending') {
               setSession(null);
+              sessionRef.current = null;
               setMatchWonData(null);
+              matchWonDataRef.current = null;
               setLegWonData(null);
+              setDrawTiebreakerData(null);
+              void deleteMatchSession(snap.match.id);
             } else if (
               snap.match.status === 'in_progress' &&
-              (!sessionRef.current || sessionRef.current.matchId !== snap.match.id)
+              (epochBumped || !sessionRef.current || sessionRef.current.matchId !== snap.match.id)
             ) {
               const throwsSnap = await fetchMatchSnapshotClient(snap.match.id);
               if (disposed) return;
@@ -657,7 +668,7 @@ export function useStationController({
                 stationSessionId: snap.match.station_session_id || localSessionId,
                 activeStationName: snap.match.active_station_name ?? null,
                 stationVersion: snap.match.station_version != null ? Number(snap.match.station_version) : 0,
-                leaseEpoch: snap.match.station_lease_epoch != null ? Number(snap.match.station_lease_epoch) : 1,
+                leaseEpoch: snapEpoch,
                 player1Id: snap.match.player1_id || snap.player1?.id || 'p1',
                 player2Id: snap.match.player2_id || snap.player2?.id || 'p2',
                 gameMode: effectiveGameMode,
@@ -682,6 +693,16 @@ export function useStationController({
               });
               setSession(newSession);
               sessionRef.current = newSession;
+              lastSyncedVersionRef.current = newSession.stationVersion;
+              if (existingThrows.length === 0) {
+                setLegWonData(null);
+                setMatchWonData(null);
+                matchWonDataRef.current = null;
+                setDrawTiebreakerData(null);
+                setInputScore('');
+                setStarterResolvedLocally(false);
+                void deleteMatchSession(snap.match.id);
+              }
             }
           }
         } else if (!snap.board.current_match_id && currentMatch) {
@@ -772,12 +793,16 @@ export function useStationController({
         });
       },
       onMatchUpdate: (updatedMatch) => {
-        // Echo suppression: Ignore broadcasts originated by this station
+        const serverVer = updatedMatch.station_version != null ? Number(updatedMatch.station_version) : 0;
+        const serverEpoch = updatedMatch.station_lease_epoch != null ? Number(updatedMatch.station_lease_epoch) : 1;
+
+        // Echo suppression: Ignore broadcasts originated by this station at same/older epoch & version and same status
         if (
           updatedMatch.station_session_id === localSessionId &&
-          updatedMatch.station_version != null &&
           sessionRef.current &&
-          Number(updatedMatch.station_version) <= sessionRef.current.stationVersion
+          serverEpoch <= sessionRef.current.leaseEpoch &&
+          serverVer <= sessionRef.current.stationVersion &&
+          updatedMatch.status === sessionRef.current.status
         ) {
           return;
         }
@@ -789,20 +814,32 @@ export function useStationController({
           updatedMatch.status === 'pending' ||
           updatedMatch.status === 'calling'
         ) {
-          setCurrentMatch(updatedMatch);
-          if (sessionRef.current) {
-            setSession((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    status: updatedMatch.status as MatchSessionState['status'],
-                    stationVersion: Math.max(
-                      prev.stationVersion,
-                      Number(updatedMatch.station_version || 0)
-                    ),
-                  }
-                : null
-            );
+          if (updatedMatch.status === 'pending' || updatedMatch.status === 'calling') {
+            void deleteMatchSession(updatedMatch.id);
+            setSession(null);
+            sessionRef.current = null;
+            setMatchWonData(null);
+            matchWonDataRef.current = null;
+            setLegWonData(null);
+            setDrawTiebreakerData(null);
+            setInputScore('');
+            setStarterResolvedLocally(false);
+            lastSyncedVersionRef.current = 0;
+            setCurrentMatch(updatedMatch.status === 'pending' && !updatedMatch.board_id ? null : updatedMatch);
+          } else {
+            setCurrentMatch(updatedMatch);
+            if (sessionRef.current) {
+              setSession((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      status: updatedMatch.status as MatchSessionState['status'],
+                      stationVersion: Math.max(prev.stationVersion, serverVer),
+                      leaseEpoch: Math.max(prev.leaseEpoch, serverEpoch),
+                    }
+                  : null
+              );
+            }
           }
         } else if (updatedMatch.status === 'in_progress') {
           setCurrentMatch(updatedMatch);
@@ -861,10 +898,13 @@ export function useStationController({
 
             void fetchMatchSnapshotClient(updatedMatch.id).then((snap) => {
               const serverThrows = (snap.throws || []).map(sessionThrowFromRow);
+              const isEpochReset = serverEpoch > (sessionRef.current?.leaseEpoch ?? 1);
               setSession((prev) => {
                 if (!prev) return null;
-                const nextState = {
+                const nextState: MatchSessionState = {
                   ...prev,
+                  status: updatedMatch.status as MatchSessionState['status'],
+                  winnerId: updatedMatch.winner_id ?? null,
                   player1Score: updatedMatch.player1_score,
                   player2Score: updatedMatch.player2_score,
                   player1LegsWon: updatedMatch.player1_legs_won,
@@ -872,14 +912,28 @@ export function useStationController({
                   currentLeg: updatedMatch.current_leg,
                   currentTurnPlayerId: updatedMatch.current_turn_player_id || prev.currentTurnPlayerId,
                   currentThrowerSlot: (updatedMatch.current_thrower_slot as 1 | 2 | null) ?? prev.currentThrowerSlot,
-                  starterPlayerId: updatedMatch.starter_player_id || prev.starterPlayerId,
-                  stationVersion: Math.max(prev.stationVersion, serverVer),
-                  throws: serverThrows.length > 0 ? serverThrows : prev.throws,
+                  starterPlayerId: updatedMatch.starter_player_id ?? null,
+                  stationVersion: isEpochReset ? serverVer : Math.max(prev.stationVersion, serverVer),
+                  leaseEpoch: Math.max(prev.leaseEpoch, serverEpoch),
+                  throws: isEpochReset ? serverThrows : (serverThrows.length > 0 ? serverThrows : prev.throws),
                 };
                 sessionRef.current = nextState;
                 return nextState;
               });
-              lastSyncedVersionRef.current = Math.max(lastSyncedVersionRef.current, serverVer);
+              if (isEpochReset) {
+                lastSyncedVersionRef.current = serverVer;
+                if (serverThrows.length === 0) {
+                  void deleteMatchSession(updatedMatch.id);
+                  setLegWonData(null);
+                  setMatchWonData(null);
+                  matchWonDataRef.current = null;
+                  setDrawTiebreakerData(null);
+                  setInputScore('');
+                  setStarterResolvedLocally(false);
+                }
+              } else {
+                lastSyncedVersionRef.current = Math.max(lastSyncedVersionRef.current, serverVer);
+              }
             });
           }
         }
@@ -1416,12 +1470,36 @@ export function useStationController({
               : 1,
           });
           setSession(newSession);
+          sessionRef.current = newSession;
+          if (
+            newSession.legsToWin > 0 &&
+            (newSession.player1LegsWon >= newSession.legsToWin ||
+              newSession.player2LegsWon >= newSession.legsToWin)
+          ) {
+            const winnerId =
+              newSession.player1LegsWon >= newSession.legsToWin
+                ? newSession.player1Id
+                : newSession.player2Id;
+            const winPlayer =
+              tournamentPlayers.find((p) => p.id === winnerId) ??
+              (winnerId === player1?.id ? player1 : player2);
+            const wonData = {
+              winnerName: winPlayer?.nickname || (winnerId === newSession.player1Id ? 'Player 1' : 'Player 2'),
+              winnerId,
+              p1Legs: newSession.player1LegsWon,
+              p2Legs: newSession.player2LegsWon,
+              checkoutScore: 0,
+              legNumber: newSession.currentLeg,
+            };
+            matchWonDataRef.current = wonData;
+            setMatchWonData(wonData);
+          }
         }
       } finally {
         setIsStartingMatch(false);
       }
     },
-    [currentMatch, tournamentMatches, tournament, board.id, localSessionId, player1?.id, player2?.id, initialMatch, initialThrows]
+    [currentMatch, tournamentMatches, tournamentPlayers, tournament, board.id, localSessionId, player1, player2, initialMatch, initialThrows]
   );
 
   const resetMatch = useCallback(async () => {
@@ -1438,6 +1516,9 @@ export function useStationController({
       const starterId = tournament.who_starts_resolver
         ? null
         : (currentMatch.starter_player_id ?? currentMatch.player1_id ?? player1?.id ?? 'p1');
+      const nextEpoch = res.stationLeaseEpoch ?? ((sessionRef.current?.leaseEpoch ?? 1) + 1);
+      lastSyncedVersionRef.current = 0;
+      void deleteMatchSession(currentMatch.id);
 
       setSession((prev) => {
         if (!prev) return null;
@@ -1454,7 +1535,8 @@ export function useStationController({
           currentThrowerSlot: 1,
           starterPlayerId: starterId,
           throws: [],
-          stationVersion: prev.stationVersion + 1,
+          stationVersion: 0,
+          leaseEpoch: nextEpoch,
         };
         sessionRef.current = resetState;
         return resetState;
@@ -1473,23 +1555,25 @@ export function useStationController({
               current_leg: 1,
               current_turn_player_id: starterId ?? prev.player1_id ?? 'p1',
               starter_player_id: starterId,
+              station_lease_epoch: nextEpoch,
+              station_version: 0,
             }
           : null
       );
       setLegWonData(null);
       setMatchWonData(null);
+      matchWonDataRef.current = null;
       setDrawTiebreakerData(null);
       setInputScore('');
-      void flushSync();
     }
   }, [
     currentMatch,
     tournament,
     player1?.id,
-    flushSync,
   ]);
 
   const finalizeMatch = useCallback(async () => {
+    if (isFinalizingMatchRef.current) return;
     const cur = sessionRef.current;
     const winnerId = cur?.winnerId || matchWonDataRef.current?.winnerId;
     if (!currentMatch?.id || !winnerId) return;
@@ -1497,18 +1581,48 @@ export function useStationController({
     const p1Legs = matchWonDataRef.current?.p1Legs ?? cur?.player1LegsWon;
     const p2Legs = matchWonDataRef.current?.p2Legs ?? cur?.player2LegsWon;
 
-    matchWonDataRef.current = null;
-    setMatchWonData(null);
-
-    const res = await finalizeMatchScorerAction(currentMatch.id, winnerId, {
-      player1LegsWon: p1Legs,
-      player2LegsWon: p2Legs,
-    });
-    if (res.success) {
-      setSession(null);
-      setCurrentMatch(null);
+    isFinalizingMatchRef.current = true;
+    setIsFinalizingMatch(true);
+    try {
+      await flushSync();
+      const res = await finalizeMatchScorerAction(currentMatch.id, winnerId, {
+        player1LegsWon: p1Legs,
+        player2LegsWon: p2Legs,
+      });
+      if (res.success) {
+        const finalizedId = currentMatch.id;
+        void deleteMatchSession(finalizedId);
+        setTournamentMatches((prev) =>
+          prev.map((m) =>
+            m.id === finalizedId
+              ? {
+                  ...m,
+                  status: 'completed',
+                  board_id: null,
+                  winner_id: winnerId,
+                  player1_legs_won: p1Legs ?? m.player1_legs_won,
+                  player2_legs_won: p2Legs ?? m.player2_legs_won,
+                }
+              : m
+          )
+        );
+        setBoard((prev) =>
+          prev.current_match_id === finalizedId
+            ? { ...prev, current_match_id: null, status: 'idle' }
+            : prev
+        );
+        matchWonDataRef.current = null;
+        setMatchWonData(null);
+        setLegWonData(null);
+        setSession(null);
+        sessionRef.current = null;
+        setCurrentMatch(null);
+      }
+    } finally {
+      isFinalizingMatchRef.current = false;
+      setIsFinalizingMatch(false);
     }
-  }, [currentMatch?.id]);
+  }, [currentMatch?.id, flushSync]);
 
   const returnToIdle = useCallback(() => {
     setIsPausedToIdle(true);
@@ -1693,6 +1807,7 @@ export function useStationController({
     isLanConnected: lanClient.isConnected,
     lanRttMs: lanClient.rttMs,
     isStartingMatch,
+    isFinalizingMatch,
 
     // Dialog & Alerts
     showBoardSwitcher,

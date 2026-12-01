@@ -464,7 +464,12 @@ export function reduceMatchSession(
     }
 
     case 'RECORD_CRICKET_TURN': {
-      if (state.status === 'completed' || state.status === 'walkover') {
+      if (
+        state.status === 'completed' ||
+        state.status === 'walkover' ||
+        state.player1LegsWon >= state.legsToWin ||
+        state.player2LegsWon >= state.legsToWin
+      ) {
         return { state, error: 'Match is already completed.' };
       }
 
@@ -596,7 +601,12 @@ export function reduceMatchSession(
     }
 
     case 'RECORD_THROW': {
-      if (state.status === 'completed' || state.status === 'walkover') {
+      if (
+        state.status === 'completed' ||
+        state.status === 'walkover' ||
+        state.player1LegsWon >= state.legsToWin ||
+        state.player2LegsWon >= state.legsToWin
+      ) {
         return { state, error: 'Match is already completed.' };
       }
 
