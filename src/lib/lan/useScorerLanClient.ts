@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import type { SyncSnapshotPayload } from '@/domain/match/types';
 import {
   createLanMessage,
@@ -13,6 +13,7 @@ import {
 import {
   createLanSignalingChannel,
   DEFAULT_RTC_CONFIGURATION,
+  isPeerActiveOrNegotiating,
   serializeIceCandidate,
   type CandidatePayload,
   type LanSignal,
@@ -55,6 +56,7 @@ export function useScorerLanClient({
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const dataChannelRef = useRef<RTCDataChannel | null>(null);
+  const activeHostPeerIdRef = useRef<string | null>(null);
   const earlyCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const onAckReceivedRef = useRef(onAckReceived);
   onAckReceivedRef.current = onAckReceived;
@@ -68,7 +70,11 @@ export function useScorerLanClient({
   const matchIdRef = useRef(matchId);
   matchIdRef.current = matchId;
 
-  const myPeerId = `scorer_${stationSessionId}_${tournamentId}`;
+  // Unique per mount so page refreshes never collide with stale host peer state
+  const myPeerId = useMemo(
+    () => `scorer_${stationSessionId}_${tournamentId}_${Math.random().toString(36).slice(2, 8)}`,
+    [stationSessionId, tournamentId]
+  );
   const tournamentIdRef = useRef(tournamentId);
   tournamentIdRef.current = tournamentId;
 
@@ -157,8 +163,15 @@ export function useScorerLanClient({
       void signaling.sendSignal<PeerJoinPayload>('peer_join', joinPayload);
     }
 
+    const isActiveOrNegotiating = () =>
+      isPeerActiveOrNegotiating(pcRef.current, dataChannelRef.current?.readyState);
+
     function connect() {
       if (isDisposed) return;
+      if (reconnectTimeout) {
+        clearTimeout(reconnectTimeout);
+        reconnectTimeout = null;
+      }
       cleanupConnection();
 
       setConnectionState('connecting');
@@ -174,14 +187,7 @@ export function useScorerLanClient({
 
     // Periodically re-announce join only when truly disconnected and not actively negotiating
     joinBeaconTimer = setInterval(() => {
-      const pc = pcRef.current;
-      const isConnected = dataChannelRef.current?.readyState === 'open';
-      const isNegotiating =
-        pc &&
-        (pc.connectionState === 'connecting' || pc.connectionState === 'new') &&
-        (pc.iceConnectionState === 'checking' || pc.iceConnectionState === 'new');
-
-      if (!isConnected && !isNegotiating) {
+      if (!isActiveOrNegotiating()) {
         sendJoinBeacon();
       }
     }, 6000);
@@ -192,14 +198,7 @@ export function useScorerLanClient({
       switch (signal.type) {
         case 'host_announce': {
           // If the host just announced itself and we're not connected/negotiating, request connection
-          const pc = pcRef.current;
-          const isConnected = dataChannelRef.current?.readyState === 'open';
-          const isNegotiating =
-            pc &&
-            (pc.connectionState === 'connecting' || pc.connectionState === 'new') &&
-            (pc.iceConnectionState === 'checking' || pc.iceConnectionState === 'new');
-
-          if (!isConnected && !isNegotiating) {
+          if (!isActiveOrNegotiating()) {
             connect();
           }
           break;
@@ -208,15 +207,29 @@ export function useScorerLanClient({
         case 'offer': {
           const { sdp } = signal.payload as SdpPayload;
           const hostPeerId = signal.fromPeerId;
+
+          // Multiple hosts (e.g. TV + Organizer) may reply to broadcast peer_join; keep the first active handshake
+          if (
+            isActiveOrNegotiating() &&
+            activeHostPeerIdRef.current &&
+            activeHostPeerIdRef.current !== hostPeerId
+          ) {
+            return;
+          }
+
           console.log('[Dartify LAN Scorer] Received WebRTC offer from host:', hostPeerId);
 
+          let createdPc: RTCPeerConnection | null = null;
           try {
             cleanupConnection();
+            activeHostPeerIdRef.current = hostPeerId;
 
             const pc = new RTCPeerConnection(DEFAULT_RTC_CONFIGURATION);
+            createdPc = pc;
             pcRef.current = pc;
 
             pc.onicecandidate = (event) => {
+              if (isDisposed || pcRef.current !== pc) return;
               if (event.candidate) {
                 console.log('[Dartify LAN Scorer] Gathered local ICE candidate:', event.candidate.candidate);
                 void signaling.sendSignal<CandidatePayload>(
@@ -228,6 +241,7 @@ export function useScorerLanClient({
             };
 
             const handleStateChange = () => {
+              if (isDisposed || pcRef.current !== pc) return;
               const conn = pc.connectionState;
               const ice = pc.iceConnectionState;
               console.log(`[Dartify LAN Scorer] State: connectionState=${conn}, iceConnectionState=${ice}`);
@@ -248,10 +262,12 @@ export function useScorerLanClient({
             pc.oniceconnectionstatechange = handleStateChange;
 
             pc.ondatachannel = (event) => {
+              if (isDisposed || pcRef.current !== pc) return;
               const dc = event.channel;
               dataChannelRef.current = dc;
 
               const handleOpen = () => {
+                if (isDisposed || dataChannelRef.current !== dc) return;
                 console.log('[Dartify LAN Scorer] DataChannel OPEN! Connected directly to Organizer Host over LAN.');
                 setConnectionState('connected');
 
@@ -281,19 +297,22 @@ export function useScorerLanClient({
               }
 
               dc.onclose = () => {
+                if (isDisposed || dataChannelRef.current !== dc) return;
                 console.log('[Dartify LAN Scorer] DataChannel closed');
                 setConnectionState('disconnected');
                 scheduleReconnect();
               };
 
               dc.onerror = (err) => {
+                if (isDisposed || dataChannelRef.current !== dc) return;
                 console.warn('[Dartify LAN Scorer] DataChannel error:', err);
                 setConnectionState('disconnected');
                 scheduleReconnect();
               };
 
               dc.onmessage = (msgEvent) => {
-                if (dataChannelRef.current?.readyState === 'open') {
+                if (isDisposed || dataChannelRef.current !== dc) return;
+                if (dc.readyState === 'open') {
                   setConnectionState('connected');
                 }
 
@@ -340,11 +359,13 @@ export function useScorerLanClient({
             };
 
             await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+            if (isDisposed || pcRef.current !== pc) return;
 
             // Flush any early candidates that arrived before the offer's remote description was set
             const early = [...earlyCandidatesRef.current];
             earlyCandidatesRef.current = [];
             for (const c of early) {
+              if (isDisposed || pcRef.current !== pc) return;
               try {
                 await pc.addIceCandidate(c);
               } catch (err) {
@@ -353,11 +374,14 @@ export function useScorerLanClient({
             }
 
             const answer = await pc.createAnswer();
+            if (isDisposed || pcRef.current !== pc) return;
             await pc.setLocalDescription(answer);
+            if (isDisposed || pcRef.current !== pc) return;
 
             await signaling.sendSignal<SdpPayload>('answer', { sdp: answer }, hostPeerId);
             console.log('[Dartify LAN Scorer] Sent WebRTC answer to host:', hostPeerId);
           } catch (err) {
+            if (isDisposed || (createdPc && pcRef.current !== createdPc)) return;
             console.warn('[Dartify LAN Scorer] Failed to handle host offer:', err);
             setConnectionState('disconnected');
             scheduleReconnect();
@@ -367,6 +391,9 @@ export function useScorerLanClient({
 
         case 'candidate': {
           const pc = pcRef.current;
+          if (activeHostPeerIdRef.current && signal.fromPeerId !== activeHostPeerIdRef.current) {
+            return;
+          }
           const { candidate } = signal.payload as CandidatePayload;
           if (!candidate?.candidate) return;
 
@@ -394,22 +421,33 @@ export function useScorerLanClient({
     }
 
     function cleanupConnection() {
-      if (dataChannelRef.current) {
+      const dc = dataChannelRef.current;
+      dataChannelRef.current = null;
+      if (dc) {
+        dc.onopen = null;
+        dc.onclose = null;
+        dc.onerror = null;
+        dc.onmessage = null;
         try {
-          dataChannelRef.current.close();
+          dc.close();
         } catch {
           // Ignore
         }
-        dataChannelRef.current = null;
       }
-      if (pcRef.current) {
+      const pc = pcRef.current;
+      pcRef.current = null;
+      if (pc) {
+        pc.onicecandidate = null;
+        pc.onconnectionstatechange = null;
+        pc.oniceconnectionstatechange = null;
+        pc.ondatachannel = null;
         try {
-          pcRef.current.close();
+          pc.close();
         } catch {
           // Ignore
         }
-        pcRef.current = null;
       }
+      activeHostPeerIdRef.current = null;
       earlyCandidatesRef.current = [];
       setRttMs(null);
     }

@@ -220,3 +220,24 @@ export function getRtcConfiguration(): RTCConfiguration {
 }
 
 export const DEFAULT_RTC_CONFIGURATION: RTCConfiguration = getRtcConfiguration();
+
+/**
+ * Returns true when a peer connection is open or still negotiating (including DTLS/SCTP after ICE completes).
+ */
+export function isPeerActiveOrNegotiating(
+  pc: Pick<RTCPeerConnection, 'connectionState' | 'iceConnectionState'> | null | undefined,
+  dataChannelReadyState?: RTCDataChannelState | null
+): boolean {
+  if (dataChannelReadyState === 'open') return true;
+  if (!pc) return false;
+  const connActive =
+    pc.connectionState === 'new' ||
+    pc.connectionState === 'connecting' ||
+    pc.connectionState === 'connected';
+  const iceActive =
+    pc.iceConnectionState === 'new' ||
+    pc.iceConnectionState === 'checking' ||
+    pc.iceConnectionState === 'connected' ||
+    pc.iceConnectionState === 'completed';
+  return connActive && iceActive;
+}

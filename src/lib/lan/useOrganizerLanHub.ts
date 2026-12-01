@@ -13,6 +13,7 @@ import {
 import {
   createLanSignalingChannel,
   DEFAULT_RTC_CONFIGURATION,
+  isPeerActiveOrNegotiating,
   serializeIceCandidate,
   type CandidatePayload,
   type HostAnnouncePayload,
@@ -125,20 +126,19 @@ export function useOrganizerLanHub({
           const payload = signal.payload as PeerJoinPayload;
           if (payload.role !== 'scorer') return;
 
-          const existing = connectionsRef.current.get(fromPeerId);
-          if (existing) {
-            const pc = existing.pc;
-            const isConnOpen = existing.dataChannel?.readyState === 'open';
-            const isNegotiating =
-              (pc.connectionState === 'connecting' || pc.connectionState === 'new') &&
-              (pc.iceConnectionState === 'checking' || pc.iceConnectionState === 'new');
-
-            if (isConnOpen || isNegotiating) {
-              console.log(
-                `[Dartify LAN Hub] Peer ${fromPeerId} join beacon ignored: connection already active/negotiating (ice=${pc.iceConnectionState}, conn=${pc.connectionState})`
-              );
-              return;
+          // Replace any stale pre-refresh connection from the same station session
+          for (const [otherPeerId, conn] of Array.from(connectionsRef.current.entries())) {
+            if (otherPeerId !== fromPeerId && conn.info.stationSessionId === payload.stationSessionId) {
+              cleanupPeer(otherPeerId);
             }
+          }
+
+          const existing = connectionsRef.current.get(fromPeerId);
+          if (existing && isPeerActiveOrNegotiating(existing.pc, existing.dataChannel?.readyState)) {
+            console.log(
+              `[Dartify LAN Hub] Peer ${fromPeerId} join beacon ignored: connection already active/negotiating (ice=${existing.pc.iceConnectionState}, conn=${existing.pc.connectionState})`
+            );
+            return;
           }
 
           console.log(`[Dartify LAN Hub] Scorer joined: ${fromPeerId} (${payload.stationName || 'unnamed'})`);
@@ -225,6 +225,7 @@ export function useOrganizerLanHub({
       });
 
       pc.onicecandidate = (event) => {
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
         if (event.candidate) {
           console.log(`[Dartify LAN Hub] Gathered local host ICE candidate:`, event.candidate.candidate);
           void signaling.sendSignal<CandidatePayload>(
@@ -236,6 +237,7 @@ export function useOrganizerLanHub({
       };
 
       const handleStateChange = () => {
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
         const connState = pc.connectionState;
         const iceState = pc.iceConnectionState;
         console.log(`[Dartify LAN Hub] Peer ${peerId} state: connectionState=${connState}, iceConnectionState=${iceState}`);
@@ -252,21 +254,25 @@ export function useOrganizerLanHub({
       pc.onconnectionstatechange = handleStateChange;
       pc.oniceconnectionstatechange = handleStateChange;
 
-      setupDataChannel(peerId, dataChannel);
+      setupDataChannel(peerId, pc, dataChannel);
 
       try {
         const offer = await pc.createOffer();
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
         await pc.setLocalDescription(offer);
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
 
         await signaling.sendSignal<SdpPayload>('offer', { sdp: offer }, peerId);
       } catch (err) {
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
         console.warn('[LAN Hub] Failed to initiate peer offer:', err);
         cleanupPeer(peerId);
       }
     }
 
-    function setupDataChannel(peerId: string, dc: RTCDataChannel) {
+    function setupDataChannel(peerId: string, pc: RTCPeerConnection, dc: RTCDataChannel) {
       dc.onopen = () => {
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
         console.log(`[Dartify LAN Hub] DataChannel OPEN for peer: ${peerId}`);
         // Send welcoming handshake
         const welcome = createLanMessage('PEER_WELCOME', tournamentId, hostPeerId, {
@@ -279,11 +285,13 @@ export function useOrganizerLanHub({
       };
 
       dc.onclose = () => {
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
         console.log(`[Dartify LAN Hub] DataChannel closed for peer: ${peerId}`);
         cleanupPeer(peerId);
       };
 
       dc.onerror = (err) => {
+        if (connectionsRef.current.get(peerId)?.pc !== pc) return;
         console.warn(`[Dartify LAN Hub] DataChannel error for peer ${peerId}:`, err);
         cleanupPeer(peerId);
       };
@@ -371,13 +379,22 @@ export function useOrganizerLanHub({
     function cleanupPeer(peerId: string) {
       const conn = connectionsRef.current.get(peerId);
       if (conn) {
+        connectionsRef.current.delete(peerId);
+        if (conn.dataChannel) {
+          conn.dataChannel.onopen = null;
+          conn.dataChannel.onclose = null;
+          conn.dataChannel.onerror = null;
+          conn.dataChannel.onmessage = null;
+        }
+        conn.pc.onicecandidate = null;
+        conn.pc.onconnectionstatechange = null;
+        conn.pc.oniceconnectionstatechange = null;
         try {
           conn.dataChannel?.close();
           conn.pc.close();
         } catch {
           // Ignore close error
         }
-        connectionsRef.current.delete(peerId);
         updatePeersList();
       }
     }

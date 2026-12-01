@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   DEFAULT_RTC_CONFIGURATION,
   createLanSignalingChannel,
+  isPeerActiveOrNegotiating,
   type PeerJoinPayload,
 } from './signaling';
 
@@ -63,5 +64,21 @@ describe('lib/lan/signaling', () => {
     });
 
     signaling.close();
+  });
+
+  it('treats DTLS/SCTP handshake after ICE connected/completed as negotiating', () => {
+    expect(
+      isPeerActiveOrNegotiating({ connectionState: 'connecting', iceConnectionState: 'connected' }, 'connecting')
+    ).toBe(true);
+    expect(
+      isPeerActiveOrNegotiating({ connectionState: 'connected', iceConnectionState: 'completed' }, 'connecting')
+    ).toBe(true);
+    expect(
+      isPeerActiveOrNegotiating({ connectionState: 'failed', iceConnectionState: 'failed' }, 'closed')
+    ).toBe(false);
+    expect(
+      isPeerActiveOrNegotiating({ connectionState: 'disconnected', iceConnectionState: 'disconnected' }, 'open')
+    ).toBe(true);
+    expect(isPeerActiveOrNegotiating(null, null)).toBe(false);
   });
 });
