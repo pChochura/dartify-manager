@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
   AlertCircle,
   RotateCcw,
   Loader2,
   ArrowLeftRight,
+  Target,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -513,6 +515,34 @@ export function ManageMatchModal({
                   )}
                 </div>
               </div>
+
+              {/* Match Scorer Link */}
+              {!isCompleted && match.player1_id && match.player2_id && match.status !== 'bye' && match.status !== 'cancelled' && (
+                <div className="py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div>
+                    <span className="text-xs font-semibold text-foreground block">
+                      {tModal('openScorerTitle')}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {tModal('openScorerDesc')}
+                    </span>
+                  </div>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="h-9 gap-1.5 w-full sm:w-auto justify-center"
+                  >
+                    <Link
+                      href={`/match/${match.id}?scorer=true&from=${encodeURIComponent(`/dashboard/tournaments/${tournamentId}`)}`}
+                      onClick={onClose}
+                    >
+                      <Target className="size-3.5 text-primary" />
+                      <span>{tModal('openScorer')}</span>
+                    </Link>
+                  </Button>
+                </div>
+              )}
 
               {/* Setting 5: Match state actions (Reopen / Reset) */}
               {(isCompleted || match.status === 'in_progress') && (
