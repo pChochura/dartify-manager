@@ -48,6 +48,9 @@ export function BracketMatchCard({
 
   const p1IsWinner = match.winner_id === match.player1_id && (isCompleted || isBye);
   const p2IsWinner = match.winner_id === match.player2_id && isCompleted;
+  const showScore = isCompleted || isInProgress;
+  const p1Avg = match.player1_average != null && Number(match.player1_average) > 0 ? Number(match.player1_average) : null;
+  const p2Avg = match.player2_average != null && Number(match.player2_average) > 0 ? Number(match.player2_average) : null;
 
   return (
     <div
@@ -178,8 +181,13 @@ export function BracketMatchCard({
           </div>
 
           <div className="flex items-center gap-1.5 font-mono shrink-0">
-            {isCompleted && (
-              <span className="font-bold">{player1Legs}</span>
+            {p1Avg !== null && showScore && !isWalkover && (
+              <span className="text-[10px] text-muted-foreground tabular-nums">
+                ({p1Avg.toFixed(1)})
+              </span>
+            )}
+            {showScore && !isBye && (
+              <span className="font-bold tabular-nums">{player1Legs}</span>
             )}
             {p1IsWinner && (
               <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -238,8 +246,13 @@ export function BracketMatchCard({
           </div>
 
           <div className="flex items-center gap-1.5 font-mono shrink-0">
-            {isCompleted && !isBye && (
-              <span className="font-bold">{player2Legs}</span>
+            {p2Avg !== null && showScore && !isWalkover && !isBye && (
+              <span className="text-[10px] text-muted-foreground tabular-nums">
+                ({p2Avg.toFixed(1)})
+              </span>
+            )}
+            {showScore && !isBye && (
+              <span className="font-bold tabular-nums">{player2Legs}</span>
             )}
             {p2IsWinner && (
               <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />

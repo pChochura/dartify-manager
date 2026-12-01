@@ -206,6 +206,11 @@ export function ManageMatchModal({
                           <span className="font-bold text-xs sm:text-sm text-foreground truncate">
                             {p1?.nickname || tModal('player1')}
                           </span>
+                          {match.player1_average != null && Number(match.player1_average) > 0 && (
+                            <span className="text-[11px] font-mono text-muted-foreground shrink-0 tabular-nums">
+                              ({Number(match.player1_average).toFixed(1)})
+                            </span>
+                          )}
                           {state.settlement.p1Legs === state.currentLegsToWin && (
                             <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary border border-primary/30 shrink-0">
                               {tModal('winnerBadge')}
@@ -264,6 +269,11 @@ export function ManageMatchModal({
                           <span className="font-bold text-xs sm:text-sm text-foreground truncate">
                             {p2?.nickname || tModal('player2')}
                           </span>
+                          {match.player2_average != null && Number(match.player2_average) > 0 && (
+                            <span className="text-[11px] font-mono text-muted-foreground shrink-0 tabular-nums">
+                              ({Number(match.player2_average).toFixed(1)})
+                            </span>
+                          )}
                           {state.settlement.p2Legs === state.currentLegsToWin && (
                             <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary border border-primary/30 shrink-0">
                               {tModal('winnerBadge')}
