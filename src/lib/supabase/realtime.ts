@@ -34,6 +34,7 @@ export interface MatchRealtimeHandlers {
 export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandlers): () => void {
   if (!isUuid(matchId)) return () => {};
   const supabase = createClient();
+  let disposed = false;
   const channel = supabase
     .channel(createUniqueChannelName(`scorer_match_${matchId}`))
     .on(
@@ -53,11 +54,14 @@ export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandler
       }
     )
     .subscribe((status) => {
+      // Removing the channel reports CLOSED, which must not be mistaken for a lost connection
+      if (disposed) return;
       const connected = toConnected(status);
       if (connected !== null) handlers.onConnectionChange?.(connected);
     });
 
   return () => {
+    disposed = true;
     supabase.removeChannel(channel);
   };
 }
@@ -422,6 +426,17 @@ export function subscribeToStation(
 ): () => void {
   if (!isUuid(boardId)) return () => {};
   const supabase = createClient();
+  let disposed = false;
+  const joined = { board: false, match: !matchId };
+  /** Connected only once every channel has joined; disconnected as soon as one drops. */
+  const reportStatus = (channel: keyof typeof joined) => (status: string) => {
+    if (disposed) return;
+    const connected = toConnected(status);
+    if (connected === null) return;
+    joined[channel] = connected;
+    if (!connected || (joined.board && joined.match)) handlers.onConnectionChange?.(connected);
+  };
+
   const boardChannel = supabase
     .channel(createUniqueChannelName(`station_board_${boardId}`))
     .on(
@@ -431,10 +446,7 @@ export function subscribeToStation(
         if (payload.eventType === 'UPDATE') handlers.onBoardUpdate(payload.new as BoardRow);
       }
     )
-    .subscribe((status) => {
-      const connected = toConnected(status);
-      if (connected !== null) handlers.onConnectionChange?.(connected);
-    });
+    .subscribe(reportStatus('board'));
 
   const matchChannel = matchId
     ? supabase
@@ -446,10 +458,11 @@ export function subscribeToStation(
             if (payload.eventType === 'UPDATE') handlers.onMatchUpdate(payload.new as MatchRow);
           }
         )
-        .subscribe()
+        .subscribe(reportStatus('match'))
     : null;
 
   return () => {
+    disposed = true;
     supabase.removeChannel(boardChannel);
     if (matchChannel) supabase.removeChannel(matchChannel);
   };

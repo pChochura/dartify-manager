@@ -29,6 +29,7 @@ import {
   type DoublesRotationMode,
   type DoublesTurnState,
 } from '@/domain/match/doubles-rotation';
+import { applyChange, applyMatchChange } from '@/domain/tournament/live-state';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { isTournamentDeviceAuthorized } from '@/lib/browser/tournament-auth-storage';
 import { triggerHaptic } from '@/lib/audio/haptics';
@@ -48,11 +49,13 @@ import {
   type SyncSnapshotPayload,
 } from '@/app/match/actions';
 import {
+  subscribeToBoardsAndMatches,
   subscribeToStation,
   fetchBoardStationSnapshotClient,
   fetchMatchSnapshotClient,
   fetchTournamentLiveDataClient,
 } from '@/lib/supabase/realtime';
+import { useRealtimeFallbackPoll } from '@/hooks/useRealtimeFallbackPoll';
 import { useScorerLanClient } from '@/lib/lan/useScorerLanClient';
 import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -93,6 +96,8 @@ export function useStationController({
   // Station core data
   const [board, setBoard] = useState<BoardRow>(initialBoard);
   const [currentMatch, setCurrentMatch] = useState<MatchRow | null>(initialMatch);
+  const currentMatchRef = useRef(currentMatch);
+  currentMatchRef.current = currentMatch;
   const [player1, setPlayer1] = useState<PlayerRow | null>(initialPlayer1);
   const [player2, setPlayer2] = useState<PlayerRow | null>(initialPlayer2);
   const [referee] = useState<PlayerRow | null>(initialReferee);
@@ -149,6 +154,7 @@ export function useStationController({
   const [isOffline, setIsOffline] = useState(() => {
     return typeof navigator !== 'undefined' ? !navigator.onLine : false;
   });
+  const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
   const [isFinalizingMatch, setIsFinalizingMatch] = useState(false);
   const isFinalizingMatchRef = useRef(false);
@@ -614,19 +620,19 @@ export function useStationController({
   }, [session, flushSync, lanClient]);
 
   // Background polling to keep station and tournament state authoritative
-  useEffect(() => {
-    let disposed = false;
-    const poll = async () => {
-      if (disposed) return;
+  useRealtimeFallbackPoll(
+    async (isActive) => {
+      // A match change while a request is in flight makes its response outdated
+      const isStale = () => !isActive() || currentMatchRef.current !== currentMatch;
       try {
         const live = await fetchTournamentLiveDataClient(tournament.id);
-        if (disposed) return;
+        if (isStale()) return;
         if (live.matches) setTournamentMatches(live.matches);
         if (live.boards) setTournamentBoards(live.boards);
         if (live.players) setTournamentPlayers(live.players);
 
         const snap = await fetchBoardStationSnapshotClient(board.id);
-        if (disposed || !snap.board) return;
+        if (isStale() || !snap.board) return;
         setBoard(snap.board);
 
         if (snap.match) {
@@ -656,7 +662,7 @@ export function useStationController({
               (epochBumped || !sessionRef.current || sessionRef.current.matchId !== snap.match.id)
             ) {
               const throwsSnap = await fetchMatchSnapshotClient(snap.match.id);
-              if (disposed) return;
+              if (isStale()) return;
               const existingThrows = throwsSnap.throws || [];
               const effectiveGameMode = resolveMatchGameMode({
                 match: snap.match,
@@ -717,18 +723,25 @@ export function useStationController({
       } catch {
         // Silently tolerate transient network blip
       }
-    };
+    },
+    isRealtimeConnected
+  );
 
-    const timer = setInterval(poll, 3500);
-    return () => {
-      disposed = true;
-      clearInterval(timer);
-    };
-  }, [tournament, board.id, currentMatch, localSessionId]);
+  // Standings, upcoming matches and the board list follow realtime rather than the fallback poll
+  useEffect(() => {
+    return subscribeToBoardsAndMatches(tournament.id, {
+      onBoards: (event) =>
+        setTournamentBoards((prev) => applyChange(prev, event, (a, b) => a.board_number - b.board_number)),
+      onMatches: (event) =>
+        setTournamentMatches((prev) =>
+          applyMatchChange(prev, event, (a, b) => a.round - b.round || a.match_order - b.match_order)
+        ),
+    });
+  }, [tournament.id]);
 
   // Single Realtime subscription with Echo Suppression
   useEffect(() => {
-    return subscribeToStation(board.id, currentMatch?.id ?? null, {
+    const unsubscribe = subscribeToStation(board.id, currentMatch?.id ?? null, {
       onBoardUpdate: (updatedBoard) => {
         setBoard(updatedBoard);
         void fetchBoardStationSnapshotClient(updatedBoard.id).then(async (snap) => {
@@ -943,8 +956,13 @@ export function useStationController({
       },
       onConnectionChange: (connected) => {
         setIsOffline(!connected);
+        setIsRealtimeConnected(connected);
       },
     });
+    return () => {
+      unsubscribe();
+      setIsRealtimeConnected(false);
+    };
   }, [board.id, currentMatch?.id, localSessionId, player1?.id, player2?.id, tournament]);
 
   // Synchronous Input & Scoring Actions

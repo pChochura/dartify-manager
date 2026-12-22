@@ -37,6 +37,7 @@ Dartify is designed to feel indistinguishable from a native desktop/mobile app:
    Never use `window.location.reload()`, `window.location.assign()`, or direct `window.location.href = ...` assignments in normal application workflows. Fatal error boundaries (such as TV display crash recovery) are the sole exception. Always use client-side router navigation (`router.replace` or `router.push`).
 4. **Refresh-Free Polling & BFCache Sync**:
    Background intervals and BFCache/visibility restoration hooks (`usePageRestorationSync`) must NEVER execute `router.refresh()`. Periodic sync or tab-focus reconciliation must query lightweight background endpoints or leverage Supabase Realtime listeners, keeping the screen calm and flicker-free.
+   Polls that back up a Realtime subscription must use `useRealtimeFallbackPoll`, which runs every 20s while the channel is connected and every 3.5s only while it is down.
 5. **Parent-Child Controller Parity**:
    When child components provide optimistic callbacks (`onLeagueDeleted`, `onTournamentDeleted`, `onRestored`), parent dashboard containers must implement and pass them to maintain synchronization of badges, tab counters, and collections without relying on server roundtrips.
 

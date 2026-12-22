@@ -10,6 +10,7 @@ import {
   reconcileMatchList,
 } from '@/domain/tournament/live-state';
 import { fetchTournamentLiveDataClient, subscribeToTournament } from '@/lib/supabase/realtime';
+import { useRealtimeFallbackPoll } from '@/hooks/useRealtimeFallbackPoll';
 import { useOrganizerLanHub } from '@/lib/lan/useOrganizerLanHub';
 import { patchMatchWithSnapshot } from '@/domain/lan/match-patch';
 import { getStationSessionId } from '@/lib/browser/station-storage';
@@ -43,6 +44,7 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
   const [matches, setMatches] = useState(initial.matches);
   const [ads, setAds] = useState(initial.ads);
   const [isOffline, setIsOffline] = useState(false);
+  const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const [settledMatch, setSettledMatch] = useState<SettledMatch | null>(null);
   const [isChromecastEnabled, setIsChromecastEnabled] = useState(false);
 
@@ -136,9 +138,6 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
     // Initial reconciliation immediately upon mount to catch any state changes during hydration
     reconcileFreshData();
 
-    // Resilient periodic background poll every 3 seconds to guard against dropped WebSocket frames on venue Wi-Fi
-    const pollTimer = setInterval(reconcileFreshData, 3000);
-
     if (!hadInitialMatches) {
       try {
         const cached = sessionStorage.getItem(snapshotKey(tournamentId));
@@ -159,7 +158,6 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
       document.removeEventListener('visibilitychange', handleVisibility);
-      clearInterval(pollTimer);
     };
   }, [tournamentId, hadInitialMatches, reconcileFreshData]);
 
@@ -173,6 +171,9 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
       // Storage may be full or unavailable.
     }
   }, [tournament, players, boards, matches, ads]);
+
+  // Guards against dropped WebSocket frames on venue Wi-Fi
+  useRealtimeFallbackPoll(reconcileFreshData, isRealtimeConnected);
 
   useEffect(() => {
     return subscribeToTournament(tournamentId, {
@@ -198,10 +199,13 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
       onPlayers: (event) => setPlayers((prev) => applyChange(prev, event)),
       onTournament: setTournament,
       onAds: (event) => setAds((prev) => applyAdChange(prev, event, tournamentId)),
-      onConnectionChange: (connected) => setIsOffline(!connected),
-      onReconnected: reconcileFreshData,
+      onConnectionChange: (connected) => {
+        setIsOffline(!connected);
+        // Reconnecting restarts the fallback poll, which reconciles immediately
+        setIsRealtimeConnected(connected);
+      },
     });
-  }, [tournamentId, announceSettled, reconcileFreshData]);
+  }, [tournamentId, announceSettled]);
 
   const hostSessionId = useMemo(() => `tv_${getStationSessionId()}`, []);
 

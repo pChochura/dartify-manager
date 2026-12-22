@@ -9,6 +9,7 @@ import {
   type Db,
 } from './match-mappers';
 import { insertSingleThrowSafely, upsertThrowsSafely } from './throws-writes';
+import type { ThrowRow } from '@/types/rows';
 
 export function createMatchRepository(db: Db): MatchRepository {
   return {
@@ -64,6 +65,16 @@ export function createMatchRepository(db: Db): MatchRepository {
       }
     },
   };
+}
+
+/** Whether writing `next` would change the stored row. Omitted optional columns are left as stored. */
+function isThrowRowChanged(stored: ThrowRow, next: ThrowRow): boolean {
+  return (Object.keys(next) as Array<keyof ThrowRow>).some((column) => {
+    if (next[column] === undefined) return false;
+    // Postgres formats timestamps differently from the station's ISO strings
+    if (column === 'created_at') return Date.parse(stored.created_at ?? '') !== Date.parse(next.created_at ?? '');
+    return stored[column] !== next[column];
+  });
 }
 
 export function createThrowRepository(db: Db): ThrowRepository {
@@ -145,7 +156,20 @@ export function createThrowRepository(db: Db): ThrowRepository {
       }
 
       const rows = throws.map(throwToRow);
-      const { error: upsertError } = await upsertThrowsSafely(db, rows);
+      const { data: storedRows, error: readError } = await db.from('throws').select('*').eq('match_id', matchId);
+      if (readError) {
+        console.error('Error in bulkSync throws read:', readError);
+        throw new Error(readError.message);
+      }
+
+      // Stations send the full history on every visit: write only what differs, since each written
+      // row costs WAL and a realtime event for every subscriber.
+      const storedById = new Map((storedRows ?? []).map((row) => [row.id, row as ThrowRow]));
+      const changedRows = rows.filter((row) => {
+        const storedRow = storedById.get(row.id);
+        return !storedRow || isThrowRowChanged(storedRow, row);
+      });
+      const { error: upsertError } = await upsertThrowsSafely(db, changedRows);
       if (upsertError) {
         console.error('Error in bulkSync throws upsert:', upsertError);
         throw new Error(upsertError.message);

@@ -50,6 +50,7 @@ import {
   loadMatchSessionSync,
   deleteMatchSession,
 } from '@/lib/browser/match-session-storage';
+import { useRealtimeFallbackPoll } from '@/hooks/useRealtimeFallbackPoll';
 import { useMatchSessionSync } from './useMatchSessionSync';
 import type { MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -148,6 +149,7 @@ export function useMatchScorer({
   const sessionRef = useRef<MatchSessionState>(session);
   sessionRef.current = session;
 
+  const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const resyncFromServerRef = useRef<(options?: { force?: boolean }) => Promise<void>>(() => Promise.resolve());
 
   // Client-mount rehydration verification
@@ -619,7 +621,8 @@ export function useMatchScorer({
 
   useEffect(() => {
     if (isAdHoc) return;
-    return subscribeToMatch(session.matchId, {
+    // Resync goes through its ref: it changes on every render, and resubscribing each time would churn the channel
+    const unsubscribe = subscribeToMatch(session.matchId, {
       onMatchUpdate: (updated) => {
         const serverEpoch = updated.station_lease_epoch != null ? Number(updated.station_lease_epoch) : 1;
         const serverVer = updated.station_version != null ? Number(updated.station_version) : 0;
@@ -654,59 +657,62 @@ export function useMatchScorer({
           Boolean(updated.current_thrower_slot != null && updated.current_thrower_slot !== cur.currentThrowerSlot);
 
         if (serverEpoch > cur.leaseEpoch || serverVer > cur.stationVersion) {
-          void resyncFromServer({ force: true });
+          void resyncFromServerRef.current({ force: true });
         } else if (!isMaster && isTurnChanged && serverVer >= cur.stationVersion) {
-          void resyncFromServer({ force: true });
+          void resyncFromServerRef.current({ force: true });
         } else if (
           updated.status === 'walkover' ||
           updated.status === 'completed' ||
           (cur.status !== 'pending' && updated.status === 'pending')
         ) {
-          void resyncFromServer({ force: true });
+          void resyncFromServerRef.current({ force: true });
         }
       },
       onThrowInserted: () => {
-        void resyncFromServer({ force: true });
+        void resyncFromServerRef.current({ force: true });
       },
       onThrowUpdated: () => {
-        void resyncFromServer({ force: true });
+        void resyncFromServerRef.current({ force: true });
       },
       onThrowDeleted: () => {
-        void resyncFromServer({ force: true });
+        void resyncFromServerRef.current({ force: true });
       },
       onConnectionChange: (connected) => {
+        setIsRealtimeConnected(connected);
         // Master station does not pull on reconnect; its useMatchSessionSync will flush local authoritative snapshot.
         // Viewers should pull on reconnect to catch up with the master station.
         if (connected && sessionRef.current.stationSessionId !== localSessionId) {
-          void resyncFromServer({ force: true });
+          void resyncFromServerRef.current({ force: true });
         }
       },
     });
-  }, [session.matchId, localSessionId, resyncFromServer, isAdHoc]);
+    return () => {
+      unsubscribe();
+      setIsRealtimeConnected(false);
+    };
+  }, [session.matchId, localSessionId, isAdHoc]);
 
   // Periodic poll to catch up if realtime dropped packets or tab was in background
-  useEffect(() => {
-    if (isAdHoc) return;
-    const interval = setInterval(() => {
+  useRealtimeFallbackPoll(
+    async (isActive) => {
       const cur = sessionRef.current;
       if (!cur || cur.status === 'completed' || cur.status === 'walkover') return;
       // Do not poll-override if user is actively entering a score or has pending in-flight sync
-      if (inputScore === '' && !sync.hasPendingSync && !sync.isSyncing) {
-        void fetchMatchSnapshotClient(cur.matchId).then((snapshot) => {
-          if (!snapshot.match) return;
-          const sVer = snapshot.match.station_version != null ? Number(snapshot.match.station_version) : 0;
-          const sEpoch = snapshot.match.station_lease_epoch != null ? Number(snapshot.match.station_lease_epoch) : 1;
+      if (inputScore !== '' || sync.hasPendingSync || sync.isSyncing) return;
 
-          // Only pull if cloud has strictly advanced or lease changed
-          if (sEpoch > cur.leaseEpoch || sVer > cur.stationVersion) {
-            void resyncFromServer({ force: true });
-          }
-        });
+      const snapshot = await fetchMatchSnapshotClient(cur.matchId);
+      if (!isActive() || !snapshot.match) return;
+      const sVer = snapshot.match.station_version != null ? Number(snapshot.match.station_version) : 0;
+      const sEpoch = snapshot.match.station_lease_epoch != null ? Number(snapshot.match.station_lease_epoch) : 1;
+
+      // Only pull if cloud has strictly advanced or lease changed
+      if (sEpoch > cur.leaseEpoch || sVer > cur.stationVersion) {
+        void resyncFromServerRef.current({ force: true });
       }
-    }, 3500);
-
-    return () => clearInterval(interval);
-  }, [isAdHoc, inputScore, resyncFromServer, sync.hasPendingSync, sync.isSyncing]);
+    },
+    isRealtimeConnected,
+    !isAdHoc
+  );
 
   const handleTakeOverScoring = useCallback(async () => {
     setIsTakingOver(true);
